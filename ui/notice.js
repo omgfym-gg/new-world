@@ -15,10 +15,12 @@
   // 最新消息（新的寫在最上面；文字一樣寫中文，再補翻譯字典）
   N.NEWS = [
     { date: '2026-11-25', text: '全球模式可以改變世界的根本規則：沒有資本主義、沒有貨幣、人們不需要工作、人類不會變老、地球沒有石油……也可以用一句話描述你想要的世界。' },
-    { date: '2026-11-23', text: '新增遊戲介紹與意見回饋：遇到問題或有建議，可以直接在遊戲裡告訴我們。' },
+    { date: '2026-11-23', text: '新增遊戲介紹與意見回饋：遇到問題或有建議，可以直接在遊戲裡告訴我們。', feedback: true },
     { date: '2026-11-22', text: '支援 17 種語言，會依你裝置的語言自動切換。' },
     { date: '2026-11-18', text: '新增未來時代與世界結局：世界會一路演進到文明崩潰或走向星際。' }
   ];
+  // 依平台挑出要顯示的消息（沒有意見箱的平台不提意見回饋）
+  N.news = function () { return N.NEWS.filter((n) => !n.feedback || WS.Feedback.allowed()); };
   const SEEN_KEY = 'ws.noticeSeen';
   // 瀏覽器不讓網頁存資料時（例如 itch.io 這類嵌在別人網頁裡、又封鎖第三方資料的手機瀏覽器），
   // 讀取會出錯：這時改記在這次開啟期間，至少每次打開遊戲都會看到一次介紹，不會從來看不到。
@@ -41,6 +43,8 @@
   F.TYPES = [['bug', '遇到問題'], ['idea', '建議'], ['question', '疑問'], ['other', '其他']];
   F.MAX = 3000; // 內容字數上限
   F.ready = function () { return !!(F.FORM.url && F.FORM.entry); };
+  // 這個發布平台能不能用意見箱（CrazyGames 不允許外部表單，見 ui/platform.js）
+  F.allowed = function () { return !WS.Platform || WS.Platform.external; };
 
   // 自動附上的遊戲資訊（幫助找出問題；不含個人資料）
   F.info = function (w, extra) {
@@ -95,5 +99,5 @@
   ];
   // 只接受 https 網址，避免填錯時變成可執行的連結
   P.links = function () { return P.LINKS.filter((l) => /^https:\/\/[^\s"'<>]+$/.test(l.url || '')); };
-  P.ready = function () { return P.links().length > 0; };
+  P.ready = function () { return (!WS.Platform || WS.Platform.external) && P.links().length > 0; };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1510,6 +1510,61 @@ test('支持作者：只顯示 https 贊助連結，不改世界', () => {
   P.links().forEach((l) => assert.ok(/^https:\/\//.test(l.url)));
 });
 
+test('CrazyGames 版：隱藏外部連結、接上平台 SDK；一般版本不受影響', () => {
+  const fs = require('fs'), path = require('path'), vm = require('vm');
+  const src = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const run = (platform, sdk) => {
+    const ctx = { WS: {}, WS_PLATFORM: platform, Promise };
+    if (sdk) ctx.CrazyGames = { SDK: sdk };
+    vm.createContext(ctx);
+    vm.runInContext(src('ui/platform.js'), ctx);
+    vm.runInContext(src('ui/notice.js'), ctx);
+    return ctx.WS;
+  };
+  // 一般版本：贊助與意見回饋照常
+  const web = run(undefined);
+  assert.strictEqual(web.Platform.id, 'web');
+  assert.ok(web.Support.ready() && web.Feedback.allowed());
+  assert.strictEqual(web.Notice.news().length, web.Notice.NEWS.length);
+  // CrazyGames 版：不顯示贊助連結、意見回饋，也不提意見回饋的消息
+  const calls = [];
+  let listener = null;
+  const sdk = {
+    environment: 'crazygames',
+    init: () => Promise.resolve(),
+    game: {
+      settings: { muteAudio: false },
+      gameplayStart: () => calls.push('start'), gameplayStop: () => calls.push('stop'), happytime: () => calls.push('happy'),
+      addSettingsChangeListener: (f) => { listener = f; }
+    }
+  };
+  const cg = run('crazygames', sdk);
+  assert.strictEqual(cg.Support.ready(), false, '不顯示支持作者');
+  assert.strictEqual(cg.Feedback.allowed(), false, '不顯示意見回饋');
+  assert.ok(cg.Notice.news().every((n) => !n.feedback));
+  // SDK 初始化後：進入世界才 gameplayStart，重複呼叫只送一次；平台靜音會傳給音樂
+  return Promise.resolve().then(() => new Promise((r) => setTimeout(r, 0))).then(() => {
+    cg.Platform.gameplay(false); cg.Platform.gameplay(true); cg.Platform.gameplay(true); cg.Platform.gameplay(false); cg.Platform.happy();
+    assert.deepStrictEqual(calls, ['stop', 'start', 'stop', 'happy'], '初始化時在開始畫面先送 stop');
+    let muted = null;
+    cg.Music = { setPlatformMute: (m) => { muted = m; } };
+    listener({ muteAudio: true });
+    assert.strictEqual(muted, true);
+    // SDK 載不到（例如在別的網站打開這個版本）：遊戲照常、呼叫都安靜略過
+    const lost = run('crazygames');
+    lost.Platform.gameplay(true); lost.Platform.happy();
+    // 打包：只在 index.html 加上平台設定與 SDK，檔案清單和 itch 版一樣
+    const pack = require('../tools/pack-crazygames.js');
+    const html = src('index.html');
+    const out = pack.crazyIndex(html);
+    assert.ok(out.includes("window.WS_PLATFORM = 'crazygames'") && out.includes(pack.SDK));
+    assert.ok(out.indexOf(pack.SDK) < out.indexOf('ui/platform.js') && out.indexOf('ui/platform.js') < out.indexOf('ui/notice.js'));
+    assert.ok(!html.includes('crazygames'), '主版本 index.html 不含 CrazyGames 的東西');
+    const itch = src('tools/pack-itch.sh').split('\n').find((l) => /^zip /.test(l));
+    pack.FILES.forEach((f) => assert.ok(itch.includes(f), f));
+  });
+});
+
 test('核戰預警：擁核國關係極差時先警告並暫停自動播放，只是提醒、不改變世界', () => {
   const setup = (warn) => {
     const e = make({ mode: 'global', intervention: 'occasional' });

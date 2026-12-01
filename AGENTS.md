@@ -97,7 +97,8 @@
 - **遊戲介紹與意見回饋**（`ui/notice.js`，2026-11-23）：第一次打開遊戲自動出現「遊戲介紹」（含最新消息 `WS.Notice.NEWS`；改 `WS.Notice.ID` 會讓所有玩家再看到一次），開始畫面與「系統」頁可再打開。「意見回饋」讓玩家選類型、寫內容、選填聯絡方式，組成一段文字送到小黑的 Google 表單（只有一題「意見」，`WS.Feedback.FORM` 填網址與 entry 代號；玩家不用登入；no-cors 送出），並附上遊戲版本、語言、年份、種子、裝置類型（不含個人資料）。只跟介面有關，不讀寫數值、不寫進 commandLog。
 - **支持作者**（`ui/notice.js` 的 `WS.Support`，2026-11-24）：開始畫面與「系統」頁的「❤ 支持作者」按鈕，打開小黑自己的贊助頁（`Support.LINKS`：Portaly 台灣、Ko-fi 國外；網址空白的不顯示，全部空白就不顯示按鈕）。只開外部網頁，遊戲不經手付款、不讀寫數值、不寫進 commandLog，贊助與否不影響遊戲內容。
 - **itch.io 網頁版**：`sh tools/pack-itch.sh` 打包成 `dist/chuang-world-web.zip`（只含遊戲檔案），上傳到 itch.io 當 HTML 遊戲。
-- 自動測試 142 項：`node tests/run-tests.js`。
+- **CrazyGames 版**（2026-12-01）：`node tools/pack-crazygames.js` 打包成 `dist/dimension-earth-crazygames.zip`。和 itch 版同一份檔案，只在 index.html 最前面加 `window.WS_PLATFORM = 'crazygames'` 與 CrazyGames SDK v3。`ui/platform.js`（`WS.Platform`）依平台隱藏外部連結（支持作者、意見回饋，CrazyGames 不允許連到其他平台），進入世界時呼叫 `gameplayStart`、回到開始畫面 `gameplayStop`，平台靜音優先於遊戲音樂，人類走向星際時 `happytime`。SDK 載不到時全部安靜略過。只改介面，不讀寫數值、不寫進 commandLog。主版本（GitHub Pages、itch）不受影響。
+- 自動測試 143 項：`node tests/run-tests.js`。
 - **版本號**（2026-11-23）：`node tools/stamp-version.js` 依程式與字典內容算出版本代碼，寫進 `index.html`（`<meta name="ws-version">` 與每個檔案網址的 `?v=`），內容一改網址就變，瀏覽器不會再用舊的暫存檔；系統頁顯示版本。**每次改完程式、合併前都要執行**（測試會檢查）。Claude 可玩版本用 `--strip` 輸出沒有 `?v=` 的 index.html 發布。
 - **畫面多語言檢查**：`node tools/i18n-ui-check.js [語言…] [--cf=en,es]`（需要 Playwright；不指定語言＝全部 16 種）用無頭瀏覽器打開「如果？」比較頁、走到星際結局的世界各分頁與地圖、核子寒冬結局與「沒有你的世界」，列出畫面上還留著中文、年份直譯（「1911 año」「2119 year」）、單複數錯誤（「1 events」）、簡體裡的繁體字、「3/1916」式月份或沒換成當地縮寫的 GDP。也會檢查開始畫面、自訂世界、遊戲介紹與存檔清單。GDP 在各語言顯示當地縮寫（PIB、BIP、ВВП…，`I.LANGS[語言].gdp`）。拼接出來的句子要寫成一整句樣板，名稱的位置不要緊貼另一個 {n} 或中文字後面接清單。
 - 歷史回測工具：`node tools/backtest.js`，產生 `reports/backtest-1911.md`。分兩種模式：

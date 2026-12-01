@@ -25,6 +25,7 @@
   const audios = {};          // 檔名 → Audio
   const idx = {};             // 「時代/氣氛」→ 目前第幾首
   let era = 'classic', mood = 'calm', unlocked = false, fadeTimer = null;
+  let platformMute = false; // 發布平台要求靜音（例如 CrazyGames 播廣告時），優先於玩家的開關
 
   const list = () => ERAS[era][mood];
   const key = () => era + '/' + mood;
@@ -56,9 +57,10 @@
     if (!unlocked) return;
     clearInterval(fadeTimer);
     const want = curSrc();
-    const target = (src) => (prefs.on && src === want ? prefs.vol : 0);
+    const on = prefs.on && !platformMute;
+    const target = (src) => (on && src === want ? prefs.vol : 0);
     const a0 = audio(want);
-    if (prefs.on && a0.paused) a0.play().catch(() => {});
+    if (on && a0.paused) a0.play().catch(() => {});
     const t0 = performance.now();
     const from = {};
     for (const s of Object.keys(audios)) from[s] = audios[s].volume;
@@ -147,6 +149,7 @@
     setMood(m) { if (!ERAS[era][m] || m === mood) return; mood = m; paint(); sync(); },
     // 介面依世界的科技時代換曲組：stone / classic / renai / industrial / digital / future
     setEra(e) { if (!ERAS[e] || e === era) return; era = e; paint(); sync(); },
+    setPlatformMute(m) { m = !!m; if (m === platformMute) return; platformMute = m; sync(); },
     get mood() { return mood; },
     get era() { return era; },
     next,

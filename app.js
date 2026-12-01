@@ -333,7 +333,7 @@
           <button class="btn gold" data-act="ancient">遠古世界<small>《人類的黎明》：從西元前 10,000 年的狩獵採集開始</small></button>
           <button class="btn" data-act="custom-world">自訂世界<small>選起點（1911 年真實世界或遠古），修改世界制度與規則</small></button>
         </div>
-        <div class="row notice-links"><button class="btn small" data-act="intro">📢 遊戲介紹</button><button class="btn small" data-act="feedback">💬 意見回饋</button>${supportBtn()}</div>
+        <div class="row notice-links"><button class="btn small" data-act="intro">📢 遊戲介紹</button>${feedbackBtn('btn small')}${supportBtn()}</div>
         ${langPicker()}
       </div>`;
     // 第一次打開遊戲（或公告更新後）自動顯示遊戲介紹
@@ -359,9 +359,9 @@
         <li>存檔放在這台裝置的瀏覽器裡；換裝置或清除瀏覽器資料之前，請先到「系統」頁備份存檔。</li>
       </ul>
       <h3>最新消息</h3>
-      <ul class="list-plain notice-news">${WS.Notice.NEWS.map((n) => `<li><span class="dim num">${esc(n.date)}</span> ${esc(n.text)}</li>`).join('')}</ul>
-      <p class="dim">遇到問題或有建議？按「意見回饋」告訴我們，每一則都會看。</p>
-      <div class="row" style="margin-top:12px"><button class="btn primary" data-act="close-modal">開始探索</button><button class="btn" data-act="feedback">💬 意見回饋</button></div>
+      <ul class="list-plain notice-news">${WS.Notice.news().map((n) => `<li><span class="dim num">${esc(n.date)}</span> ${esc(n.text)}</li>`).join('')}</ul>
+      ${WS.Feedback.allowed() ? '<p class="dim">遇到問題或有建議？按「意見回饋」告訴我們，每一則都會看。</p>' : ''}
+      <div class="row" style="margin-top:12px"><button class="btn primary" data-act="close-modal">開始探索</button>${feedbackBtn('btn')}</div>
     </div>`);
   }
   function feedbackModal() {
@@ -384,6 +384,8 @@
     ct.addEventListener('input', () => { d.contact = ct.value; });
   }
   // 支持作者：只開外部贊助頁面，遊戲不經手付款
+  // 意見回饋按鈕（CrazyGames 版不顯示：平台不允許外部表單）
+  function feedbackBtn(cls) { return WS.Feedback.allowed() ? `<button class="${cls}" data-act="feedback">💬 意見回饋</button>` : ''; }
   function supportBtn() { return WS.Support && WS.Support.ready() ? '<button class="btn small gold" data-act="support">❤ 支持作者</button>' : ''; }
   function supportModal() {
     const links = WS.Support.links();
@@ -559,6 +561,7 @@
     mountGlobe();
     mountLife();
     if (WS.Music && S.screen === 'game' && engine.world) WS.Music.setEra(musicEra(W()));
+    if (WS.Platform) WS.Platform.gameplay(S.screen === 'game' && !!engine.world);
   }
 
   // 自動播放時畫面每 0.16 秒重畫一次：記住玩家打開／收起的折疊問答，重畫後照原樣，不會一點開就被收回去
@@ -1529,6 +1532,7 @@
     const w = W();
     if (!ended()) return;
     const R = FUT().report(w), E = R.ended, K = FUT().KINDS[E.kind];
+    if (K && K.good && WS.Platform) WS.Platform.happy(); // 人類走向星際：讓發布平台放慶祝效果（只有 CrazyGames 有作用）
     const ser = R.series;
     const step = Math.max(1, Math.ceil(ser.y.length / 160));
     const pick = (a) => a.filter((_, i) => i % step === 0 || i === a.length - 1);
@@ -1659,7 +1663,7 @@
   }
   function helpCard() {
     return `<div class="card"><h3>說明與回饋</h3><p class="dim" style="margin-top:0">再看一次遊戲介紹，或把遇到的問題、建議告訴我們。</p>
-      <div class="row"><button class="btn small" data-act="intro">📢 遊戲介紹</button><button class="btn small" data-act="feedback">💬 意見回饋</button>${supportBtn()}</div></div>`;
+      <div class="row"><button class="btn small" data-act="intro">📢 遊戲介紹</button>${feedbackBtn('btn small')}${supportBtn()}</div></div>`;
   }
   function paramsEditor(params) {
     let out = '';
