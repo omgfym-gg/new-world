@@ -101,7 +101,7 @@
     calendar: T('calendar', '季節紀錄（曆法）', 'org', 200, { reqAny: ['plant_management', 'animal_management', 'microliths'], ref: '約西元前 1 萬年以前（可信度 D）', effects: { land: 0.05, forage: 0.03 } }),
     counting: T('counting', '計數', 'org', 500, { req: ['calendar'], ref: '約西元前 8000 年（陶籌，可信度 C）', effects: { admin: 0.1 } }),
     accounting: T('accounting', '記帳（陶籌與印章）', 'org', 10000, { req: ['counting'], cond: (r) => WS.Ancient.farmShare(r) >= 0.5, adoptOnly: (r) => WS.Ancient.farmShare(r) >= 0.3, ref: '兩河流域約西元前 4000 年（可信度 B）', effects: { admin: 0.2, urbanMax: 0.015 } }),
-    sailing: T('sailing', '航海', 'org', 500, { req: ['calendar'], cond: (r) => r.coast >= 0.3, ref: '地中海約西元前 9000 年；南島語族約西元前 3000 年（可信度 C）', effects: { exchange: 6, forage: 0.05 } }),
+    sailing: T('sailing', '航海', 'org', 500, { req: ['calendar'], cond: (r) => r.coast >= 0.3, scale: (r) => Math.sqrt(r.coast), ref: '地中海約西元前 9000 年；南島語族約西元前 3000 年（可信度 C）', effects: { exchange: 6, forage: 0.05 } }),
     wheel: T('wheel', '車輪與車輛', 'org', 16000, { req: ['animal_domestication', 'copper'], ref: '約西元前 3500 年（可信度 B）', effects: { exchange: 4, military: 0.2 } }),
     writing: T('writing', '文字', 'org', 4500, { req: ['accounting'], cond: (r) => WS.Ancient.urbanShare(r) >= 0.02, adoptOnly: (r) => WS.Ancient.urbanShare(r) >= 0.008, ref: '兩河流域約西元前 3200 年；中國約西元前 1250 年；中美洲約西元前 600 年（可信度 B）', effects: { admin: 0.3, exchange: 2, urbanMax: 0.02, research: 0.25 } }),
     administration: T('administration', '官僚行政', 'org', 6000, { req: ['writing'], ref: '約西元前 2500 年（可信度 C）', effects: { admin: 0.5, urbanMax: 0.02, land: 0.3 } }),

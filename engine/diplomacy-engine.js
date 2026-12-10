@@ -14,6 +14,53 @@
     return 0;
   };
 
+  // 地理距離（首都座標的大圓距離，公里）與「鄰近程度」0–1：越近往來越多、威脅也越直接
+  Dip.distance = function (A, B) {
+    const rad = Math.PI / 180;
+    const la1 = (A.lat || 0) * rad, la2 = (B.lat || 0) * rad, dl = ((B.lon || 0) - (A.lon || 0)) * rad;
+    const c = Math.sin(la1) * Math.sin(la2) + Math.cos(la1) * Math.cos(la2) * Math.cos(dl);
+    return 6371 * Math.acos(Math.max(-1, Math.min(1, c)));
+  };
+  Dip.proximity = function (w, A, B) {
+    const km = w.params.diplomacy.nearKm;
+    return km ? Math.exp(-Dip.distance(A, B) / km) : 1;
+  };
+  // 宗主國與屬地、或同一宗主國的屬地：同一個帝國內部的往來
+  Dip.sameEmpire = (A, B) => !!(A.overlord && (A.overlord === B.id || A.overlord === B.overlord)) || (B.overlord === A.id);
+
+  // 貿易依存的目標：開放程度、關係，加上距離（鄰國往來多）、雙方經濟規模（大經濟體彼此貿易多）、同一帝國內部
+  Dip.tradeTarget = function (w, r, A, B, worldGdp, near) {
+    const dp = w.params.diplomacy;
+    if (r.war) return 0;
+    const size = Math.sqrt(Math.max(0, A.econ.gdp) * Math.max(0, B.econ.gdp)) / Math.max(1e-6, worldGdp);
+    return WS.util.clamp(dp.tradeBase + dp.tradeOpen * Math.min(A.econ.openness, B.econ.openness) + r.rel / 250
+      + dp.tradeNear * near + dp.tradeSize * Math.sqrt(size) + (Dip.sameEmpire(A, B) ? dp.tradeEmpire : 0), 0, 1);
+  };
+  // 介面用（只讀）：互信與貿易依存的目標值是怎麼組成的
+  Dip.explain = function (w, r) {
+    const U = WS.util, dp = w.params.diplomacy, ids = U.ids(w);
+    const A = w.countries[r.a], B = w.countries[r.b];
+    const near = Dip.proximity(w, A, B), mem = Dip.memorySum(w, r);
+    const trust = [['基準', 50], ['關係 ÷ 2', r.rel / 2], ['同盟', r.alliance ? dp.trustAlliance : 0], ['共同國際組織', Dip.sharedOrg(w, r.a, r.b) ? dp.trustOrg : 0],
+      ['長期貿易往來', dp.trustTrade * r.trade], ['戰爭與毀約的記憶', mem < 0 ? dp.trustGrudge * mem : 0], ['正在交戰', r.war ? -40 : 0]];
+    const worldGdp = ids.reduce((s, id) => s + Math.max(0, w.countries[id].econ.gdp), 0);
+    const size = Math.sqrt(Math.max(0, A.econ.gdp) * Math.max(0, B.econ.gdp)) / Math.max(1e-6, worldGdp);
+    const trade = r.war ? [['正在交戰', 0]] : [['基礎', dp.tradeBase], ['雙方開放程度', dp.tradeOpen * Math.min(A.econ.openness, B.econ.openness)], ['關係', r.rel / 250],
+      [`距離（首都相距約 ${(Math.round(Dip.distance(A, B) / 100) * 100).toLocaleString('en-US')} 公里）`, dp.tradeNear * near], ['雙方經濟規模', dp.tradeSize * Math.sqrt(size)], ['同一帝國', Dip.sameEmpire(A, B) ? dp.tradeEmpire : 0]];
+    return { trust: trust.filter(([, v]) => v), trustTarget: U.clamp(trust.reduce((s2, [, v]) => s2 + v, 0), 0, 100), trade: trade.filter(([, v]) => v), tradeTarget: Dip.tradeTarget(w, r, A, B, worldGdp, near) };
+  };
+  // 世界建立時：互信與貿易直接從起點關係算出（不要全部從 50、15% 開始）
+  Dip.init = function (w) {
+    const U = WS.util, dp = w.params.diplomacy, ids = U.ids(w);
+    const worldGdp = ids.reduce((s, id) => s + Math.max(0, w.countries[id].econ.gdp), 0);
+    for (const key of Object.keys(w.relations)) {
+      const r = w.relations[key], A = w.countries[r.a], B = w.countries[r.b];
+      if (!A || !B) continue;
+      r.trust = U.clamp(50 + r.rel / 2 + (r.alliance ? dp.trustAlliance : 0), 0, 100);
+      r.trade = Dip.tradeTarget(w, r, A, B, worldGdp, Dip.proximity(w, A, B));
+    }
+  };
+
   Dip.memorySum = function (w, r) {
     const decay = w.params.diplomacy.memoryDecay;
     return r.memory.reduce((s, m) => s + m.v * Math.pow(decay, w.year - m.year), 0);
@@ -37,10 +84,14 @@
   Dip.step = function (w, ids, ctx) {
     const U = WS.util, dp = w.params.diplomacy;
     const alive = new Set(ids);
+    const worldGdp = ids.reduce((s, id) => s + Math.max(0, w.countries[id].econ.gdp), 0);
     for (const key of Object.keys(w.relations).sort()) {
       const r = w.relations[key];
       if (!alive.has(r.a) || !alive.has(r.b)) continue;
       const A = w.countries[r.a], B = w.countries[r.b];
+      const near = Dip.proximity(w, A, B);
+      // 遠方國家的威脅與野心打折（隔著半個地球的大國不像鄰國那樣有威脅）
+      const reach = dp.nearKm ? dp.farThreat + (1 - dp.farThreat) * near : 1;
       const parts = {
         '既有爭端或情誼': r.base,
         '制度差異': Dip.regimeSimilarity(w, A, B),
@@ -49,8 +100,8 @@
         '歷史記憶': Dip.memorySum(w, r),
         '軍備競賽': A.fiscal.budget.military > 0.45 || B.fiscal.budget.military > 0.45 ? dp.armsRace : 0,
         '國際組織': Dip.sharedOrg(w, r.a, r.b) ? 10 : 0,
-        '軍事威脅': r.base < 0 && w.rules.states !== false ? dp.threatWeight * Math.min(2, Math.max(0, Math.max(A.mil.power, B.mil.power) / Math.max(1e-6, Math.min(A.mil.power, B.mil.power)) - 1.2)) : 0,
-        '擴張野心': r.base < 0 && (A.goal === 'expand' || B.goal === 'expand') ? dp.ambition : 0,
+        '軍事威脅': r.base < 0 && w.rules.states !== false ? reach * dp.threatWeight * Math.min(2, Math.max(0, Math.max(A.mil.power, B.mil.power) / Math.max(1e-6, Math.min(A.mil.power, B.mil.power)) - 1.2)) : 0,
+        '擴張野心': r.base < 0 && (A.goal === 'expand' || B.goal === 'expand') ? reach * dp.ambition : 0,
         '和平合作方向': A.goal === 'peace' && B.goal === 'peace' ? 15 : 0
       };
       if (w.rules.language === true) parts['共同語言'] = w.params.rules.languageRelation;
@@ -61,8 +112,13 @@
       r.parts = parts;
       r.target = target;
       r.rel += (target - r.rel) * dp.adjust;
-      r.trust = U.clamp(r.trust + ((50 + r.rel / 2) - r.trust) * 0.02, 0, 100);
-      let tt = r.war ? 0 : U.clamp(0.1 + 0.4 * Math.min(A.econ.openness, B.econ.openness) + r.rel / 250, 0, 1);
+      // 互信：跟著關係走，但同盟、共同組織、長期貿易會累積信任，戰爭與毀約的記憶會留下陰影；
+      // 信任建立得慢、失去得快（示意值見 params.diplomacy.trust*）
+      const mem = Dip.memorySum(w, r);
+      const trustTarget = U.clamp(50 + r.rel / 2 + (r.alliance ? dp.trustAlliance : 0) + (Dip.sharedOrg(w, r.a, r.b) ? dp.trustOrg : 0)
+        + dp.trustTrade * r.trade + (mem < 0 ? dp.trustGrudge * mem : 0) + (r.war ? -40 : 0), 0, 100);
+      r.trust = U.clamp(r.trust + (trustTarget - r.trust) * (trustTarget < r.trust ? dp.trustDown : dp.trustUp), 0, 100);
+      let tt = Dip.tradeTarget(w, r, A, B, worldGdp, near);
       if (w.rules.currency === false) tt *= 0.7;
       if (w.rules.language === true) tt = Math.min(1, tt * w.params.rules.languageTrade);
       r.trade += (tt - r.trade) * dp.tradeAdjust;

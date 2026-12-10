@@ -164,7 +164,10 @@
       birthOne: 0.55, birthOneSupport: -10, birthMore: 1.2
     },
     technology: {
-      privateResearchShare: 0.002,
+      privateResearchShare: 0.003,    // 民間研發占 GDP 比例（示意值；2026-12 由 0.002 提高：1911–1924 原本整整 13 年沒有新發明）
+      focusWeight: 2,                 // 研究分配：越接近突破的項目投入越多（0＝三項平均分配；示意值）
+      headStartYears: 5,              // 劇本起點前已累積幾年的研究（1911 年各國早已在研究下一代技術；示意值）
+      headStartCap: 0.7,              // 起點前累積的研究最多到成本的幾成（不會一開始就完成）
       diffusionDiscount: 0.5,         // 他國已發明時的研究成本折扣
       spilloverRate: 0.002,           // 經貿易傳播的被動研究進度
       adoptionRate: 0.08,
@@ -200,7 +203,21 @@
       threatWeight: -8,
       ambition: -10,
       orgFormRelation: 50,
-      orgFormMembers: 3
+      orgFormMembers: 3,
+      // 2026-12 新增（示意值）：試玩發現各國互信幾乎都是 50、貿易依存都是 14–15%，沒有隨關係分化
+      nearKm: 2500,                   // 距離衰減：首都相距 2,500 公里時鄰近程度約 0.37（0＝不考慮距離）
+      farThreat: 0.35,                // 遠方國家的軍事威脅、擴張野心只算這個比例
+      tradeBase: 0.02,                // 貿易依存：基礎值
+      tradeOpen: 0.25,                //   ＋ 雙方較低的開放程度 × 這個值
+      tradeNear: 0.15,                //   ＋ 鄰近程度 × 這個值（鄰國往來多）
+      tradeSize: 0.35,                //   ＋ √(雙方經濟規模的幾何平均／世界 GDP) × 這個值（大經濟體彼此貿易多）
+      tradeEmpire: 0.15,              //   ＋ 宗主國與屬地、同一帝國的屬地之間
+      trustAlliance: 12,              // 互信目標：同盟加分
+      trustOrg: 6,                    //   共同參加國際組織
+      trustTrade: 20,                 //   貿易依存 × 這個值（長期往來累積信任）
+      trustGrudge: 0.6,               //   負面歷史記憶（戰爭、毀約）× 這個值
+      trustUp: 0.015,                 // 信任每月往目標靠近的比例（建立得慢）
+      trustDown: 0.06                 //   失去得快
     },
     agents: {
       decisionInterval: 3,            // 每幾個月決策一次
@@ -287,6 +304,8 @@
       headlineSmallMult: 0.55,        // 頭條：極小國家事件的分數倍率（介於這個值與 1 之間）
       headlineMaxPerKind: 2           // 頭條：同一類（例如「政局」）每年最多幾則，避免多國改革淹沒其他重要故事
     },
+    // 「如果？」平行世界：原世界離分岔點不到這麼多年時，兩個世界都往後推算到分岔後這麼多年再比較（示意值）
+    whatif: { minYears: 10, ancientMinYears: 300 },
     divine: {
       energyMax: 100,                 // 神力上限
       energyStart: 60,                // 世界建立時的神力

@@ -331,7 +331,7 @@
         const day = light[i] > -0.05 ? 1 : 0;
         bins[day * 4 + Math.min(3, (z * 4) | 0)].push(i);
       }
-      const al = [0.35, 0.55, 0.75, 0.95];
+      const al = [0.5, 0.68, 0.85, 1];  // 2026-12 調亮（試玩：球體整體偏暗）
       for (let b = 0; b < 8; b++) {
         if (!bins[b].length) continue;
         const day = b >= 4;
@@ -343,7 +343,7 @@
     ctx.fillStyle = 'rgba(103,232,249,.06)';
     for (let i = 0; i < this.n; i++) if (this.pz[i] < 0 && this.pz[i] > -0.6) ctx.fillRect(this.px[i] - s / 2, this.py[i] - s / 2, s * 0.8, s * 0.8);
     // 無主陸地
-    dotsPass(this.free || [], CYAN, 0.8, 0.45);
+    dotsPass(this.free || [], CYAN, 0.85, 0.6);
     // 各國國土
     const ms = this.data.markers;
     ms.forEach((m, k) => {
@@ -361,7 +361,7 @@
           ak = 1 + 0.4 * blink * (1 - age / 3.2);
         }
       }
-      dotsPass(this.groups[k] || [], col, Math.min(1.25, ak), 0.38);
+      dotsPass(this.groups[k] || [], col, Math.min(1.25, ak), 0.55);
     });
 
     // 夜晚城市燈光：都市化越高、越富裕，燈越多
@@ -437,7 +437,9 @@
 
     // 國家標記
     this.proj = [];
-    ctx.font = '600 11px "Noto Sans TC","PingFang TC",system-ui,sans-serif';
+    // 國名字級隨地球大小放大（試玩：標籤太小）
+    const fs = Math.round(Math.max(12, Math.min(15, R / 18)));
+    ctx.font = `600 ${fs}px "Noto Sans TC","PingFang TC",system-ui,sans-serif`;
     ctx.textAlign = 'center';
     const sorted = ms.slice().sort((a, b) => a.size - b.size);
     const labels = [];
@@ -471,14 +473,14 @@
     labels.sort((x, y) => (y.m.id === this.data.focus) - (x.m.id === this.data.focus) || y.m.size - x.m.size);
     for (const L of labels) {
       const tw = ctx.measureText(L.m.name).width + 8;
-      const box = [L.x - tw / 2, L.y + L.r + 3, tw, 15];
+      const box = [L.x - tw / 2, L.y + L.r + 3, tw, fs + 5];
       if (placed.some((b) => box[0] < b[0] + b[2] && b[0] < box[0] + box[2] && box[1] < b[1] + b[3] && b[1] < box[1] + box[3])) continue;
       placed.push(box);
       ctx.globalAlpha = L.a;
-      ctx.fillStyle = 'rgba(5,7,13,.65)';
+      ctx.fillStyle = 'rgba(5,7,13,.72)';
       ctx.fillRect(box[0], box[1], box[2], box[3]);
-      ctx.fillStyle = L.m.id === this.data.focus ? '#fde68a' : '#e6ecff';
-      ctx.fillText(L.m.name, L.x, L.y + L.r + 14);
+      ctx.fillStyle = L.m.id === this.data.focus ? '#fde68a' : '#f4f7ff';
+      ctx.fillText(L.m.name, L.x, L.y + L.r + fs + 2);
     }
     ctx.globalAlpha = 1;
 

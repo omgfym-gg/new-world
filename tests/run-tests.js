@@ -1072,10 +1072,11 @@ test('未來：相同種子 → 同樣的結局與年份；結局後世界停止
   assert.ok(ev && ev.type === 'ending' && ev.causes.length, '結局寫成事件並附原因');
 });
 test('未來：災難的死亡寫進因果帳；「如果？」可以阻止災難，原世界不變', () => {
-  const e = runTo(makeG('h3'), 2012);
+  // 種子 h7：2037 年核危機升級（2026-12 科技推進加快後，原本的 h3 在 2012 年前不再有核危機）
+  const e = runTo(makeG('h7'), 2038);
   const w = e.world;
   const cat = w.events.find((x) => x.type === 'catastrophe');
-  assert.ok(cat, '2012 年前發生一場災難（核危機）');
+  assert.ok(cat, '2038 年前發生一場災難（核危機）');
   const id = cat.countries[0];
   const C = w.countries[id].causes;
   const hit = C.years.map((y) => y.data).concat([C.cur]).some((d) => d.population && d.population['死亡'] && d.population['死亡'].sub['核子攻擊'] < 0);
@@ -1282,10 +1283,11 @@ test('版本號：index.html 的檔案網址帶著目前內容的版本（更新
   assert.strictEqual(stamped(version()), html);
 });
 test('「沒有你的世界」第一個差異：舊事件被刪掉時只比較兩邊都有紀錄的期間', () => {
-  const e = runTo(makeG('fd2'), 1914);
+  const e = runTo(makeG('fd2'), 1916);
   const a = JSON.parse(e.serialize()), b = JSON.parse(e.serialize());
   // 重跑的世界刪掉了 1913 年以前的紀錄：不能把「另一邊沒有」當成差異
   b.events = b.events.filter((x) => x.y >= 1913);
+  assert.ok(b.events.length, '1913 年以後有紀錄');
   assert.strictEqual(WS.Future.firstDiff(a, b), null, JSON.stringify(WS.Future.firstDiff(a, b)));
   // 重跑時另外收好的完整紀錄：可以找到更早的差異
   const full = a.events.slice();
@@ -1651,6 +1653,82 @@ test('自動存檔名稱分段翻譯；玩家自己取的存檔名稱不翻譯',
   const app = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.js'), 'utf8');
   assert.ok(/if \(s\.custom\) return `<span translate="no">/.test(app), '玩家取的名稱標成不翻譯');
   assert.ok(!/語言 · Language/.test(app), '語言標籤不混英文');
+});
+
+// ---------- 2026-12 試玩問題修正 ----------
+test('神之手公共衛生援助：預覽、施展、結束紀錄三個數字說法一致（實際累計約等於預估）', () => {
+  const e = makeG('hx');
+  const w = e.world;
+  w.divine.energy = 100;
+  const pv = WS.Divine.preview(w, 'health', 'RUS');
+  assert.ok(pv.ok && pv.info.some((t) => /援助上限/.test(t)) && pv.info.some((t) => /累計提高/.test(t)), JSON.stringify(pv.info));
+  const r = e.divine('health', 'RUS');
+  assert.ok(r.ok, r.reason);
+  assert.ok(/上限 .* 吸收 .* 耗損 .* 運氣/.test(r.effects[0]), r.effects[0]);
+  const h = w.countries.RUS.divine.health;
+  const expect = h.expect;
+  runTo(e, 1920);
+  const end = w.events.find((x) => x.type === 'divine' && /衛生援助結束/.test(x.title));
+  assert.ok(end && end.effects.length >= 2, '結束時說明累計值為什麼比目標小');
+  const got = parseFloat(end.effects[0].match(/累計 ([+-][\d.]+)/)[1]) / 100;
+  assert.ok(Math.abs(got - expect) < 0.003, `實際累計 ${got}，預估 ${expect}`);
+});
+test('遠古務農地區：務農人口 30% 以上才算，時代名稱與計數一致；10–30% 標為採集兼農耕', () => {
+  const e = new WS.WorldEngine();
+  e.create({ scenario: 'bc10000', seed: 'farm' });
+  const w = e.world, A = WS.Ancient;
+  while (w.year < -7000) e.step();
+  const R = A.ids(w).map((id) => w.ancient.regions[id]);
+  const s = A.summary(w);
+  assert.strictEqual(s.farming, R.filter((r) => A.farmShare(r) >= 0.3).length);
+  for (const r of R) {
+    const f = A.farmShare(r);
+    if (f >= 0.3) assert.ok(r.caps.agriculture, r.name + ' 務農 ' + f);
+    else assert.ok(!/新石器/.test(r.era), `${r.name} 務農 ${(f * 100).toFixed(0)}% 卻標成 ${r.era}`);
+    if (f >= 0.1 && f < 0.3 && !/(銅|青銅|鐵器|游牧)/.test(r.era)) assert.ok(/採集兼農耕/.test(r.era), `${r.name} ${r.era}`);
+  }
+});
+test('外交：互信與貿易依存會隨距離、經濟規模、同盟分化（不再都是 50 與 15%）', () => {
+  const e = makeG('dip', '1911w');
+  runTo(e, 1924);
+  const rs = Object.values(e.world.relations);
+  const tr = rs.map((r) => r.trust).sort((a, b) => a - b), td = rs.map((r) => r.trade).sort((a, b) => a - b);
+  const q = (a, p) => a[Math.floor(p * (a.length - 1))];
+  assert.ok(q(tr, 0.9) - q(tr, 0.1) >= 8, `互信 10%–90% 分位只差 ${q(tr, 0.9) - q(tr, 0.1)}`);
+  assert.ok(q(td, 0.9) - q(td, 0.1) >= 0.12, `貿易 10%–90% 分位只差 ${q(td, 0.9) - q(td, 0.1)}`);
+  const W = e.world, rel = (a, b) => WS.util.relation(W, a, b);
+  assert.ok(rel('FRA', 'GBR').trade > rel('ARG', 'SIA').trade, '英法之間的貿易多於阿根廷與暹羅');
+  const X = WS.Diplomacy.explain(W, rel('FRA', 'GBR'));
+  assert.ok(X.trust.length && X.trade.some(([k]) => /距離/.test(k)), '原因說明列出互信與距離');
+});
+test('科技推進：1911–1924 年之間至少有兩項世界首創發明', () => {
+  for (const sc of ['1911', '1911w']) {
+    const e = makeG('tq', sc);
+    runTo(e, 1924);
+    const firsts = Object.values(e.world.invented).filter((v) => v.year > 1911 && v.year <= 1924);
+    assert.ok(firsts.length >= 2, `${sc}：只有 ${firsts.length} 項`);
+  }
+});
+test('「如果？」剛分岔就比較：兩個世界都推算到分岔後 10 年；玩家的世界不動', () => {
+  const e = makeG('wx');
+  let ev = null;
+  for (let i = 0; i < 36 && !ev; i++) { e.advance(1, { stopOnMajor: false }); ev = e.world.events.find((x) => x.type === 'war' && WS.WhatIf.options(e.world, x).length); }
+  assert.ok(ev, '找到可以改寫的宣戰');
+  const before = e.serialize();
+  const opt = WS.WhatIf.options(e.world, ev)[0];
+  const r = e.whatIf(ev.id, opt.key);
+  assert.ok(r.ok, r.reason);
+  assert.strictEqual(e.serialize(), before, '原世界不變');
+  assert.ok(r.report.extended, '有說明往後推算');
+  assert.ok(r.world.tick >= opt.target.tick + 120 && r.orig.tick === r.world.tick, `平行世界 ${r.world.tick}、原世界推算 ${r.orig.tick}、分岔 ${opt.target.tick}`);
+});
+test('介面：自動播放用 Enter／空白鍵都能開關；推進中途停下會說明；無核武世界不顯示化解核危機；圖表最右邊年份靠右', () => {
+  const app = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.js'), 'utf8');
+  assert.ok(/e\.key === ' ' \|\| e\.key === 'Enter'/.test(app), '鍵盤快捷鍵');
+  assert.ok(/restoreFocus\(fk\)/.test(app), '重畫後焦點留在同一個按鈕');
+  assert.ok(/還有 \$\{manual\.left\} 個月沒有推進/.test(app), '推進中途停下的說明');
+  assert.ok(/calm: w\.rules\.nukes !== false/.test(app) && /divineKinds\(w\)\.map/.test(app), '無核武世界不顯示化解核危機');
+  assert.ok(/text-anchor="end">\$\{l\}/.test(app), '最右邊年份靠右對齊');
 });
 
 // ---------- 輸出 ----------

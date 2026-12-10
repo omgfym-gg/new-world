@@ -172,10 +172,12 @@
       r.base = v; r.rel = v; r.baseWhy = why;
     }
     for (const [a, b] of sc.alliances) { const r = U.relation(w, a, b); r.alliance = true; r.rel += 15; }
+    WS.Diplomacy.init(w);
 
     // 初始校準：讓第一期產出與起點資料一致
     for (const id of ids) WS.Economy.calibrate(w.countries[id], w);
     for (const id of ids) WS.Military.updatePower(w.countries[id], w);
+    WS.Technology.headStart(w);
 
     // 玩家設定
     const fc = w.countries[w.focus];
