@@ -254,6 +254,12 @@
       const dd = warCamData(warId); if (dd) p.innerHTML = warCamPanel(dd);
     }, 500);
   }
+  // 頂部列的高度：捲動或跳到某個按鈕時，不讓按鈕停在頂部列底下只露出半截（styles.css 的 scroll-padding-top）
+  function syncTopbarHeight() {
+    const tb = document.querySelector('#app .topbar');
+    document.documentElement.style.setProperty('--topbar-h', (tb ? Math.ceil(tb.getBoundingClientRect().height) : 0) + 'px');
+  }
+  window.addEventListener('resize', () => syncTopbarHeight());
   function mountGlobe() {
     if (!globe) return;
     const slot = document.getElementById('globe-slot');
@@ -300,6 +306,8 @@
     t.textContent = msg; t.hidden = false;
     clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), ms || 2600);
   }
+  // 提示條遮到東西時：點一下畫面任何地方就先收起來
+  document.addEventListener('pointerdown', () => { const t = document.getElementById('toast'); if (t && !t.hidden) { clearTimeout(toast.t); t.hidden = true; } }, true);
   function openModal(html) {
     modalBody.innerHTML = html; modal.hidden = false; modalBody.scrollTop = 0;
     // 背景音樂：視窗裡有戰場畫面（完整戰場或事件的戰場動畫）時換成戰爭曲，其他視窗用平時的曲子
@@ -313,6 +321,11 @@
     if (scam) { scam.stop(); scam = null; }
     // 自動播放因事件暫停：玩家選完、關掉視窗後自動繼續
     if (S.resumeAuto) { S.resumeAuto = false; if (!S.auto && S.screen === 'game') toggleAuto(); }
+    // 按「＋十年」等推進到一半被危機打斷：關掉視窗後把剩下的月份推進完（可能再遇到下一個危機）
+    if (S.resumeLeft) {
+      const left = S.resumeLeft; S.resumeLeft = 0;
+      if (S.screen === 'game' && !isAnc()) setTimeout(() => { if (modal.hidden && !S.auto) doAdvance(left); }, 0);
+    }
   }
 
   // ======================= 全螢幕 =======================
@@ -518,7 +531,7 @@
           <h3>${country ? '國家模式簡易設定' : '全球模式簡易設定'}</h3>
           <div class="field"><label>模式</label>${seg('mode', s.mode, [['country', '國家模式'], ['global', '全球模式']])}</div>
           ${country ? `<div class="field"><label>國家</label>
-            <select data-act="set-select" data-k="focus">${sc.countries.map((c) => `<option value="${c.id}" ${c.id === s.focus ? 'selected' : ''}>${esc(c.name)}（${esc(c.regimeLabel)}）</option>`).join('')}</select></div>` : ''}
+            <select data-act="set-select" data-k="focus">${sc.countries.map((c) => `<option value="${c.id}" ${c.id === s.focus ? 'selected' : ''}>${esc(c.name)} — ${esc(c.regimeLabel)}</option>`).join('')}</select></div>` : ''}
           <div class="field"><label>起始年份</label>
             <select data-act="set-select" data-k="scenario">${Object.values(WS.Data.scenarios).map((x) => `<option value="${x.id}" ${x.id === s.scenario ? 'selected' : ''}>${x.era === 'ancient' ? '西元前 10,000 年・' + x.countries.length + ' 個地區（遠古）' : x.startYear + ' 年・' + x.countries.length + ' 國' + (x.id === '1911' ? '（列強，推薦新手）' : '（全世界，含殖民地）')}</option>`).join('')}</select>
             <span class="dim">${sc.era === 'ancient' ? '遠古世界沒有國家：以地區為單位，國家模式與世界規則的設定不會用到。' : `1911 年起點分成「8 個列強」與「全世界 ${(WS.Data.scenarios['1911w'] || { countries: [] }).countries.length} 國」兩種；也可以選遠古（西元前 10,000 年）。`}</span></div>
@@ -555,7 +568,7 @@
     out.push(`${s.mode === 'country' ? '國家模式' : '全球模式'}・${{ simple: '簡易', custom: '自訂', advanced: '進階' }[s.depth]}模式・起點 ${sc.startYear} 年`);
     if (s.mode === 'country') {
       const c = sc.countries.find((x) => x.id === s.focus);
-      out.push(`觀察中心：${esc(c.name)}（${esc(c.regimeLabel)}）`);
+      out.push(`觀察中心：${esc(c.name)} — ${esc(c.regimeLabel)}`);
       out.push(`發展方向：${{ natural: '自然發展（沿用國家原本目標）', prosper: '繁榮', tech: '科技優先', military: '軍事擴張' }[s.direction]}`);
       out.push(`玩家介入：${{ none: '不介入，世界完全自主運作', occasional: '偶爾決策，重大事件時暫停讓你選擇', full: '完全控制此國政策，其他國家自主運作' }[s.intervention]}`);
     } else {
@@ -583,6 +596,12 @@
     if (!k) return;
     const el = [...app.querySelectorAll('[data-act]')].find((e) => e.dataset.act === k.act && (e.dataset.v || null) === k.v && (e.dataset.id || null) === k.id);
     if (el && el !== document.activeElement) { try { el.focus({ preventScroll: true }); } catch (e) { /* 略過 */ } }
+    // 剛按的按鈕被頂部列蓋住一半時，往下捲一點讓它完整露出（自動播放中不動，免得把玩家拉回來）
+    if (el && !S.auto && S.screen === 'game') {
+      const tb = app.querySelector('.topbar'), r = el.getBoundingClientRect();
+      const top = tb ? tb.getBoundingClientRect().bottom : 0;
+      if (r.top < top + 4 && r.bottom > 0) window.scrollBy(0, r.top - top - 8);
+    }
   }
   function render() {
     const fk = focusKey();
@@ -597,6 +616,9 @@
     mountGlobe();
     mountLife();
     if (WS.Music && S.screen === 'game' && engine.world) WS.Music.setEra(musicEra(W()));
+    if (WS.Music && WS.Music.dock) WS.Music.dock(document.querySelector('#app .music-slot'));
+    syncTopbarHeight();
+    app.querySelectorAll('.table-wrap').forEach((el) => el.classList.toggle('wide', el.scrollWidth > el.clientWidth + 2));
     if (WS.Platform) WS.Platform.gameplay(S.screen === 'game' && !!engine.world);
   }
 
@@ -639,7 +661,7 @@
     const key = WS.EraTheme.pick(w, S.uiTheme);
     if (WS.EraTheme.apply(key) && w && S.uiTheme === 'auto') {
       const T = WS.EraTheme.THEMES[key];
-      toast(`世界進入${T.era}：介面換成「${T.name}」風格`, 3600);
+      toast(`世界進入${T.era}：介面換成「${T.name}」風格`);
     }
   }
   function themeSetting() {
@@ -657,13 +679,13 @@
         <div class="topbar-row">
           <div class="sys-id"><i></i>TERRA-3<span class="mast"> 日報</span></div>
           <div class="date num">${w.year} 年 ${w.month} 月<small>${esc(w.branch.name)}</small></div>
-          <span class="spacer"></span>${fsIcon()}
+          <span class="spacer"></span><span class="music-slot"></span>${fsIcon()}
           <div class="seg">${[['country', '國家'], ['global', '全球']].map(([v, l]) => `<button data-act="mode" data-v="${v}" class="${w.mode === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-          ${w.mode === 'country' ? `<select data-act="focus" aria-label="觀察國家" style="width:auto;min-height:40px">${ids.map((id) => `<option value="${id}" ${id === w.focus ? 'selected' : ''}>${esc(w.countries[id].name)}</option>`).join('')}</select>` : ''}
+          ${w.mode === 'country' ? `<label class="focus-pick"><span>觀察</span><select data-act="focus" aria-label="觀察國家" style="width:auto;min-height:40px">${ids.map((id) => `<option value="${id}" ${id === w.focus ? 'selected' : ''}>${esc(w.countries[id].name)}</option>`).join('')}</select></label>` : ''}
         </div>
         <div class="controls">
           ${ended() ? `<button class="btn small gold" data-act="ending">世界已終結・看結局報告</button>` : `<button class="btn small run" data-act="auto">${running ? '⏸ 暫停' : '▶ 自動'}</button>${autoSpeedBtn()}
-          ${Object.entries(SPEEDS).map(([k, [, l]]) => `<button class="btn small ${S.speed === k ? 'on' : ''}" data-act="advance" data-v="${k}" ${running ? 'disabled' : ''}>＋${l}</button>`).join('')}`}
+          ${Object.entries(SPEEDS).map(([k, [, l]]) => `<button class="btn small" data-act="advance" data-v="${k}" ${running ? 'disabled' : ''}>＋${l}</button>`).join('')}`}
         </div>
       </div>
       <div class="content">${tabContent()}</div>
@@ -807,6 +829,18 @@
   }
 
   // ---------- 圖表 ----------
+  // 國家顏色在淺色介面（報紙、羊皮卷）上太淡時（例如日本的白色）加深，讓圖例與折線看得見；只改顯示
+  function ink(col) {
+    const ui = document.body.dataset.ui;
+    if (ui !== 'paper' && ui !== 'scroll') return col;
+    const m = /^#([0-9a-f]{6})$/i.exec(String(col || ''));
+    if (!m) return col;
+    const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    if (lum < 0.7) return col;
+    const k = 0.45 / lum; // 拉到中等亮度（白色→灰色），色相不變
+    return '#' + [r, g, b].map((v) => Math.round(v * k).toString(16).padStart(2, '0')).join('');
+  }
   function chart(labels, series, opts = {}) {
     const Wd = 640, H = opts.h || 220, pl = 44, pr = 10, pt = 10, pb = 24;
     const all = series.flatMap((s) => s.data.filter((v) => v != null));
@@ -831,10 +865,10 @@
     const paths = series.map((s) => {
       let d = '', pen = false;
       s.data.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; });
-      return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.bold ? 2.6 : 1.4}" ${s.dash ? 'stroke-dasharray="5 4"' : ''} opacity="${s.bold || series.length < 3 ? 1 : 0.75}"/>`;
+      return `<path d="${d}" fill="none" stroke="${ink(s.color)}" stroke-width="${s.bold ? 2.6 : 1.4}" ${s.dash ? 'stroke-dasharray="5 4"' : ''} opacity="${s.bold || series.length < 3 ? 1 : 0.75}"/>`;
     }).join('');
     return `<svg class="chart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${esc(opts.label || '歷史數據圖')}">${g}${paths}</svg>
-      <div class="legend">${series.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+      <div class="legend">${series.map((s) => `<span><i style="background:${ink(s.color)}"></i>${esc(s.name)}</span>`).join('')}</div>`;
   }
 
   // ======================= 總覽 =======================
@@ -902,8 +936,11 @@
     const canAct = c.controller === 'player' || (w.intervention !== 'none' && id === w.focus && w.mode === 'country');
     const ev = canAct ? engine.evaluate(id) : null;
     const debtR = c.fiscal.debt / Math.max(1e-6, c.econ.gdp);
+    // 國家模式下看的不是觀察國：說清楚頂部的「觀察」選單沒有跟著換，並提供一鍵改成觀察這一國
+    const notFocus = w.mode === 'country' && id !== w.focus && w.countries[w.focus];
     return `
       ${countryPicker(w, ids, id)}
+      ${notFocus ? `<p class="dim view-note">正在查看${esc(c.name)}的資料；觀察國家仍是${esc(w.countries[w.focus].name)}（頂部選單）。<button class="link" data-act="focus-this" data-id="${id}">改為觀察${esc(c.name)}</button></p>` : ''}
       ${lifeCard()}
       <div class="card"><h3><span>${esc(c.name)}・${esc(U.regime(w, c.regime).name)}</span><span class="tag">成立 ${c.founded}${c.parent ? '・分裂自' + esc(w.countries[c.parent].name) : ''}${c.independence ? '・' + c.independence + ' 年脫離' + esc(w.countries[c.formerOverlord].name) + '獨立' : ''}</span></h3>
         ${c.overlord ? `<p class="dim">${{ dominion: '自治領', protectorate: '保護國', colony: '殖民地' }[c.subjectType] || '屬地'}：外交與宣戰由宗主國「${esc(w.countries[c.overlord].name)}」決定，宗主國開戰時一起參戰。條件成熟時可能獨立。</p>` : ''}
@@ -979,11 +1016,11 @@
     const tensions = Object.values(w.relations).filter((r) => w.countries[r.a].alive && w.countries[r.b].alive).sort((a, b) => a.rel - b.rel).slice(0, 6);
     return `
       <div class="card"><h3>各國現況</h3><div class="table-wrap"><table>
-        <tr><th>國家</th><th>制度</th><th>人口</th><th>GDP</th><th>人均</th><th>穩定</th><th>軍力</th><th>科技</th></tr>
-        ${ids.map((id) => { const c = w.countries[id]; return `<tr class="click" data-act="open-country" data-id="${id}"><td><span style="color:${c.color}">●</span> ${esc(c.name)}</td><td>${esc(U.regime(w, c.regime).name)}</td>
+        <tr><th>國家・制度</th><th>人口</th><th>GDP</th><th>人均</th><th>穩定</th><th>軍力</th><th>科技</th></tr>
+        ${ids.map((id) => { const c = w.countries[id]; return `<tr class="click" data-act="open-country" data-id="${id}"><td><span style="color:${ink(c.color)}">●</span> ${esc(c.name)}<small class="sub">${esc(U.regime(w, c.regime).name)}</small></td>
           <td class="num">${fPop(U.popTotal(c))}</td><td class="num">${fGdp(c.econ.gdp)}</td><td class="num">${Math.round(c.econ.gdppc)}</td><td class="num">${c.pol.stability.toFixed(0)}</td>
           <td class="num">${c.mil.power.toFixed(0)}</td><td class="num">${WS.Technology.score(c).toFixed(0)}</td></tr>`; }).join('')}
-      </table></div></div>
+      </table></div><p class="table-hint">← 左右滑動可以看到穩定、軍力、科技 →</p></div>
       <div class="grid g2">
         <div class="card"><h3>戰爭</h3>${w.wars.slice().reverse().slice(0, 8).map((x) => `<div class="policy"><div><b>${esc(x.name)}</b><small>${x.start.y}.${x.start.m} 起${x.ended ? `・${x.end.y}.${x.end.m} 結束` : '・進行中'}・戰局 ${x.score.toFixed(0)}・
           ${esc(x.attackers.map((a) => w.countries[a].name).join('、'))} 對 ${esc(x.defenders.map((a) => w.countries[a].name).join('、'))}</small></div>${x.eventId ? `<button class="link" data-act="event" data-id="${x.eventId}">原因</button>` : ''}</div>`).join('') || '<p class="dim">目前沒有戰爭。</p>'}</div>
@@ -1255,7 +1292,7 @@
     const first = X.first
       ? `<span>${after(X.first.after)}（${esc(when(X.first.y, X.first.m))}），第一個不同的重大事件是：</span>${X.first.side === 'orig' && X.first.eventId && W().events.some((e) => e.id === X.first.eventId) ? `<button class="link" data-act="event" data-id="${X.first.eventId}">「${esc(X.first.title)}」</button>` : `<span>「${esc(X.first.title)}」</span>`}<span>（${side[X.first.side] || ''}）</span>`
       : '<span>沒有出現只在其中一個世界發生的重大事件</span>';
-    const dv = X.diverge ? `<span>；從 ${X.diverge.y} 年起（${after(X.diverge.after)}），${X.diverge.metric}相差超過 1%</span>` : '';
+    const dv = X.diverge ? `<span>；從 ${X.diverge.y} 年起（${after(X.diverge.after)}），「${X.diverge.metric}」相差超過 1%</span>` : '';
     return `<div class="wi-summary"><h3>重點摘要</h3><ol>
       <li><b>改寫了什麼</b><span>：</span><span>${esc(X.changed)}</span></li>
       <li><b>差異何時出現</b>：${first}${dv}</li>
@@ -1292,13 +1329,13 @@
     const crit = evs.some((e) => WS.Events.isCritical(w, e));
     openModal(`<h2>${crit ? '重大危機' : '重要事件'}：要介入嗎？</h2>
       ${S.resumeAuto ? '<p class="dim" style="margin:0 0 8px">自動播放已暫停。選好後關掉這個視窗，世界會自動繼續運轉。</p>' : ''}
-      ${manual ? `<p class="dim" style="margin:0 0 8px">推進時遇到重大危機，世界先停在 ${w.year} 年 ${w.month} 月，讓你決定要不要介入（還有 ${manual.left} 個月沒有推進）。關掉這個視窗後，再按一次推進按鈕就會繼續。不想被打斷，可以在下方改成「全部交由系統」。</p>` : ''}
+      ${manual ? `<p class="dim" style="margin:0 0 8px">推進時遇到重大危機，世界先停在 ${w.year} 年 ${w.month} 月，讓你決定要不要介入。關掉這個視窗後，會自動把剩下的 ${manual.left} 個月推進完。不想被打斷，可以在下方改成「全部交由系統」。</p>` : ''}
       ${pic ? mediaHtml(pic) : ''}
       <ul class="events">${evs.map(eventItem).join('')}</ul>
       ${ev ? `<h3 style="color:var(--blue);font-size:14px;margin:12px 0 6px">${esc(focus.name)}可採取的政策（系統評分）</h3>
         ${ev.list.filter((p) => p.feasible === true).slice(0, 5).map((p) => `<div class="policy"><div>${esc(p.name)}<small>${esc(WS.Policies.defs[p.id].desc)}</small></div><button class="btn small" data-act="policy" data-c="${focus.id}" data-p="${p.id}" data-close="1">執行</button></div>`).join('')}`
         : eventDivineHtml(evs)}
-      <div class="row" style="margin-top:14px"><button class="btn primary" data-act="close-modal">交由系統處理，繼續</button>${S.resumeAuto ? '<button class="btn" data-act="stay-paused">先停在這裡</button>' : ''}</div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" data-act="close-modal">交由系統處理，繼續</button>${S.resumeAuto || manual ? '<button class="btn" data-act="stay-paused">先停在這裡</button>' : ''}</div>
       <div class="pause-pick">${pauseSetting(true)}</div>`);
     mountMedia();
   }
@@ -2198,7 +2235,7 @@
     openModal(`<h2>世界走到了近代的門檻</h2>${bridgeCard().replace(/^<div class="card divine"><h3>進入近代<\/h3>/, '').replace(/<\/div>$/, '')}<div class="row" style="margin-top:8px"><button class="btn" data-act="close-modal">先留在遠古，繼續看</button></div>`);
   }
   function toModern() {
-    stopAuto(); S.resumeAuto = false;
+    stopAuto(); S.resumeAuto = false; S.resumeLeft = 0;
     const prev = W();
     const saving = saveParent(prev, genSaveName(prev, '遠古'));
     const res = engine.toModern();
@@ -2217,11 +2254,11 @@
         <div class="topbar-row">
           <div class="sys-id"><i></i>TERRA-0<span class="mast"> 日報</span></div>
           <div class="date num">${esc(yl(w.year))}<small>${esc(w.branch.name)}・每期 ${AN().dtFor(w)} 年</small></div>
-          <span class="spacer"></span>${fsIcon()}
+          <span class="spacer"></span><span class="music-slot"></span>${fsIcon()}
         </div>
         <div class="controls">
           <button class="btn small run" data-act="auto">${running ? '⏸ 暫停' : '▶ 自動'}</button>${autoSpeedBtn()}
-          ${Object.entries(A_SPEEDS).map(([k, [, l]]) => `<button class="btn small ${S.aSpeed === k ? 'on' : ''}" data-act="a-advance" data-v="${k}" ${running ? 'disabled' : ''}>＋${l}</button>`).join('')}
+          ${Object.entries(A_SPEEDS).map(([k, [, l]]) => `<button class="btn small" data-act="a-advance" data-v="${k}" ${running ? 'disabled' : ''}>＋${l}</button>`).join('')}
         </div>
       </div>
       <div class="content">${tab()}</div>
@@ -2258,7 +2295,12 @@
     autosave();
     render();
     if (res.ended) { stopAuto(); endingModal(); return res; }
-    if (res.stopped) { stopAuto(); decisionModal(res.events, res.advanced < months ? { left: months - res.advanced } : null); }
+    if (res.stopped) {
+      stopAuto();
+      const left = months - res.advanced;
+      decisionModal(res.events, left > 0 ? { left } : null);
+      S.resumeLeft = left > 0 ? left : 0;
+    }
     return res;
   }
   // 每年一月：用一行通知告訴玩家去年的頭條與摘要（不暫停）
@@ -2291,7 +2333,7 @@
   }
 
   function switchWorld(w2, msg) {
-    stopAuto(); S.resumeAuto = false; S.saveMsg = null;
+    stopAuto(); S.resumeAuto = false; S.resumeLeft = 0; S.saveMsg = null;
     engine.load(w2);
     S.screen = 'game'; S.compare = null; S.speed = W().speed || 'decade';
     autosave();
@@ -2342,8 +2384,9 @@
       if (!el2) return;
       const mb = WS.Save.mb;
       const la = WS.Save.lastAuto;
-      el2.innerHTML = saveUsageHtml = `<p class="dim" style="margin:0 0 4px">目前這個世界約 <b class="num">${mb(cur)}</b>。已存：手動存檔 ${u.count - u.autoCount} 個（${mb(u.saves)}）、自動保存 ${u.autoCount} 個（${mb(u.autoSaves)}，最多保留 ${WS.Save.keepAuto} 個，越舊的越先清掉）、「繼續遊戲」${mb(u.autosave)}。</p>
-        ${u.quota ? `<div class="meter save-meter"><span>儲存空間</span><div class="bar"><i style="width:${Math.min(100, (u.used / u.quota) * 100).toFixed(1)}%"></i></div><span class="num">${mb(u.used || 0)}／${mb(u.quota)}</span></div>` : ''}
+      // 數字一律用同一種算法（存檔內容的大小）：每存一次，「已存合計」就增加大約一個世界的大小，前後對得起來
+      el2.innerHTML = saveUsageHtml = `<p class="dim" style="margin:0 0 4px">現在這個世界存一次約 <b class="num">${mb(cur)}</b>。已存合計 <b class="num">${mb(u.total)}</b>：手動存檔 ${u.count - u.autoCount} 個（${mb(u.saves)}）、自動保存 ${u.autoCount} 個（${mb(u.autoSaves)}，最多保留 ${WS.Save.keepAuto} 個，越舊的越先清掉）、「繼續遊戲」${mb(u.autosave)}（上一次推進時存的）。</p>
+        ${u.quota ? `<div class="meter save-meter"><span>儲存空間</span><div class="bar"><i style="width:${Math.min(100, (u.total / u.quota) * 100).toFixed(1)}%"></i></div><span class="num">${mb(u.total)}／${mb(u.quota)}</span></div>` : ''}
         ${u.backend === 'local' ? '<p class="gold" style="margin:4px 0 0">這個瀏覽器只能用較小的儲存空間（約 5 MB），玩到後期的大世界可能存不下；建議定期按「備份存檔」保存到裝置。</p>' : ''}
         ${la && la.ok === false ? `<p class="bad" style="margin:4px 0 0">最近一次自動存檔失敗：${esc(la.reason)}</p>` : la && la.compact ? '<p class="dim" style="margin:4px 0 0">最近一次自動存檔空間不足，改存精簡版（只留最近 5 年的詳細原因，模擬結果不變）。</p>' : ''}
         ${u.autoCount ? `<button class="btn small" data-act="clear-auto" style="margin-top:6px">清除全部自動保存（${u.autoCount} 個）</button>` : ''}`;
@@ -2378,10 +2421,10 @@
       case 'close-modal': closeModal(); break;
       case 'more-rules': ev.preventDefault(); S.moreRules = !S.moreRules; if (S.screen === 'setup') renderSetup(); else render(); break;
       case 'fullscreen': toggleFullscreen(); break;
-      case 'intro': case 'feedback': S.resumeAuto = false; if (S.auto) { stopAuto(); render(); } if (a === 'intro') introModal(); else feedbackModal(); break;
+      case 'intro': case 'feedback': S.resumeAuto = false; S.resumeLeft = 0; if (S.auto) { stopAuto(); render(); } if (a === 'intro') introModal(); else feedbackModal(); break;
       case 'fb-type': if (S.fb) S.fb.type = v; t.parentNode.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t); }); break;
       case 'fb-send': feedbackSend(t); break;
-      case 'support': S.resumeAuto = false; if (S.auto) { stopAuto(); render(); } supportModal(); break;
+      case 'support': S.resumeAuto = false; S.resumeLeft = 0; if (S.auto) { stopAuto(); render(); } supportModal(); break;
       case 'home': stopAuto(); S.screen = 'start'; render(); break;
       case 'new-world': S.setup = newSetup('country'); S.nl = ''; S.nlResult = null; S.screen = 'setup'; render(); break;
       case 'custom-world': S.setup = Object.assign(newSetup('global'), { depth: 'custom', civil: 'custom' }); S.screen = 'setup'; render(); break;
@@ -2434,6 +2477,7 @@
       case 'tab': S.tab = v; closeModal(); render(); window.scrollTo(0, 0); break;
       case 'mode': engine.setMode(v); render(); toast(v === 'global' ? '切換為全球模式（世界狀態不變）' : '切換為國家模式'); break;
       case 'view': S.view = v; render(); break;
+      case 'focus-this': engine.setFocus(t.dataset.id); S.view = null; render(); toast(`觀察國家改為${W().countries[W().focus].name}`); break;
       case 'wc-mode': if (cam) { cam.mode = v; t.parentNode.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === t)); } break;
       case 'map-view': S.mapView = v; render(); break;
       case 'map-zoom': S.mapZoom = v || null; render(); break;
@@ -2441,9 +2485,9 @@
       case 'why': whyModal(t.dataset.c, t.dataset.m, t.dataset.s); break;
       case 'why-rel': relModal(t.dataset.a, t.dataset.b); break;
       case 'event': eventModal(t.dataset.id); break;
-      case 'whatif': S.resumeAuto = false; whatifModal(t.dataset.id); break;
-      case 'warcam': S.resumeAuto = false; warCamModal(t.dataset.id); break;
-      case 'stay-paused': S.resumeAuto = false; closeModal(); break;
+      case 'whatif': S.resumeAuto = false; S.resumeLeft = 0; whatifModal(t.dataset.id); break;
+      case 'warcam': S.resumeAuto = false; S.resumeLeft = 0; warCamModal(t.dataset.id); break;
+      case 'stay-paused': S.resumeAuto = false; S.resumeLeft = 0; closeModal(); break;
       case 'whatif-run': whatifRun(t.dataset.id, t.dataset.k); break;
       case 'whatif-show': if (S.whatif) whatifReport(); break;
       case 'headlines-all': headlinesModal(); break;
@@ -2496,7 +2540,7 @@
         if (!(t.dataset.k in opt)) engine.changeRule(t.dataset.k, JSON.parse(t.dataset.v));
         closeModal(); render(); break;
       }
-      case 'goto-rules': S.resumeAuto = false; closeModal(); engine.setMode('global'); S.tab = 'world'; render(); break;
+      case 'goto-rules': S.resumeAuto = false; S.resumeLeft = 0; closeModal(); engine.setMode('global'); S.tab = 'world'; render(); break;
       case 'chart-metric': break;
       case 'branch-now':
         openModal(`<h2>建立新的世界線</h2><p class="dim">原世界線會先自動存檔，之後你在新分支做的任何改變都不會影響它。</p>

@@ -105,7 +105,15 @@
     now.textContent = prefs.on ? ERAS[era].name + '・' + cur()[1] : '';
   }
 
-  btn.addEventListener('click', (ev) => { ev.stopPropagation(); panel.hidden = !panel.hidden; });
+  btn.addEventListener('click', (ev) => {
+    ev.stopPropagation(); panel.hidden = !panel.hidden;
+    // 收在頂部列時：面板開在按鈕正下方
+    if (!panel.hidden && btn.classList.contains('docked')) {
+      const r = btn.getBoundingClientRect();
+      panel.style.top = Math.round(r.bottom + 8) + 'px';
+      panel.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
+    } else if (!btn.classList.contains('docked')) { panel.style.top = ''; panel.style.right = ''; }
+  });
   toggle.addEventListener('click', (ev) => { ev.stopPropagation(); prefs.on = !prefs.on; save(); paint(); sync(); });
   skip.addEventListener('click', (ev) => { ev.stopPropagation(); if (prefs.on) next(); });
   slider.addEventListener('input', () => {
@@ -153,6 +161,12 @@
     get mood() { return mood; },
     get era() { return era; },
     next,
+    // 遊戲畫面把按鈕放進頂部列（不再浮在內容上擋住數字）；沒有位置（開始畫面）時回到右下角
+    dock(slot) {
+      if (slot) { if (btn.parentNode !== slot) slot.appendChild(btn); }
+      else if (btn.parentNode !== document.body) document.body.appendChild(btn);
+      btn.classList.toggle('docked', !!slot); panel.classList.toggle('docked', !!slot);
+    },
     // 除錯用：目前各曲目的播放狀態
     status() { return Object.keys(audios).map((s) => ({ s, playing: !audios[s].paused, vol: +audios[s].volume.toFixed(2), t: +audios[s].currentTime.toFixed(1) })); }
   };

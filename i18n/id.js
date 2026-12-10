@@ -2650,7 +2650,7 @@
     "規則已改變，制度轉換已記錄": "Aturan diubah; transisi kelembagaan telah dicatat",
     "規則衝突": "Konflik aturan",
     "親族與村落結成酋邦，首領負責分配剩餘與防衛": "Kelompok kerabat dan desa membentuk masyarakat berkepala suku; kepala suku mengurus surplus dan pertahanan",
-    "觀察中心：{0}（{1}）": "Fokus: {0} ({1})",
+    "觀察中心：{0} — {1}": "Fokus: {0} — {1}",
     "觀察國家": "Negara yang diamati",
     "觀察者干預：改變規則會記錄成事件，並依第 11 章執行制度轉換。": "Intervensi pengamat: perubahan aturan dicatat sebagai peristiwa dan dijalankan sebagai transisi kelembagaan (bab 11).",
     "觀察者（玩家）干預": "Intervensi pengamat (pemain)",
@@ -3173,7 +3173,7 @@
     "從 {0} 重跑到 {1} 年 {2} 月（不到兩年），只有這一件事不同，其他全部由引擎計算。": "Dihitung ulang dari {0} sampai {2}/{1} (kurang dari dua tahun); hanya peristiwa ini yang berbeda, sisanya dihitung mesin.",
     "分岔後隔年": "tahun setelah percabangan",
     "{0}（{1}），第一個不同的重大事件是：": "{0} ({1}), peristiwa besar pertama yang berbeda: ",
-    "；從 {0} 年起（{1}），{2}相差超過 1%": "; sejak {0} ({1}), {2} berbeda lebih dari 1%",
+    "；從 {0} 年起（{1}），「{2}」相差超過 1%": "; sejak {0} ({1}), {2} berbeda lebih dari 1%",
     "從 {0} 年重跑，但不重播你的政策、神之手、世界規則與平行世界的改寫，看看世界會在什麼時候、因為什麼終結。": "Dihitung ulang dari {0}, tetapi tanpa mengulang kebijakanmu, Tangan Tuhan, aturan dunia, dan perubahan di dunia paralel, untuk melihat kapan dan mengapa dunia berakhir.",
     // 2026-11-25 新世界規則、原子彈
     "工作": "Kerja",
@@ -3587,6 +3587,16 @@
     "運氣（世界種子）：× 0.70～1.30": "Keberuntungan (seed dunia): × 0,70–1,30",
     "醫療水準目標提高 +{0}＝上限 {1} × 吸收 {2}% × (1 − 耗損 {3}%) × 運氣 {4}": "Target kesehatan +{0} = batas {1} × serapan {2}% × (1 − susut {3}%) × keberuntungan {4}",
     "目標在 {0} 年內逐年遞減到 0；實際醫療水準每年只追上差距的 {1}%，預計累計提高約 +{2}": "Target turun ke 0 dalam {0} tahun; tingkat kesehatan sebenarnya hanya menutup {1}% selisih tiap tahun, jadi total kenaikan diperkirakan sekitar +{2}",
-    "施展時醫療水準目標提高 +{0}，之後逐年遞減；實際醫療水準每年只追上差距的 {1}%，所以累計值比目標小": "Saat diberikan, target kesehatan naik +{0} lalu turun tiap tahun; tingkat sebenarnya hanya menutup {1}% selisih per tahun, jadi totalnya lebih kecil dari target"
+    "施展時醫療水準目標提高 +{0}，之後逐年遞減；實際醫療水準每年只追上差距的 {1}%，所以累計值比目標小": "Saat diberikan, target kesehatan naik +{0} lalu turun tiap tahun; tingkat sebenarnya hanya menutup {1}% selisih per tahun, jadi totalnya lebih kecil dari target",
+    "觀察": "Diamati",
+    "正在查看{0}的資料；觀察國家仍是{1}（頂部選單）。": "Anda sedang melihat {0}; negara yang diamati tetap {1} (menu atas).",
+    "改為觀察{0}": "Amati {0}",
+    "← 左右滑動可以看到穩定、軍力、科技 →": "← Geser ke samping untuk melihat stabilitas, militer, dan teknologi →",
+    "推進時遇到重大危機，世界先停在 {0} 年 {1} 月，讓你決定要不要介入。": "Terjadi krisis besar saat memajukan waktu, jadi dunia berhenti di {1}/{0} agar Anda memutuskan mau ikut campur atau tidak.",
+    "關掉這個視窗後，會自動把剩下的 {0} 個月推進完。": "Setelah jendela ini ditutup, sisa {0} bulan akan dijalankan otomatis.",
+    "現在這個世界存一次約": "Menyimpan dunia ini sekali butuh sekitar",
+    "已存合計": "Total tersimpan",
+    "：手動存檔 {0} 個（{1}）、自動保存 {2} 個（{3}，最多保留 {4} 個，越舊的越先清掉）、「繼續遊戲」{5}（上一次推進時存的）。": ": simpanan manual: {0} ({1}); simpanan otomatis: {2} ({3}; paling banyak {4}, yang terlama dihapus dulu); “Lanjutkan”: {5} (disimpan saat terakhir dimajukan).",
+    "觀察國家改為{0}": "Negara yang diamati: {0}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

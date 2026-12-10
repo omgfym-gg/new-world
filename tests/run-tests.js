@@ -1726,9 +1726,26 @@ test('介面：自動播放用 Enter／空白鍵都能開關；推進中途停�
   const app = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.js'), 'utf8');
   assert.ok(/e\.key === ' ' \|\| e\.key === 'Enter'/.test(app), '鍵盤快捷鍵');
   assert.ok(/restoreFocus\(fk\)/.test(app), '重畫後焦點留在同一個按鈕');
-  assert.ok(/還有 \$\{manual\.left\} 個月沒有推進/.test(app), '推進中途停下的說明');
+  assert.ok(/會自動把剩下的 \$\{manual\.left\} 個月推進完/.test(app), '推進中途停下的說明');
+  assert.ok(/S\.resumeLeft = left > 0/.test(app) && /doAdvance\(left\)/.test(app), '推進中途被危機打斷：關掉視窗後自動推進剩下的月份');
   assert.ok(/calm: w\.rules\.nukes !== false/.test(app) && /divineKinds\(w\)\.map/.test(app), '無核武世界不顯示化解核危機');
   assert.ok(/text-anchor="end">\$\{l\}/.test(app), '最右邊年份靠右對齊');
+});
+
+test('介面（第三輪試玩）：音樂按鈕收進頂部列、頂部與底部列不透明、國家切換有說明、推進按鈕樣式一致、淺色國家顏色加深', () => {
+  const fs = require('fs'), path = require('path');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+  const music = fs.readFileSync(path.join(__dirname, '..', 'ui', 'music.js'), 'utf8');
+  assert.ok(/class="music-slot"/.test(app) && /WS\.Music\.dock\(/.test(app) && /dock\(slot\)/.test(music), '音樂按鈕收進頂部列');
+  for (const sel of ['.topbar', '.nav']) {
+    const rules = css.split('}').filter((r) => new RegExp('(^|[\\s,])' + sel.replace('.', '\\.') + '\\s*\\{').test(r.trim().split('\n').pop()) || r.includes(' ' + sel + ' {'));
+    rules.forEach((r) => assert.ok(!/background:\s*rgba\([^)]*,\s*\.\d+\)/.test(r) && !/backdrop-filter:\s*blur/.test(r), sel + ' 要不透明：' + r.trim().slice(0, 80)));
+  }
+  assert.ok(/data-act="focus-this"/.test(app) && /觀察國家仍是/.test(app), '查看非觀察國時說明並可一鍵改為觀察');
+  assert.ok(!/S\.speed === k \? 'on'/.test(app), '推進按鈕不再把上次用過的那顆標成紅色');
+  assert.ok(/function ink\(/.test(app) && /stroke="\$\{ink\(s\.color\)\}"/.test(app), '圖表顏色在淺色介面加深');
+  assert.ok(/\$\{esc\(c\.name\)\} — \$\{esc\(c\.regimeLabel\)\}/.test(app), '開局國家選單不用雙層括號');
 });
 
 // ---------- 輸出 ----------
