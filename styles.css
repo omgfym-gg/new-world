@@ -327,6 +327,24 @@ body::after {
 .globe-slot.hero .hud-tag { color: var(--cyan); opacity: .8; }
 .brand h1 { font-size: 42px; text-shadow: 0 0 30px rgba(56, 189, 248, .25); }
 .brand .en { font-family: var(--mono); }
+/* 全螢幕按鈕的圖示 */
+.fs-svg { vertical-align: -2px; }
+button .fs-svg + span { margin-left: 6px; }
+/* 存檔名稱：獨佔一行，長標題不會被截斷 */
+.save-row input { flex: 1 1 100%; min-width: 0; }
+.save-row .btn { flex: 0 0 auto; }
+/* 橫向矮畫面（例如 itch.io 內嵌 960×540）：地球放左邊、選單放右邊，不用捲動就看得到按鈕 */
+@media (max-height: 700px) and (min-aspect-ratio: 5/4) {
+  .start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; column-gap: 24px; row-gap: 8px; min-height: 100vh; padding: 10px 0; }
+  .start > * { grid-column: 2; }
+  .start > .globe-slot.hero { grid-column: 1; grid-row: 1 / span 5; height: min(88vh, 44vw); width: 100%; align-self: center; }
+  .start .brand h1 { font-size: 30px; margin: 2px 0; }
+  .start .brand p { font-size: 13px; }
+  .start .menu { gap: 6px; }
+  .start .menu button { padding: 8px 12px; }
+  .start .menu button small { font-size: 11.5px; }
+  .start .notice-links, .start .field { margin: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .topbar::after, .sys-id i { animation: none; }

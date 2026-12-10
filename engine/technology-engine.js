@@ -44,6 +44,27 @@
     return { pts: budget * talent * inst * facility * w.rules.techSpeed * rule, budget, talent, inst, facility, rule };
   };
 
+  // 起點前已累積的研究：劇本從歷史中途開始（例如 1911 年），各國早在之前就在研究下一代技術。
+  // 依各國起點的科研能力，假設之前 headStartYears 年都照同樣方式投入，換算成起始研究進度（不會直接完成，最多到成本的 headStartCap）。
+  Tech.headStart = function (w) {
+    const U = WS.util, tp = w.params.technology;
+    const years = tp.headStartYears || 0;
+    if (years <= 0) return;
+    for (const id of U.ids(w)) {
+      const c = w.countries[id];
+      const r = Tech.researchPoints(c, w);
+      const avail = Tech.available(c, w).sort((a, b) => WS.Data.techs[a].cost - WS.Data.techs[b].cost || (a < b ? -1 : 1)).slice(0, 3);
+      for (const t of avail) {
+        const def = WS.Data.techs[t];
+        const s = c.tech[t] || (c.tech[t] = { progress: 0, adoption: 0 });
+        const add = Math.min(def.cost * tp.headStartCap, r.pts * years / avail.length) - s.progress;
+        if (add <= 0) continue;
+        s.progress += add;
+        U.cause(c, 'research', def.name, add, `起點前 ${years} 年累積的研究`);
+      }
+    }
+  };
+
   Tech.step = function (w, ids, ctx) {
     const U = WS.util, tp = w.params.technology;
     for (const id of ids) {
@@ -60,9 +81,13 @@
       });
       avail = avail.slice(0, 3);
       c.research.current = avail;
-      for (const t of avail) {
+      // 研究分配：越接近突破的項目投入越多（集中資源完成，而不是平均分散；focusWeight＝0 時平均分配）
+      const wt = avail.map((t) => 1 + (tp.focusWeight || 0) * Math.min(1, (c.tech[t] ? c.tech[t].progress : 0) / WS.Data.techs[t].cost));
+      const wsum = wt.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < avail.length; i++) {
+        const t = avail[i];
         const s = c.tech[t] || (c.tech[t] = { progress: 0, adoption: 0 });
-        const add = (pts / avail.length) / (w.invented[t] ? tp.diffusionDiscount : 1);
+        const add = (pts * wt[i] / wsum) / (w.invented[t] ? tp.diffusionDiscount : 1);
         s.progress += add;
         U.cause(c, 'research', WS.Data.techs[t].name, add, w.invented[t] ? '引進他國技術（成本折扣）' : '自主研發');
       }

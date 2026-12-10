@@ -168,11 +168,33 @@
       }
     };
     due();
-    while (sim.world.tick < w.tick) { sim.step(); due(); }
+    // 剛分岔就比較看不出差別：原世界離分岔點還不到一段時間（近代 10 年、遠古 300 年）時，
+    // 把原世界複製一份、照目前的設定往後推算到那個時間點，兩個世界都推到同一年再比較。
+    // 只是推算用的副本：玩家正在玩的世界完全不動（之後的玩家決策可能讓實際結果不同）。
+    const base = WhatIf.extendBase(w, opt.target);
+    while (sim.world.tick < base.tick) { sim.step(); due(); }
     sim.world.pendingDecision = null;
     const ov = sim.world.overrides[sim.world.overrides.length - 1];
-    const report = WhatIf.compare(w, sim.world, { eventId: opt.target.eventId, label: opt.label, tick: opt.target.tick, y: opt.target.y, m: opt.target.m, applied: ov.applied, from: src.from, failed });
-    return { ok: true, world: sim.world, snapshots: sim.snapshots, report };
+    const report = WhatIf.compare(base, sim.world, { eventId: opt.target.eventId, label: opt.label, tick: opt.target.tick, y: opt.target.y, m: opt.target.m, applied: ov.applied, from: src.from, failed });
+    if (base !== w) report.extended = { fromY: w.year, fromM: w.month, y: base.year, m: base.month, years: WhatIf.minYears(w) };
+    return { ok: true, world: sim.world, snapshots: sim.snapshots, report, orig: base };
+  };
+
+  // 比較至少要看分岔後幾年（係數在 params.whatif，示意值）
+  WhatIf.minYears = function (w) {
+    const p = (w.params && w.params.whatif) || WS.DEFAULT_PARAMS.whatif || {};
+    return w.era === 'ancient' ? (p.ancientMinYears || 300) : (p.minYears || 10);
+  };
+  WhatIf.extendBase = function (w, target) {
+    const yrs = WhatIf.minYears(w);
+    const enough = (x) => (x.era === 'ancient' ? x.year >= target.y + yrs : x.tick >= target.tick + yrs * 12) || !!(x.future && x.future.ended);
+    if (enough(w)) return w;
+    const cont = new WS.WorldEngine();
+    cont.load(JSON.parse(JSON.stringify(w)));
+    cont.world.pendingDecision = null;
+    while (!enough(cont.world)) cont.step();
+    cont.world.pendingDecision = null;
+    return cont.world;
   };
 
   // ---------- 5. 比較兩條世界線（只引用實際紀錄） ----------

@@ -22,6 +22,10 @@
   A.region = (w, id) => w.ancient.regions[id];
   A.popOf = (r) => r.pop.F + r.pop.A + r.pop.U;
   A.farmShare = (r) => { const t = A.popOf(r); return t > 0 ? (r.pop.A + r.pop.U) / t : 0; };
+  // 「務農地區」：定居務農（含城市）人口 30% 以上。作物馴化還在傳入、普及度未過半也算，畫面上的比例和標籤才會一致
+  A.FARM_AT = 0.3;
+  A.FARM_START = 0.1;   // 10–30%：開始兼營農耕
+  A.isFarming = (r) => A.farmShare(r) >= A.FARM_AT && r.pop.A + r.pop.U > 0;
   A.urbanShare = (r) => { const t = A.popOf(r); return t > 0 ? r.pop.U / t : 0; };
   A.adopt = (r, t) => (r.tech[t] ? r.tech[t].a : 0);
   A.invented = (r, t) => !!(r.tech[t] && r.tech[t].done);
@@ -658,7 +662,9 @@
   // ---- 12. 能力開關與時代名稱 ----
   A.eraName = function (w, r) {
     const k = (t) => A.knows(w, r, t);
-    const farming = k('crop_domestication') && A.farmShare(r) >= 0.3;
+    // 時代名稱跟著實際務農比例：務農 30% 以上＝新石器時代；10–30%＝採集兼農耕（和「務農地區」的算法相同）
+    const share = A.farmShare(r);
+    const farming = A.isFarming(r);
     const pastoral = !farming && k('animal_domestication') && r.arable < 0.15;
     let base;
     if (k('iron')) base = '鐵器時代';
@@ -666,6 +672,7 @@
     else if (k('copper')) base = '銅石並用時代';
     else if (farming) base = '新石器時代（農業村落）';
     else if (pastoral) base = '游牧時代';
+    else if (share >= A.FARM_START) base = '中石器時代（採集兼農耕）';
     else base = k('pottery') || k('plant_management') ? '中石器時代（狩獵採集）' : '舊石器晚期（狩獵採集）';
     const pol = A.polityOf(w, r);
     const tags = [];
@@ -677,7 +684,7 @@
     const pol = A.polityOf(w, r);
     const k = (t) => A.knows(w, r, t);
     const caps = {
-      agriculture: k('crop_domestication') && A.farmShare(r) >= 0.3,
+      agriculture: A.isFarming(r),
       settled: A.farmShare(r) >= 0.5,
       cities: r.cities.length > 0,
       state: !!pol && PTYPE()[pol.type].rank >= 2,
@@ -730,6 +737,7 @@
     return {
       pop: A.worldPop(w), regions: R.length,
       farming: R.filter((r) => r.caps.agriculture).length,
+      farmingStart: R.filter((r) => !r.caps.agriculture && A.farmShare(r) >= A.FARM_START).length,
       cities: R.reduce((s, r) => s + r.cities.length, 0),
       polities: pols.length, states: pols.filter((p) => PTYPE()[p.type].rank >= 2).length,
       writing: R.filter((r) => r.caps.writing).length

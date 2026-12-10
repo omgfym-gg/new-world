@@ -68,12 +68,14 @@
     const risk = [];   // 為什麼結果不保證
     if (kind === 'health' && c) {
       checks.push([!(st.health && st.health.until > w.tick), '這個國家沒有正在進行的衛生援助']);
-      const absorb = w.params.population.medAbsorbBase + (1 - w.params.population.medAbsorbBase) * c.pol.admin / 100;
-      info.push(`醫療水準的目標最多提高約 ${(p.healthBoost * 100).toFixed(0)}（0–100 刻度），${p.healthYears} 年內逐年遞減`);
-      info.push('實際醫療水準由引擎每月慢慢調整，之後影響死亡率、人口與生育');
-      risk.push(`行政效率 ${c.pol.admin.toFixed(0)}：吸收約 ${(absorb * 100).toFixed(0)}%`);
-      risk.push(`腐敗 ${c.pol.corruption.toFixed(0)}：一部分援助會被耗損`);
-      risk.push('實際成效還有運氣成分（由世界種子決定）');
+      const H = Divine.healthMath(w, c);
+      // 三個數字的關係一次講清楚：援助上限 → 折算後的目標提高 → 實際醫療水準累計提高
+      info.push(`援助上限：醫療水準目標 +${(p.healthBoost * 100).toFixed(1)}（0–100 刻度）`);
+      info.push(`依${c.name}的行政與腐敗折算後，目標約提高 +${(H.lo * 100).toFixed(1)}～+${(H.hi * 100).toFixed(1)}，${p.healthYears} 年內逐年遞減到 0`);
+      info.push(`實際醫療水準每年只追上與目標差距的 ${(H.rate * 100).toFixed(0)}%，所以 ${p.healthYears} 年下來約累計提高 +${(H.lo * H.realize * 100).toFixed(1)}～+${(H.hi * H.realize * 100).toFixed(1)}，之後影響死亡率、人口與生育`);
+      risk.push(`行政效率 ${c.pol.admin.toFixed(0)}：吸收約 ${(H.absorb * 100).toFixed(0)}%`);
+      risk.push(`腐敗 ${c.pol.corruption.toFixed(0)}：耗損約 ${(H.leak * 100).toFixed(0)}%`);
+      risk.push('運氣（世界種子）：× 0.70～1.30');
     }
     if (kind === 'invent' && c) {
       const list = Divine.inventOptions(w, c);
@@ -169,14 +171,16 @@
     const luck = 0.7 + ctx.rng.next() * 0.6;
 
     if (kind === 'health') {
-      const pp = w.params.population;
-      const absorb = pp.medAbsorbBase + (1 - pp.medAbsorbBase) * c.pol.admin / 100;
-      const leak = u.clamp(p.healthLeakBase + 0.4 * c.pol.corruption / 100, 0, 0.9);
+      const H = Divine.healthMath(w, c);
+      const absorb = H.absorb, leak = H.leak;
       const boost = p.healthBoost * absorb * (1 - leak) * luck;
-      st.health = { boost, start: w.tick, until: w.tick + p.healthYears * 12, gain: 0, logId: entry.id };
+      st.health = { boost, start: w.tick, until: w.tick + p.healthYears * 12, gain: 0, logId: entry.id, expect: boost * H.realize };
       title = `神之手：援助${c.name}公共衛生`;
       causes.push(`行政效率 ${c.pol.admin.toFixed(0)} → 吸收 ${(absorb * 100).toFixed(0)}%`, `腐敗 ${c.pol.corruption.toFixed(0)} → 耗損 ${(leak * 100).toFixed(0)}%`, `運氣（世界種子）× ${luck.toFixed(2)}`);
-      effects = [`醫療水準目標提高 ${(boost * 100).toFixed(1)}（${p.healthYears} 年內逐年遞減）`, '實際醫療水準由引擎每月慢慢調整'];
+      effects = [
+        `醫療水準目標提高 +${(boost * 100).toFixed(1)}＝上限 ${(p.healthBoost * 100).toFixed(1)} × 吸收 ${(absorb * 100).toFixed(0)}% × (1 − 耗損 ${(leak * 100).toFixed(0)}%) × 運氣 ${luck.toFixed(2)}`,
+        `目標在 ${p.healthYears} 年內逐年遞減到 0；實際醫療水準每年只追上差距的 ${(H.rate * 100).toFixed(0)}%，預計累計提高約 +${(boost * H.realize * 100).toFixed(1)}`
+      ];
       entry.label = `援助${c.name}公共衛生`;
     } else if (kind === 'tech') {
       const t = opt || pv && Divine.techOptions(w, c)[0];
@@ -265,6 +269,18 @@
     return { ok: true, effects, eventId: ev.id, entry };
   };
 
+  // 公共衛生援助的折算（預覽、施展與結束紀錄共用同一套數字）：
+  // 吸收＝行政效率；耗損＝腐敗；realize＝目標提高 1 時，援助期間實際醫療水準累計提高多少
+  // （目標在 N 個月內線性遞減，醫療水準每月追上差距的 healthAdjustRate／12：Σ (1 − k/N) × rate/12 ＝ rate/12 × (N+1)/2）
+  Divine.healthMath = function (w, c) {
+    const p = P(w), pp = w.params.population, u = U();
+    const absorb = pp.medAbsorbBase + (1 - pp.medAbsorbBase) * c.pol.admin / 100;
+    const leak = u.clamp(p.healthLeakBase + 0.4 * c.pol.corruption / 100, 0, 0.9);
+    const N = p.healthYears * 12, rate = pp.healthAdjustRate;
+    const base = p.healthBoost * absorb * (1 - leak);
+    return { absorb, leak, rate, realize: rate / 12 * (N + 1) / 2, lo: base * 0.7, hi: base * 1.3 };
+  };
+
   // ---------- 引擎掛鉤（各引擎呼叫，只回傳條件） ----------
   // 醫療水準目標的額外提高（逐年遞減）
   Divine.healthBoost = function (c, w) {
@@ -315,7 +331,10 @@
         if (entry) { entry.done = true; entry.status = effects[0]; }
         delete st[key];
       };
-      if (st.health && st.health.until <= w.tick) end('health', `${c.name}的衛生援助結束`, [`援助期間醫療水準因援助累計 ${st.health.gain >= 0 ? '+' : ''}${(st.health.gain * 100).toFixed(1)}`]);
+      if (st.health && st.health.until <= w.tick) end('health', `${c.name}的衛生援助結束`, [
+        `援助期間醫療水準因援助累計 ${st.health.gain >= 0 ? '+' : ''}${(st.health.gain * 100).toFixed(1)}`,
+        `施展時醫療水準目標提高 +${(st.health.boost * 100).toFixed(1)}，之後逐年遞減；實際醫療水準每年只追上差距的 ${(w.params.population.healthAdjustRate * 100).toFixed(0)}%，所以累計值比目標小`
+      ]);
       if (st.tech && (st.tech.until <= w.tick || st.tech.closed)) {
         const def = WS.Data.techs[st.tech.id];
         const done = u.invented(c, w, st.tech.id);
