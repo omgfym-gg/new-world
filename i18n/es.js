@@ -2650,7 +2650,7 @@
     "規則已改變，制度轉換已記錄": "Reglas cambiadas; la transición institucional ha quedado registrada",
     "規則衝突": "Conflicto de reglas",
     "親族與村落結成酋邦，首領負責分配剩餘與防衛": "Clanes y aldeas forman una jefatura; el jefe gestiona el excedente y la defensa",
-    "觀察中心：{0}（{1}）": "Prioridad: {0} ({1})",
+    "觀察中心：{0} — {1}": "Prioridad: {0} — {1}",
     "觀察國家": "País observado",
     "觀察者干預：改變規則會記錄成事件，並依第 11 章執行制度轉換。": "Intervención del observador: los cambios de reglas se registran como eventos y se aplican como transiciones institucionales (capítulo 11).",
     "觀察者（玩家）干預": "Intervención del observador (jugador)",
@@ -3173,7 +3173,7 @@
     "從 {0} 重跑到 {1} 年 {2} 月（不到兩年），只有這一件事不同，其他全部由引擎計算。": "Repetido desde {0} hasta {2}/{1} (menos de dos años); solo cambia este evento y todo lo demás lo calcula el motor.",
     "分岔後隔年": "el año siguiente a la bifurcación",
     "{0}（{1}），第一個不同的重大事件是：": "{0} ({1}), el primer gran evento distinto: ",
-    "；從 {0} 年起（{1}），{2}相差超過 1%": "; desde {0} ({1}), el {2} difiere en más de un 1%",
+    "；從 {0} 年起（{1}），「{2}」相差超過 1%": "; desde {0} ({1}), el {2} difiere en más de un 1%",
     "從 {0} 年重跑，但不重播你的政策、神之手、世界規則與平行世界的改寫，看看世界會在什麼時候、因為什麼終結。": "Se repite desde {0}, pero sin repetir tus políticas, la Mano de Dios, las reglas del mundo ni las reescrituras de mundos paralelos, para ver cuándo y por qué termina el mundo.",
     // 2026-11-25 新世界規則、原子彈
     "工作": "Trabajo",
@@ -3587,6 +3587,16 @@
     "運氣（世界種子）：× 0.70～1.30": "Suerte (semilla del mundo): × 0,70 a 1,30",
     "醫療水準目標提高 +{0}＝上限 {1} × 吸收 {2}% × (1 − 耗損 {3}%) × 運氣 {4}": "Objetivo sanitario +{0} = tope {1} × absorción {2} % × (1 − pérdida {3} %) × suerte {4}",
     "目標在 {0} 年內逐年遞減到 0；實際醫療水準每年只追上差距的 {1}%，預計累計提高約 +{2}": "El objetivo baja hasta 0 en {0} años; el nivel sanitario real solo cierra el {1} % de la distancia cada año, así que la subida total prevista es de unos +{2}",
-    "施展時醫療水準目標提高 +{0}，之後逐年遞減；實際醫療水準每年只追上差距的 {1}%，所以累計值比目標小": "Al usarla, el objetivo sanitario subió +{0} y luego fue bajando cada año; el nivel real solo cierra el {1} % de la distancia por año, por eso el total es menor que el objetivo"
+    "施展時醫療水準目標提高 +{0}，之後逐年遞減；實際醫療水準每年只追上差距的 {1}%，所以累計值比目標小": "Al usarla, el objetivo sanitario subió +{0} y luego fue bajando cada año; el nivel real solo cierra el {1} % de la distancia por año, por eso el total es menor que el objetivo",
+    "觀察": "Observando",
+    "正在查看{0}的資料；觀察國家仍是{1}（頂部選單）。": "Estás viendo {0}; el país observado sigue siendo {1} (menú superior).",
+    "改為觀察{0}": "Observar {0}",
+    "← 左右滑動可以看到穩定、軍力、科技 →": "← Desliza de lado para ver estabilidad, ejército y tecnología →",
+    "推進時遇到重大危機，世界先停在 {0} 年 {1} 月，讓你決定要不要介入。": "Surgió una crisis grave al avanzar, así que el mundo se detuvo en {1}/{0} para que decidas si intervenir.",
+    "關掉這個視窗後，會自動把剩下的 {0} 個月推進完。": "Al cerrar esta ventana, los {0} meses restantes avanzarán solos.",
+    "現在這個世界存一次約": "Guardar este mundo ocupa unos",
+    "已存合計": "Total guardado",
+    "：手動存檔 {0} 個（{1}）、自動保存 {2} 個（{3}，最多保留 {4} 個，越舊的越先清掉）、「繼續遊戲」{5}（上一次推進時存的）。": ": partidas manuales: {0} ({1}); autoguardados: {2} ({3}; se guardan como máximo {4}, se borran primero los más antiguos); «Continuar»: {5} (guardado en el último avance).",
+    "觀察國家改為{0}": "País observado: {0}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

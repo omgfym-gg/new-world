@@ -2650,7 +2650,7 @@
     "規則已改變，制度轉換已記錄": "Đã thay đổi quy tắc; quá trình chuyển đổi thể chế đã được ghi lại",
     "規則衝突": "Xung đột quy tắc",
     "親族與村落結成酋邦，首領負責分配剩餘與防衛": "Các nhóm thân tộc và làng mạc hợp thành tù trưởng quốc; tù trưởng lo phần dư thừa và phòng thủ",
-    "觀察中心：{0}（{1}）": "Trọng tâm: {0} ({1})",
+    "觀察中心：{0} — {1}": "Trọng tâm: {0} — {1}",
     "觀察國家": "Nước đang theo dõi",
     "觀察者干預：改變規則會記錄成事件，並依第 11 章執行制度轉換。": "Can thiệp của người quan sát: thay đổi quy tắc được ghi thành sự kiện và thực hiện như một quá trình chuyển đổi thể chế (chương 11).",
     "觀察者（玩家）干預": "Can thiệp của người quan sát (người chơi)",
@@ -3173,7 +3173,7 @@
     "從 {0} 重跑到 {1} 年 {2} 月（不到兩年），只有這一件事不同，其他全部由引擎計算。": "Tính lại từ {0} đến {2}/{1} (chưa đến hai năm); chỉ sự kiện này khác, còn lại do bộ máy tính toán.",
     "分岔後隔年": "năm sau khi rẽ nhánh",
     "{0}（{1}），第一個不同的重大事件是：": "{0} ({1}), sự kiện lớn đầu tiên khác biệt: ",
-    "；從 {0} 年起（{1}），{2}相差超過 1%": "; từ năm {0} ({1}), {2} chênh lệch hơn 1%",
+    "；從 {0} 年起（{1}），「{2}」相差超過 1%": "; từ năm {0} ({1}), {2} chênh lệch hơn 1%",
     "從 {0} 年重跑，但不重播你的政策、神之手、世界規則與平行世界的改寫，看看世界會在什麼時候、因為什麼終結。": "Tính lại từ năm {0}, nhưng không lặp lại chính sách của bạn, Bàn tay Thượng đế, luật thế giới và các thay đổi ở thế giới song song, để xem thế giới kết thúc khi nào và vì sao.",
     // 2026-11-25 新世界規則、原子彈
     "工作": "Lao động",
@@ -3587,6 +3587,16 @@
     "運氣（世界種子）：× 0.70～1.30": "May rủi (hạt giống thế giới): × 0,70 đến 1,30",
     "醫療水準目標提高 +{0}＝上限 {1} × 吸收 {2}% × (1 − 耗損 {3}%) × 運氣 {4}": "Mục tiêu y tế +{0} = mức trần {1} × hấp thụ {2}% × (1 − hao hụt {3}%) × may rủi {4}",
     "目標在 {0} 年內逐年遞減到 0；實際醫療水準每年只追上差距的 {1}%，預計累計提高約 +{2}": "Mục tiêu giảm dần về 0 trong {0} năm; mức y tế thực tế mỗi năm chỉ bắt kịp {1}% khoảng cách, nên dự kiến tăng tổng cộng khoảng +{2}",
-    "施展時醫療水準目標提高 +{0}，之後逐年遞減；實際醫療水準每年只追上差距的 {1}%，所以累計值比目標小": "Khi thi triển, mục tiêu y tế tăng +{0} rồi giảm dần mỗi năm; mức thực tế mỗi năm chỉ bắt kịp {1}% khoảng cách, nên tổng cộng nhỏ hơn mục tiêu"
+    "施展時醫療水準目標提高 +{0}，之後逐年遞減；實際醫療水準每年只追上差距的 {1}%，所以累計值比目標小": "Khi thi triển, mục tiêu y tế tăng +{0} rồi giảm dần mỗi năm; mức thực tế mỗi năm chỉ bắt kịp {1}% khoảng cách, nên tổng cộng nhỏ hơn mục tiêu",
+    "觀察": "Theo dõi",
+    "正在查看{0}的資料；觀察國家仍是{1}（頂部選單）。": "Bạn đang xem {0}; quốc gia theo dõi vẫn là {1} (menu phía trên).",
+    "改為觀察{0}": "Theo dõi {0}",
+    "← 左右滑動可以看到穩定、軍力、科技 →": "← Vuốt ngang để xem ổn định, quân sự và công nghệ →",
+    "推進時遇到重大危機，世界先停在 {0} 年 {1} 月，讓你決定要不要介入。": "Khi đang chạy tiếp thì gặp khủng hoảng lớn, nên thế giới dừng ở {1}/{0} để bạn quyết định có can thiệp hay không.",
+    "關掉這個視窗後，會自動把剩下的 {0} 個月推進完。": "Khi đóng cửa sổ này, {0} tháng còn lại sẽ tự động chạy tiếp.",
+    "現在這個世界存一次約": "Lưu thế giới này một lần mất khoảng",
+    "已存合計": "Tổng đã lưu",
+    "：手動存檔 {0} 個（{1}）、自動保存 {2} 個（{3}，最多保留 {4} 個，越舊的越先清掉）、「繼續遊戲」{5}（上一次推進時存的）。": ": lưu thủ công: {0} ({1}); tự động lưu: {2} ({3}; tối đa {4}, bản cũ nhất bị xóa trước); “Chơi tiếp”: {5} (lưu ở lần chạy gần nhất).",
+    "觀察國家改為{0}": "Quốc gia theo dõi: {0}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

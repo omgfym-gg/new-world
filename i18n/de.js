@@ -2650,7 +2650,7 @@
     "規則已改變，制度轉換已記錄": "Regeln geändert; der institutionelle Übergang wurde aufgezeichnet",
     "規則衝突": "Regelkonflikt",
     "親族與村落結成酋邦，首領負責分配剩餘與防衛": "Sippen und Dörfer bilden ein Häuptlingstum; der Häuptling verwaltet Überschuss und Verteidigung",
-    "觀察中心：{0}（{1}）": "Schwerpunkt: {0} ({1})",
+    "觀察中心：{0} — {1}": "Schwerpunkt: {0} — {1}",
     "觀察國家": "Beobachtetes Land",
     "觀察者干預：改變規則會記錄成事件，並依第 11 章執行制度轉換。": "Eingriff des Beobachters: Regeländerungen werden als Ereignisse protokolliert und als institutionelle Übergänge umgesetzt (Kapitel 11).",
     "觀察者（玩家）干預": "Eingriff des Beobachters (Spieler)",
@@ -3173,7 +3173,7 @@
     "從 {0} 重跑到 {1} 年 {2} 月（不到兩年），只有這一件事不同，其他全部由引擎計算。": "Ab {0} bis {2}/{1} neu berechnet (weniger als zwei Jahre); nur dieses Ereignis ist anders, alles andere berechnet die Engine.",
     "分岔後隔年": "im Jahr nach der Abspaltung",
     "{0}（{1}），第一個不同的重大事件是：": "{0} ({1}), das erste abweichende große Ereignis: ",
-    "；從 {0} 年起（{1}），{2}相差超過 1%": "; ab {0} ({1}) weicht das {2} um mehr als 1 % ab",
+    "；從 {0} 年起（{1}），「{2}」相差超過 1%": "; ab {0} ({1}) weicht das {2} um mehr als 1 % ab",
     "從 {0} 年重跑，但不重播你的政策、神之手、世界規則與平行世界的改寫，看看世界會在什麼時候、因為什麼終結。": "Ab {0} neu berechnet, aber ohne deine Politik, die Hand Gottes, Weltregeln und Umschreibungen in Parallelwelten, um zu sehen, wann und warum die Welt endet.",
     // 2026-11-25 新世界規則、原子彈
     "工作": "Arbeit",
@@ -3587,6 +3587,16 @@
     "運氣（世界種子）：× 0.70～1.30": "Glück (Welt-Seed): × 0,70 bis 1,30",
     "醫療水準目標提高 +{0}＝上限 {1} × 吸收 {2}% × (1 − 耗損 {3}%) × 運氣 {4}": "Gesundheitsziel +{0} = Obergrenze {1} × Aufnahme {2} % × (1 − Verlust {3} %) × Glück {4}",
     "目標在 {0} 年內逐年遞減到 0；實際醫療水準每年只追上差距的 {1}%，預計累計提高約 +{2}": "Das Ziel sinkt über {0} Jahre auf 0; das tatsächliche Gesundheitsniveau schließt jedes Jahr nur {1} % der Lücke, daher wird insgesamt ein Anstieg von etwa +{2} erwartet",
-    "施展時醫療水準目標提高 +{0}，之後逐年遞減；實際醫療水準每年只追上差距的 {1}%，所以累計值比目標小": "Beim Wirken stieg das Gesundheitsziel um +{0} und sank danach jedes Jahr; das tatsächliche Niveau schließt jährlich nur {1} % der Lücke, daher ist die Summe kleiner als das Ziel"
+    "施展時醫療水準目標提高 +{0}，之後逐年遞減；實際醫療水準每年只追上差距的 {1}%，所以累計值比目標小": "Beim Wirken stieg das Gesundheitsziel um +{0} und sank danach jedes Jahr; das tatsächliche Niveau schließt jährlich nur {1} % der Lücke, daher ist die Summe kleiner als das Ziel",
+    "觀察": "Beobachtet",
+    "正在查看{0}的資料；觀察國家仍是{1}（頂部選單）。": "Du siehst {0}; beobachtetes Land bleibt {1} (Menü oben).",
+    "改為觀察{0}": "{0} beobachten",
+    "← 左右滑動可以看到穩定、軍力、科技 →": "← Zur Seite wischen für Stabilität, Militär und Technik →",
+    "推進時遇到重大危機，世界先停在 {0} 年 {1} 月，讓你決定要不要介入。": "Beim Vorspulen trat eine schwere Krise auf, daher hielt die Welt im {1}/{0} an, damit du entscheiden kannst, ob du eingreifst.",
+    "關掉這個視窗後，會自動把剩下的 {0} 個月推進完。": "Wenn du dieses Fenster schließt, werden die restlichen {0} Monate automatisch vorgespult.",
+    "現在這個世界存一次約": "Diese Welt einmal zu speichern braucht etwa",
+    "已存合計": "Insgesamt gespeichert",
+    "：手動存檔 {0} 個（{1}）、自動保存 {2} 個（{3}，最多保留 {4} 個，越舊的越先清掉）、「繼續遊戲」{5}（上一次推進時存的）。": ": manuelle Spielstände: {0} ({1}); automatische: {2} ({3}; höchstens {4}, die ältesten werden zuerst gelöscht); „Weiterspielen“: {5} (beim letzten Vorspulen gespeichert).",
+    "觀察國家改為{0}": "Beobachtetes Land: {0}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

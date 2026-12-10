@@ -468,19 +468,29 @@
       ctx.globalAlpha = 1;
       this.proj.push({ id: m.id, x: p.x, y: p.y, r, z: p.z });
     }
-    // 國名標籤：國家多時會互相重疊，先畫觀察國與大國，被擋住的小國就不畫（點圓點仍可開啟）
-    const placed = [];
+    // 國名標籤：國家多時會互相重疊，先畫觀察國與大國；依序試放在圓點下、右、左、上，
+    // 也避開事件標籤（戰區、饑荒…）；都放不下的小國就不畫（點圓點仍可開啟）
+    this._layoutTags();
+    const placed = this.tagRects.map((r) => [r.x - 2, r.y - 2, r.w + 4, r.h + 4]);
+    const hit = (box) => placed.some((b) => box[0] < b[0] + b[2] && b[0] < box[0] + box[2] && box[1] < b[1] + b[3] && b[1] < box[1] + box[3]);
     labels.sort((x, y) => (y.m.id === this.data.focus) - (x.m.id === this.data.focus) || y.m.size - x.m.size);
     for (const L of labels) {
-      const tw = ctx.measureText(L.m.name).width + 8;
-      const box = [L.x - tw / 2, L.y + L.r + 3, tw, fs + 5];
-      if (placed.some((b) => box[0] < b[0] + b[2] && b[0] < box[0] + box[2] && box[1] < b[1] + b[3] && b[1] < box[1] + box[3])) continue;
+      const tw = ctx.measureText(L.m.name).width + 8, th = fs + 5;
+      const tries = [
+        [L.x - tw / 2, L.y + L.r + 3],
+        [L.x + L.r + 4, L.y - th / 2],
+        [L.x - L.r - 4 - tw, L.y - th / 2],
+        [L.x - tw / 2, L.y - L.r - 3 - th]
+      ];
+      let box = null;
+      for (const [bx, by] of tries) { const b = [bx, by, tw, th]; if (!hit(b)) { box = b; break; } }
+      if (!box) continue;
       placed.push(box);
       ctx.globalAlpha = L.a;
       ctx.fillStyle = 'rgba(5,7,13,.72)';
       ctx.fillRect(box[0], box[1], box[2], box[3]);
       ctx.fillStyle = L.m.id === this.data.focus ? '#fde68a' : '#f4f7ff';
-      ctx.fillText(L.m.name, L.x, L.y + L.r + fs + 2);
+      ctx.fillText(L.m.name, box[0] + tw / 2, box[1] + fs + 1);
     }
     ctx.globalAlpha = 1;
 
@@ -631,22 +641,39 @@
   };
 
   // 可點的標籤：戰區、饑荒、革命……點了看原因或戰場畫面
-  Globe.prototype._tags = function (t) {
+  // 先排好位置（標籤之間不重疊：撞到就往上疊），國名再避開它們，最後才畫標籤
+  Globe.prototype._layoutTags = function () {
     const ctx = this.ctx;
     this.tagRects = [];
     const at = {};
     for (const p of this.proj) at[p.id] = p;
-    const stack = {};
+    ctx.save();
     ctx.font = '600 11px "Noto Sans TC","PingFang TC",system-ui,sans-serif';
-    ctx.textAlign = 'left';
     for (const tag of this.data.tags) {
       const p = at[tag.country];
       if (!p || p.z < 0.25) continue;
-      const n = stack[tag.country] = (stack[tag.country] || 0) + 1;
       const k = KIND[tag.kind] || KIND.org;
       const label = k.icon + ' ' + tag.label;
       const w = Math.min(160, ctx.measureText(label).width + 14), h = 18;
-      const x = Math.max(4, Math.min(this.cw - w - 4, p.x - w / 2)), y = p.y - p.r - 10 - n * (h + 4);
+      const x = Math.max(4, Math.min(this.cw - w - 4, p.x - w / 2));
+      let y = p.y - p.r - 10 - (h + 4);
+      for (let guard = 0; guard < 12; guard++) {
+        const clash = this.tagRects.find((b) => x < b.x + b.w + 4 && b.x < x + w + 4 && y < b.y + b.h + 3 && b.y < y + h + 3);
+        if (!clash) break;
+        y = clash.y - h - 4;
+      }
+      this.tagRects.push({ x, y, w, h, tag, p, label });
+    }
+    ctx.restore();
+  };
+  Globe.prototype._tags = function (t) {
+    const ctx = this.ctx;
+    if (!this.tagRects) return;
+    ctx.font = '600 11px "Noto Sans TC","PingFang TC",system-ui,sans-serif';
+    ctx.textAlign = 'left';
+    for (const r of this.tagRects) {
+      const { x, y, w, h, tag, p, label } = r;
+      const k = KIND[tag.kind] || KIND.org;
       const pulse = tag.kind === 'war-start' ? 0.55 + 0.45 * Math.sin(t * 5) : 1;
       ctx.fillStyle = 'rgba(5,7,13,.82)';
       ctx.strokeStyle = css(k.color, 0.5 + 0.5 * pulse); ctx.lineWidth = 1;
@@ -655,7 +682,6 @@
       ctx.save(); ctx.beginPath(); ctx.rect(x, y, w - 6, h); ctx.clip();
       ctx.fillText(label, x + 7, y + 13); ctx.restore();
       ctx.strokeStyle = css(k.color, 0.4); ctx.beginPath(); ctx.moveTo(p.x, p.y - p.r - 2); ctx.lineTo(p.x, y + h); ctx.stroke();
-      this.tagRects.push({ x, y, w, h, tag });
     }
   };
 

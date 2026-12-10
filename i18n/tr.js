@@ -2650,7 +2650,7 @@
     "規則已改變，制度轉換已記錄": "Kurallar değişti; kurumsal geçiş kaydedildi",
     "規則衝突": "Kural çatışması",
     "親族與村落結成酋邦，首領負責分配剩餘與防衛": "Akraba grupları ve köyler bir şeflik kurar; şef artı ürünü ve savunmayı yönetir",
-    "觀察中心：{0}（{1}）": "Öncelik: {0} ({1})",
+    "觀察中心：{0} — {1}": "Öncelik: {0} — {1}",
     "觀察國家": "İzlenen ülke",
     "觀察者干預：改變規則會記錄成事件，並依第 11 章執行制度轉換。": "Gözlemci müdahalesi: kural değişiklikleri olay olarak kaydedilir ve kurumsal geçiş olarak uygulanır (11. bölüm).",
     "觀察者（玩家）干預": "Gözlemci (oyuncu) müdahalesi",
@@ -3173,7 +3173,7 @@
     "從 {0} 重跑到 {1} 年 {2} 月（不到兩年），只有這一件事不同，其他全部由引擎計算。": "{0} itibarıyla {2}/{1} tarihine kadar yeniden hesaplandı (iki yıldan az); yalnızca bu olay farklı, gerisini motor hesaplıyor.",
     "分岔後隔年": "ayrılmadan sonraki yıl",
     "{0}（{1}），第一個不同的重大事件是：": "{0} ({1}), ilk farklı büyük olay: ",
-    "；從 {0} 年起（{1}），{2}相差超過 1%": "; {0} yılından itibaren ({1}) {2} farkı %1'i aşıyor",
+    "；從 {0} 年起（{1}），「{2}」相差超過 1%": "; {0} yılından itibaren ({1}) {2} farkı %1'i aşıyor",
     "從 {0} 年重跑，但不重播你的政策、神之手、世界規則與平行世界的改寫，看看世界會在什麼時候、因為什麼終結。": "{0} yılından yeniden hesaplanır; ancak politikaların, Tanrının Eli, dünya kuralları ve paralel dünya değişiklikleri tekrarlanmaz. Dünyanın ne zaman ve neden sona erdiğini görün.",
     // 2026-11-25 新世界規則、原子彈
     "工作": "Çalışma",
@@ -3587,6 +3587,16 @@
     "運氣（世界種子）：× 0.70～1.30": "Şans (dünya tohumu): × 0,70–1,30",
     "醫療水準目標提高 +{0}＝上限 {1} × 吸收 {2}% × (1 − 耗損 {3}%) × 運氣 {4}": "Sağlık hedefi +{0} = üst sınır {1} × emilim %{2} × (1 − kayıp %{3}) × şans {4}",
     "目標在 {0} 年內逐年遞減到 0；實際醫療水準每年只追上差距的 {1}%，預計累計提高約 +{2}": "Hedef {0} yılda 0’a iner; gerçek sağlık düzeyi her yıl farkın yalnızca %{1} kadarını kapatır, bu yüzden beklenen toplam artış yaklaşık +{2}",
-    "施展時醫療水準目標提高 +{0}，之後逐年遞減；實際醫療水準每年只追上差距的 {1}%，所以累計值比目標小": "Uygulandığında sağlık hedefi +{0} arttı, sonra her yıl azaldı; gerçek düzey her yıl farkın yalnızca %{1} kadarını kapatır, bu yüzden toplam hedeften küçüktür"
+    "施展時醫療水準目標提高 +{0}，之後逐年遞減；實際醫療水準每年只追上差距的 {1}%，所以累計值比目標小": "Uygulandığında sağlık hedefi +{0} arttı, sonra her yıl azaldı; gerçek düzey her yıl farkın yalnızca %{1} kadarını kapatır, bu yüzden toplam hedeften küçüktür",
+    "觀察": "İzlenen",
+    "正在查看{0}的資料；觀察國家仍是{1}（頂部選單）。": "{0} verilerine bakıyorsunuz; izlenen ülke hâlâ {1} (üst menü).",
+    "改為觀察{0}": "{0} ülkesini izle",
+    "← 左右滑動可以看到穩定、軍力、科技 →": "← Yana kaydırarak istikrar, askerî güç ve teknolojiyi görün →",
+    "推進時遇到重大危機，世界先停在 {0} 年 {1} 月，讓你決定要不要介入。": "İlerlerken büyük bir kriz çıktı, bu yüzden dünya {1}/{0} tarihinde durdu ve müdahale edip etmeyeceğinize karar vermeniz istendi.",
+    "關掉這個視窗後，會自動把剩下的 {0} 個月推進完。": "Bu pencereyi kapattığınızda kalan {0} ay otomatik olarak ilerletilir.",
+    "現在這個世界存一次約": "Bu dünyayı bir kez kaydetmek yaklaşık",
+    "已存合計": "Toplam kayıtlı",
+    "：手動存檔 {0} 個（{1}）、自動保存 {2} 個（{3}，最多保留 {4} 個，越舊的越先清掉）、「繼續遊戲」{5}（上一次推進時存的）。": ": elle kayıtlar: {0} ({1}); otomatik kayıtlar: {2} ({3}; en fazla {4}, en eskiler önce silinir); “Devam et”: {5} (son ilerletmede kaydedildi).",
+    "觀察國家改為{0}": "İzlenen ülke: {0}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);
