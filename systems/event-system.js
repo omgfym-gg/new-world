@@ -66,13 +66,14 @@
     const contest = WS.Divine ? WS.Divine.contest(w, c, ctx) : null;
     if (contest && contest.won) nl = contest.leader;
     else if (preferred) nl = preferred;
-    else if (c.leaderPool.length) nl = c.leaderPool.shift();
-    else nl = { name: `${c.name}第${(c.flags.leaderCount = (c.flags.leaderCount || 1) + 1)}任領導人`, comp: 0.35 + ctx.rng.next() * 0.4, aggr: 0.2 + ctx.rng.next() * 0.6, reform: 0.2 + ctx.rng.next() * 0.6 };
+    let fromPool = false;
+    if (!(contest && contest.won) && !preferred && c.leaderPool.length) { nl = c.leaderPool.shift(); fromPool = true; }
+    else if (!nl) nl = { name: `${c.name}第${(c.flags.leaderCount = (c.flags.leaderCount || 1) + 1)}任領導人`, comp: 0.35 + ctx.rng.next() * 0.4, aggr: 0.2 + ctx.rng.next() * 0.6, reform: 0.2 + ctx.rng.next() * 0.6 };
     c.leader = Object.assign({ since: w.tick }, nl);
     const ev = Events.log(w, ctx, {
       type: 'leader', title: `${c.name}領導人更替：${old} → ${c.leader.name}`, countries: [c.id], level: contest && contest.won ? 3 : 2, parent,
       major: c.id === w.focus,
-      causes: [reason].concat(contest ? [contest.note] : []),
+      causes: [reason].concat(contest ? [contest.note] : []).concat(fromPool ? ['接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符'] : []),
       effects: [`新領導人能力 ${(c.leader.comp * 100).toFixed(0)}、改革傾向 ${(c.leader.reform * 100).toFixed(0)}、侵略傾向 ${(c.leader.aggr * 100).toFixed(0)}` + (c.leader.care != null ? `、重視民生 ${(c.leader.care * 100).toFixed(0)}` : '')]
     });
     // 讓神之手的施展紀錄也連到這次上台（追蹤後續）

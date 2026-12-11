@@ -653,8 +653,14 @@
       const p = at[tag.country];
       if (!p || p.z < 0.25) continue;
       const k = KIND[tag.kind] || KIND.org;
-      const label = k.icon + ' ' + tag.label;
-      const w = Math.min(160, ctx.measureText(label).width + 14), h = 18;
+      // 標籤寫完整；比地球畫面還寬時才在字尾加「…」，不會把字從中間切掉
+      const maxW = Math.max(80, Math.min(300, this.cw - 8));
+      let label = k.icon + ' ' + tag.label;
+      if (ctx.measureText(label).width + 14 > maxW) {
+        while (label.length > 2 && ctx.measureText(label + '…').width + 14 > maxW) label = label.slice(0, -1);
+        label += '…';
+      }
+      const w = Math.min(maxW, ctx.measureText(label).width + 14), h = 18;
       const x = Math.max(4, Math.min(this.cw - w - 4, p.x - w / 2));
       let y = p.y - p.r - 10 - (h + 4);
       for (let guard = 0; guard < 12; guard++) {
@@ -679,8 +685,7 @@
       ctx.strokeStyle = css(k.color, 0.5 + 0.5 * pulse); ctx.lineWidth = 1;
       ctx.beginPath(); roundRect(ctx, x, y, w, h, 9); ctx.fill(); ctx.stroke();
       ctx.fillStyle = css(k.color, 1);
-      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w - 6, h); ctx.clip();
-      ctx.fillText(label, x + 7, y + 13); ctx.restore();
+      ctx.fillText(label, x + 7, y + 13);
       ctx.strokeStyle = css(k.color, 0.4); ctx.beginPath(); ctx.moveTo(p.x, p.y - p.r - 2); ctx.lineTo(p.x, y + h); ctx.stroke();
     }
   };

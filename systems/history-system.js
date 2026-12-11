@@ -67,7 +67,7 @@
       const ser = s.c[id];
       const d = (k) => (ser[k][n - 1] != null && ser[k][n - 2] != null ? ser[k][n - 1] - ser[k][n - 2] : 0);
       const pct = (k) => (ser[k][n - 2] ? (d(k) / ser[k][n - 2]) * 100 : 0);
-      lines.push(`${c.name}人口 ${U.fmt(ser.pop[n - 1])} 百萬（${pct('pop') >= 0 ? '+' : ''}${pct('pop').toFixed(1)}%），GDP ${U.fmt(ser.gdp[n - 1])}（${pct('gdp') >= 0 ? '+' : ''}${pct('gdp').toFixed(1)}%），政治穩定 ${ser.stability[n - 1].toFixed(0)}（${d('stability') >= 0 ? '+' : ''}${d('stability').toFixed(0)}）。`);
+      lines.push(`${c.name}人口 ${U.fmtPop(ser.pop[n - 1])}（${U.sgn(pct('pop'))}%），GDP ${U.fmtGdp(ser.gdp[n - 1])}（${U.sgn(pct('gdp'))}%），政治穩定 ${ser.stability[n - 1].toFixed(0)}（${U.sgn(d('stability'))}）。`);
       const yearCauses = c.causes.years[c.causes.years.length - 1];
       const st = yearCauses && yearCauses.data.stability;
       if (st) {
@@ -79,11 +79,11 @@
     }
     if (w.mode === 'global') {
       const wp = s.world.pop, wg = s.world.gdp;
-      lines.push(`世界人口 ${U.fmt(wp[n - 1])} 百萬（${(((wp[n - 1] - wp[n - 2]) / wp[n - 2]) * 100).toFixed(1)}%），世界 GDP ${U.fmt(wg[n - 1])}（${(((wg[n - 1] - wg[n - 2]) / wg[n - 2]) * 100).toFixed(1)}%）。`);
+      lines.push(`世界人口 ${U.fmtPop(wp[n - 1])}（${U.sgn(((wp[n - 1] - wp[n - 2]) / wp[n - 2]) * 100)}%），世界 GDP ${U.fmtGdp(wg[n - 1])}（${U.sgn(((wg[n - 1] - wg[n - 2]) / wg[n - 2]) * 100)}%）。`);
     }
     const big = w.events.filter((e) => e.y === y && e.level >= 3 && (w.mode === 'global' || e.countries.includes(w.focus) || e.type === 'war' || e.type === 'organization'));
-    const lastYearJan = w.events.filter((e) => e.y === w.year && e.m === 1 && e.level >= 3);
-    for (const e of big.concat(lastYearJan).slice(0, 5)) lines.push(`• ${e.title}`);
+    // 只寫這一年發生的事：一月初的事件記在新的一年，不會同時出現在兩年
+    for (const e of big.slice(0, 5)) lines.push(`• ${e.title}`);
     const wars = w.wars.filter((x) => !x.ended).map((x) => x.name);
     if (wars.length) lines.push('進行中的戰爭：' + wars.join('、') + '。');
     w.chronicle.push({ year: y, text: lines.join('\n') });

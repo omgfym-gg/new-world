@@ -327,9 +327,15 @@
     }
     return null;
   };
+  // 百分比差距的寫法（摘要與比較表共用，同一個差距在兩處寫法一樣）：10% 以內寫到小數一位
+  WhatIf.pctText = function (x) {
+    const s = x.toFixed(Math.abs(x) < 10 ? 1 : 0);
+    if (/^-0(\.0)?$/.test(s)) return s.slice(1) + '%';
+    return (x >= 0 ? '+' : '') + s + '%';
+  };
   WhatIf.summary = function (orig, alt, R) {
     const pct = (a, b) => (a > 0 ? (b / a - 1) * 100 : 0);
-    const sg = (x) => (x >= 0 ? '+' : '') + x.toFixed(Math.abs(x) < 1 ? 1 : 0) + '%';
+    const sg = WhatIf.pctText;
     const first = R.chain.find((c) => c.kind !== 'start') || null;
     const div = WhatIf.divergeYear(orig, alt, R.y);
     const out = { changed: `${R.y} 年 ${R.m} 月：${R.label}`, first: null, diverge: null, result: [] };

@@ -242,6 +242,9 @@
   Future.step = function (w, ids, ctx) {
     const F = Future.ensure(w);
     if (F.ended) return;
+    // 人口高峰每個月更新（只在一月更新時，畫面上的高峰會比目前人口還低）
+    const popNow = worldPop(w, ids);
+    if (popNow > F.peak.pop) { F.peak.pop = popNow; F.peak.y = w.year; }
     // 二到十二月：只檢查要不要發出核戰預警（一月的判定之後才算「明年」的風險）
     if (w.month !== 1) { Future.nukeWarning(w, ids, ctx); return; }
     const p = P(w), u = U();

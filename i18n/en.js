@@ -3602,6 +3602,14 @@
     "現在這個世界存一次約": "Saving this world once takes about",
     "已存合計": "Saved in total",
     "：手動存檔 {0} 個（{1}）、自動保存 {2} 個（{3}，最多保留 {4} 個，越舊的越先清掉）、「繼續遊戲」{5}（上一次推進時存的）。": ": manual saves: {0} ({1}); autosaves: {2} ({3}; at most {4} kept, oldest cleared first); \"Continue\": {5} (saved at the last advance).",
-    "觀察國家改為{0}": "Watched country changed to {0}"
+    "觀察國家改為{0}": "Watched country changed to {0}",
+    "觀察中心：{0}": "Focus: {0}",
+    "{0}人口 {1}%、GDP {2}%": "{0} population {1}%, GDP {2}%",
+    "這一年沒有值得列出的事件，但世界仍照常變化：": "No events worth listing this year, but the world kept changing:",
+    "這一年沒有值得列出的事件。": "No events worth listing this year.",
+    "福利預算提高 5%：民眾支持與貧富差距會在之後幾年慢慢改善，再帶動穩定與合法性（不是立刻加分）。": "Raise the welfare budget by 5%: public support and inequality improve gradually over the following years, which then supports stability and legitimacy (no instant bonus).",
+    "福利預算 +5%（其他預算依比例減少）": "Welfare budget +5% (other budget items reduced proportionally)",
+    "之後民眾支持與貧富差距逐月改善，再影響穩定與合法性": "Public support and inequality then improve month by month, which in turn affects stability and legitimacy",
+    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "The successor comes from the list of historical figures at the start (taken in order); when they take office is decided by the simulation and may not match their real lives (e.g. when they were alive)"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

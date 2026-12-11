@@ -81,9 +81,9 @@
       apply(c, w) { c.flags.anticorruptionUntil = w.tick + 24; c.pol.corruption -= 3; c.pol.stability -= 2; U().cause(c, 'stability', '政策：反腐整頓', -2); return ['腐敗 −3，之後兩年持續下降', '穩定度 −2']; }
     },
     welfare: {
-      name: '民生救濟', desc: '提高社會福利預算。',
+      name: '民生救濟', desc: '福利預算提高 5%：民眾支持與貧富差距會在之後幾年慢慢改善，再帶動穩定與合法性（不是立刻加分）。',
       effects: { stability: 0.5, conflict: 0.4, food: 0.3 }, costs: { fiscal: 0.4 },
-      apply(c) { shiftBudget(c, 'welfare', 0.05); return ['福利預算 +5%']; }
+      apply(c) { shiftBudget(c, 'welfare', 0.05); return ['福利預算 +5%（其他預算依比例減少）', '之後民眾支持與貧富差距逐月改善，再影響穩定與合法性']; }
     },
     repression: {
       name: '鎮壓異議', desc: '短期壓低衝突，但損害合法性。',

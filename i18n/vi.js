@@ -3597,6 +3597,14 @@
     "現在這個世界存一次約": "Lưu thế giới này một lần mất khoảng",
     "已存合計": "Tổng đã lưu",
     "：手動存檔 {0} 個（{1}）、自動保存 {2} 個（{3}，最多保留 {4} 個，越舊的越先清掉）、「繼續遊戲」{5}（上一次推進時存的）。": ": lưu thủ công: {0} ({1}); tự động lưu: {2} ({3}; tối đa {4}, bản cũ nhất bị xóa trước); “Chơi tiếp”: {5} (lưu ở lần chạy gần nhất).",
-    "觀察國家改為{0}": "Quốc gia theo dõi: {0}"
+    "觀察國家改為{0}": "Quốc gia theo dõi: {0}",
+    "觀察中心：{0}": "Trung tâm quan sát: {0}",
+    "{0}人口 {1}%、GDP {2}%": "{0}: dân số {1}%, GDP {2}%",
+    "這一年沒有值得列出的事件，但世界仍照常變化：": "Năm nay không có sự kiện đáng kể, nhưng thế giới vẫn tiếp tục thay đổi:",
+    "這一年沒有值得列出的事件。": "Năm nay không có sự kiện đáng kể.",
+    "福利預算提高 5%：民眾支持與貧富差距會在之後幾年慢慢改善，再帶動穩定與合法性（不是立刻加分）。": "Tăng ngân sách phúc lợi 5%: sự ủng hộ của dân chúng và bất bình đẳng cải thiện dần trong vài năm sau, từ đó nâng đỡ ổn định và tính chính danh (không tăng ngay).",
+    "福利預算 +5%（其他預算依比例減少）": "Ngân sách phúc lợi +5% (các khoản khác giảm theo tỷ lệ)",
+    "之後民眾支持與貧富差距逐月改善，再影響穩定與合法性": "Sau đó sự ủng hộ của dân chúng và bất bình đẳng cải thiện từng tháng, rồi ảnh hưởng đến ổn định và tính chính danh",
+    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "Người kế nhiệm lấy theo thứ tự từ danh sách nhân vật lịch sử lúc bắt đầu; thời điểm lên nắm quyền do mô phỏng quyết định, có thể không khớp với cuộc đời thật (ví dụ năm còn sống)"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);
