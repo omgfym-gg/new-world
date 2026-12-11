@@ -281,6 +281,12 @@
   // 存檔時間：用各語言都看得懂的 2026-11-26 10:06（瀏覽器的 toLocaleString 會跟著系統語言寫出「上午」）
   const stamp = (iso) => { const d = new Date(iso); if (isNaN(d)) return ''; const p2 = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
   const fGdp = (g) => (g * 10 >= 10000 ? (g / 1000).toFixed(2) + ' 兆' : Math.round(g * 10).toLocaleString() + ' 億');
+  // 「中國・大清帝國（君主專制）」；制度名稱本身已經以國名開頭時（改制後的「中國（共和）」）不重複寫國名
+  const nameWithRegime = (c, fallback, sep) => {
+    const label = c.regimeLabel || fallback;
+    if (!label) return c.name;
+    return label.indexOf(c.name) === 0 ? label : c.name + sep + label;
+  };
   const sg = (v, d = 1) => (v >= 0 ? '+' : '') + v.toFixed(d);
   const cls = (v) => (v > 0 ? 'good' : v < 0 ? 'bad' : '');
   const SPEEDS = { month: [1, '一個月'], year: [12, '一年'], decade: [120, '十年'], century: [1200, '百年'] };
@@ -531,7 +537,7 @@
           <h3>${country ? '國家模式簡易設定' : '全球模式簡易設定'}</h3>
           <div class="field"><label>模式</label>${seg('mode', s.mode, [['country', '國家模式'], ['global', '全球模式']])}</div>
           ${country ? `<div class="field"><label>國家</label>
-            <select data-act="set-select" data-k="focus">${sc.countries.map((c) => `<option value="${c.id}" ${c.id === s.focus ? 'selected' : ''}>${esc(c.name)} — ${esc(c.regimeLabel)}</option>`).join('')}</select></div>` : ''}
+            <select data-act="set-select" data-k="focus">${sc.countries.map((c) => `<option value="${c.id}" ${c.id === s.focus ? 'selected' : ''}>${esc(nameWithRegime(c, '', ' — '))}</option>`).join('')}</select></div>` : ''}
           <div class="field"><label>起始年份</label>
             <select data-act="set-select" data-k="scenario">${Object.values(WS.Data.scenarios).map((x) => `<option value="${x.id}" ${x.id === s.scenario ? 'selected' : ''}>${x.era === 'ancient' ? '西元前 10,000 年・' + x.countries.length + ' 個地區（遠古）' : x.startYear + ' 年・' + x.countries.length + ' 國' + (x.id === '1911' ? '（列強，推薦新手）' : '（全世界，含殖民地）')}</option>`).join('')}</select>
             <span class="dim">${sc.era === 'ancient' ? '遠古世界沒有國家：以地區為單位，國家模式與世界規則的設定不會用到。' : `1911 年起點分成「8 個列強」與「全世界 ${(WS.Data.scenarios['1911w'] || { countries: [] }).countries.length} 國」兩種；也可以選遠古（西元前 10,000 年）。`}</span></div>
@@ -568,7 +574,7 @@
     out.push(`${s.mode === 'country' ? '國家模式' : '全球模式'}・${{ simple: '簡易', custom: '自訂', advanced: '進階' }[s.depth]}模式・起點 ${sc.startYear} 年`);
     if (s.mode === 'country') {
       const c = sc.countries.find((x) => x.id === s.focus);
-      out.push(`觀察中心：${esc(c.name)} — ${esc(c.regimeLabel)}`);
+      out.push(`觀察中心：${esc(nameWithRegime(c, '', ' — '))}`);
       out.push(`發展方向：${{ natural: '自然發展（沿用國家原本目標）', prosper: '繁榮', tech: '科技優先', military: '軍事擴張' }[s.direction]}`);
       out.push(`玩家介入：${{ none: '不介入，世界完全自主運作', occasional: '偶爾決策，重大事件時暫停讓你選擇', full: '完全控制此國政策，其他國家自主運作' }[s.intervention]}`);
     } else {
@@ -882,7 +888,7 @@
       const dP = yoy(id, 'pop'), dG = yoy(id, 'gdp'), dS = yoy(id, 'stability');
       const last = c.decisions[c.decisions.length - 1];
       head = `<div class="card">
-        <h3><span>${esc(c.name)}・${esc(c.regimeLabel || U.regime(w, c.regime).name)}</span>${c.flags.atWar ? '<span class="tag red">戰爭中</span>' : ''}</h3>
+        <h3><span>${esc(nameWithRegime(c, U.regime(w, c.regime).name, '・'))}</span>${c.flags.atWar ? '<span class="tag red">戰爭中</span>' : ''}</h3>
         <div class="row" style="margin-bottom:10px"><span class="tag">領導人：${esc(c.leader.name)}</span><span class="tag blue">國家目標：${esc(WS.Data.goals[c.goal])}</span>
           <span class="tag ${c.controller === 'player' ? 'gold' : ''}">${c.controller === 'player' ? '玩家控制' : '自主運作'}</span></div>
         <div class="kpis">
@@ -1212,7 +1218,7 @@
     if (isAnc()) return ancientWhatifReport();
     const { res, parentName } = S.whatif;
     const R = res.report, w = res.orig || W(), alt = res.world;
-    const pct = (a, b) => (a ? sg(((b - a) / a) * 100, 0) + '%' : '—');
+    const pct = (a, b) => (a ? WS.WhatIf.pctText(((b - a) / a) * 100) : '—');
     // 差值用畫面上顯示的（四捨五入後的）數字計算，玩家看到的兩個數字相減就是差值
     const diffCell = (a, b, f, rel, neutral) => `<td class="num">${f(a)}</td><td class="num">${f(b)}</td><td class="num ${neutral ? '' : cls(b - a)}">${rel ? pct(a, b) : sg(Math.round(b) - Math.round(a), 0)}</td>`;
     const fc = R.rows.find((r) => r.id === R.focus);
@@ -1367,9 +1373,23 @@
     return `<div class="card"><h3>世界頭條${L.year ? `<span class="num">・${L.year}</span>` : ''} ${(w.headlines || []).length > L.items.length ? '<button class="link" data-act="headlines-all">往年頭條</button>' : ''}</h3>
       ${L.items.length ? `<div class="headlines">${L.items.map(headlineItem).join('')}</div>` : '<p class="dim">世界出現重大變化時（戰爭、革命、災難、人口或經濟劇變……），這裡會刊出當年影響最大的最多 3 則頭條，每一則都能點開追查原因；其餘的事收進下方的年度摘要。</p>'}</div>`;
   }
+  // 某一年（一月到隔年一月）的人口與 GDP 變化：世界合計與觀察國，只讀 w.series
+  function yearChanges(w, year) {
+    const s = w.series, a = s.labels.indexOf(year), b = s.labels.indexOf(year + 1);
+    if (a < 0 || b < 0) return [];
+    const pc = (arr) => (arr[a] ? ((arr[b] - arr[a]) / arr[a]) * 100 : 0);
+    const out = [`世界人口 ${fPop(s.world.pop[b])}（${U.sgn(pc(s.world.pop))}%），世界 GDP ${fGdp(s.world.gdp[b])}（${U.sgn(pc(s.world.gdp))}%）`];
+    const c = w.countries[w.focus], ser = s.c[w.focus];
+    if (c && ser && ser.pop[a] != null && ser.pop[b] != null) out.push(`${c.name}人口 ${U.sgn(pc(ser.pop))}%、GDP ${U.sgn(pc(ser.gdp))}%`);
+    return out;
+  }
   // ---------- 年度摘要：沒有上頭條的事件依類別收在這裡（每件都能點開追查原因） ----------
   function summaryBody(Y, open) {
-    if (!Y.total && !Y.headlines.length) return '<p class="dim">這一年沒有記錄到值得注意的事件。</p>';
+    if (!Y.total && !Y.headlines.length) {
+      // 沒有事件的年份：世界仍在變化，列出這一年實際的人口與 GDP 變化（只讀年度數列）
+      const ch = yearChanges(W(), Y.year);
+      return ch.length ? `<p class="dim">這一年沒有值得列出的事件，但世界仍照常變化：</p><ul class="list-plain dim">${ch.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="dim">這一年沒有值得列出的事件。</p>';
+    }
     const top = Y.headlines.length ? `<p class="dim" style="margin:0 0 6px">頭條 ${Y.headlines.length} 則：${Y.headlines.map((h) => `<button class="link" ${h.eventId ? `data-act="event" data-id="${h.eventId}"` : `data-act="why" data-c="${h.cid}" data-m="${h.metric}" data-s="y${h.year}"`}>${esc(h.title)}</button>`).join('、')}</p>` : '';
     return top + `<div class="sum-groups">${Y.groups.map((g) => {
       const names = [...new Set(g.items.flatMap((e) => e.countries).map((c) => nameOf(W(), c)))];
@@ -1383,7 +1403,7 @@
     if (w.year <= w.startYear) return '';
     const Y = WS.Headlines.summary(w, w.year - 1);
     return `<div class="card"><h3>年度摘要・${Y.year} 年 <button class="link" data-act="summary-all" data-v="${Y.year}">往年摘要</button></h3>
-      <p class="dim" style="margin:0 0 8px">頭條以外的 ${Y.total} 件事依類別收在這裡；點任何一件可以看原因與後續。自動播放只會在${esc(WS.Events.PAUSE_MODES[S.pauseMode].name.replace(/^只暫停/, '').replace('所有事件都詢問', '重要事件').replace('全部交由系統', '世界結局'))}時停下來。</p>
+      <p class="dim" style="margin:0 0 8px">${Y.total ? `<span>頭條以外的 ${Y.total} 件事依類別收在這裡；點任何一件可以看原因與後續。</span>` : ''}<span>自動播放只會在${esc(WS.Events.PAUSE_MODES[S.pauseMode].name.replace(/^只暫停/, '').replace('所有事件都詢問', '重要事件').replace('全部交由系統', '世界結局'))}時停下來。</span></p>
       ${summaryBody(Y, false)}</div>`;
   }
   function summaryModal(year) {
@@ -1393,7 +1413,7 @@
     const min = w.events.length ? Math.max(w.startYear, w.events[0].y) : w.startYear;
     openModal(`<h2>年度摘要・${y} 年</h2>
       <div class="row" style="margin-bottom:8px"><button class="btn small" data-act="summary-all" data-v="${y - 1}" ${y - 1 < min ? 'disabled' : ''}>‹ ${y - 1}</button><button class="btn small" data-act="summary-all" data-v="${y + 1}" ${y + 1 > w.year - 1 ? 'disabled' : ''}>${y + 1} ›</button></div>
-      <p class="dim">這一年頭條以外的 ${Y.total} 件事。內容全部來自模擬紀錄。</p>${summaryBody(Y, true)}`);
+      <p class="dim">${Y.total ? `這一年頭條以外的 ${Y.total} 件事。內容全部來自模擬紀錄。` : '內容全部來自模擬紀錄。'}</p>${summaryBody(Y, true)}`);
   }
   function headlinesModal() {
     const w = W();
@@ -1469,7 +1489,8 @@
     if (!r.ok) { toast('無法施展：' + r.reason); divineModal(); return; }
     autosave();
     closeModal(); render();
-    toast('已施展：' + r.effects[0]);
+    // 全部效果都列出來（衛生援助：目標提高多少、實際預計累計多少），和紀錄裡寫的一致
+    toast('已施展：' + r.effects.join('；'), 9000);
   }
   function divineLogModal() {
     const w = W();
@@ -1504,8 +1525,7 @@
   // 文明的終點：離「文明崩潰」與「走向星際」各還有多遠（只讀引擎狀態）
   function endgameHtml() {
     const w = W(), F = w.future, p = w.params.future || WS.DEFAULT_PARAMS.future;
-    const ser = F.series.pop;
-    const pop = ser.length ? ser[ser.length - 1] : U.ids(w).reduce((s, id) => s + U.popTotal(w.countries[id]), 0);
+    const pop = U.ids(w).reduce((s, id) => s + U.popTotal(w.countries[id]), 0);
     const peak = Math.max(F.peak.pop || 0, pop);
     const ratio = peak ? pop / peak : 1;
     // 崩潰進度：人口從高峰往門檻（高峰的 35%）下滑了多少
@@ -2135,7 +2155,7 @@
   function ancientWhatifReport() {
     const { res, parentName } = S.whatif;
     const R = res.report;
-    const pct = (a, b) => (a ? sg(((b - a) / a) * 100, 0) + '%' : '—');
+    const pct = (a, b) => (a ? WS.WhatIf.pctText(((b - a) / a) * 100) : '—');
     const Wo = R.world.orig, Wa = R.world.alt;
     const cell = (a, b, f, rel) => `<td class="num">${f(a)}</td><td class="num">${f(b)}</td><td class="num ${cls(b - a)}">${rel ? pct(a, b) : sg(b - a, 0)}</td>`;
     const FN = { city: '第一座城市', polity: '第一個政體', citystate: '第一個城邦', kingdom: '第一個王國', empire: '第一個帝國' };

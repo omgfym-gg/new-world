@@ -3597,6 +3597,14 @@
     "現在這個世界存一次約": "Menyimpan dunia ini sekali butuh sekitar",
     "已存合計": "Total tersimpan",
     "：手動存檔 {0} 個（{1}）、自動保存 {2} 個（{3}，最多保留 {4} 個，越舊的越先清掉）、「繼續遊戲」{5}（上一次推進時存的）。": ": simpanan manual: {0} ({1}); simpanan otomatis: {2} ({3}; paling banyak {4}, yang terlama dihapus dulu); “Lanjutkan”: {5} (disimpan saat terakhir dimajukan).",
-    "觀察國家改為{0}": "Negara yang diamati: {0}"
+    "觀察國家改為{0}": "Negara yang diamati: {0}",
+    "觀察中心：{0}": "Pusat pengamatan: {0}",
+    "{0}人口 {1}%、GDP {2}%": "{0}: penduduk {1}%, PDB {2}%",
+    "這一年沒有值得列出的事件，但世界仍照常變化：": "Tahun ini tidak ada peristiwa yang layak dicatat, tetapi dunia terus berubah:",
+    "這一年沒有值得列出的事件。": "Tahun ini tidak ada peristiwa yang layak dicatat.",
+    "福利預算提高 5%：民眾支持與貧富差距會在之後幾年慢慢改善，再帶動穩定與合法性（不是立刻加分）。": "Naikkan anggaran kesejahteraan 5%: dukungan rakyat dan ketimpangan membaik perlahan beberapa tahun berikutnya, lalu menopang stabilitas dan legitimasi (tidak langsung).",
+    "福利預算 +5%（其他預算依比例減少）": "Anggaran kesejahteraan +5% (pos lain berkurang secara proporsional)",
+    "之後民眾支持與貧富差距逐月改善，再影響穩定與合法性": "Setelah itu dukungan rakyat dan ketimpangan membaik dari bulan ke bulan, lalu memengaruhi stabilitas dan legitimasi",
+    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "Penerus diambil berurutan dari daftar tokoh sejarah di awal; kapan ia menjabat ditentukan simulasi dan bisa tidak sesuai dengan hidup aslinya (mis. tahun hidupnya)"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

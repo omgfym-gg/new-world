@@ -3597,6 +3597,14 @@
     "現在這個世界存一次約": "Salvare questo mondo occupa circa",
     "已存合計": "Totale salvato",
     "：手動存檔 {0} 個（{1}）、自動保存 {2} 個（{3}，最多保留 {4} 個，越舊的越先清掉）、「繼續遊戲」{5}（上一次推進時存的）。": ": salvataggi manuali: {0} ({1}); automatici: {2} ({3}; al massimo {4}, i più vecchi eliminati per primi); «Continua»: {5} (salvato all’ultimo avanzamento).",
-    "觀察國家改為{0}": "Paese osservato: {0}"
+    "觀察國家改為{0}": "Paese osservato: {0}",
+    "觀察中心：{0}": "Centro di osservazione: {0}",
+    "{0}人口 {1}%、GDP {2}%": "{0}: popolazione {1}%, PIL {2}%",
+    "這一年沒有值得列出的事件，但世界仍照常變化：": "Quest'anno nessun evento degno di nota, ma il mondo ha continuato a cambiare:",
+    "這一年沒有值得列出的事件。": "Quest'anno nessun evento degno di nota.",
+    "福利預算提高 5%：民眾支持與貧富差距會在之後幾年慢慢改善，再帶動穩定與合法性（不是立刻加分）。": "Aumentare del 5% il bilancio del welfare: consenso popolare e disuguaglianza migliorano gradualmente negli anni successivi, sostenendo stabilità e legittimità (nessun effetto immediato).",
+    "福利預算 +5%（其他預算依比例減少）": "Bilancio welfare +5% (le altre voci calano in proporzione)",
+    "之後民眾支持與貧富差距逐月改善，再影響穩定與合法性": "Poi consenso popolare e disuguaglianza migliorano mese dopo mese, influenzando stabilità e legittimità",
+    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "Il successore proviene dall'elenco di personaggi storici dell'inizio (in ordine); quando entra in carica lo decide la simulazione e può non corrispondere alla sua vita reale (ad es. gli anni in cui visse)"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

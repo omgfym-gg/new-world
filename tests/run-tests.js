@@ -1745,7 +1745,37 @@ test('介面（第三輪試玩）：音樂按鈕收進頂部列、頂部與底�
   assert.ok(/data-act="focus-this"/.test(app) && /觀察國家仍是/.test(app), '查看非觀察國時說明並可一鍵改為觀察');
   assert.ok(!/S\.speed === k \? 'on'/.test(app), '推進按鈕不再把上次用過的那顆標成紅色');
   assert.ok(/function ink\(/.test(app) && /stroke="\$\{ink\(s\.color\)\}"/.test(app), '圖表顏色在淺色介面加深');
-  assert.ok(/\$\{esc\(c\.name\)\} — \$\{esc\(c\.regimeLabel\)\}/.test(app), '開局國家選單不用雙層括號');
+  assert.ok(/nameWithRegime\(c, '', ' — '\)/.test(app), '開局國家選單不用雙層括號');
+});
+
+test('第四輪試玩：年度紀錄不重複一月事件、GDP 有單位、人口高峰不落後、百分比寫法一致、國名不重複、領導人名單有說明', () => {
+  const fs = require('fs'), path = require('path');
+  const e = make({ seed: 'r4' }); e.advance(12 * 8 + 5, { stopOnMajor: false });
+  const w = e.world;
+  // 一月的事件只寫在它發生的那一年
+  for (const ev of w.events.filter((x) => x.m === 1 && x.level >= 3)) {
+    const prev = w.chronicle.find((c) => c.year === ev.y - 1);
+    if (prev) assert.ok(!prev.text.includes('• ' + ev.title + '\n') && !prev.text.endsWith('• ' + ev.title), `${ev.y} 年 1 月的「${ev.title}」不應出現在 ${ev.y - 1} 年`);
+  }
+  const line = w.chronicle[w.chronicle.length - 1].text.split('\n')[0];
+  assert.ok(/GDP [\d,.]+ (億|兆)（/.test(line) && /人口 [\d.]+ (億|百萬)（/.test(line), 'GDP 與人口寫上單位：' + line);
+  assert.ok(!/（[+-]0）/.test(w.chronicle.map((c) => c.text).join('\n')), '不寫「+0」「-0」');
+  // 人口高峰每月更新，不會比目前人口低
+  const pop = WS.util.ids(w).reduce((s, id) => s + WS.util.popTotal(w.countries[id]), 0);
+  assert.ok(w.future.peak.pop >= pop - 1e-9, `高峰 ${w.future.peak.pop} 不低於目前 ${pop}`);
+  assert.strictEqual(WS.util.sgn(-0.04), '0.0'); assert.strictEqual(WS.util.sgn(-0.4), '-0.4'); assert.strictEqual(WS.util.sgn(12.3), '+12');
+  assert.strictEqual(WS.util.fmtGdp(229.6), '2,296 億'); assert.strictEqual(WS.util.fmtPop(435), '4.35 億');
+  assert.strictEqual(WS.WhatIf.pctText(0.08), '+0.1%'); assert.strictEqual(WS.WhatIf.pctText(-2.2), '-2.2%'); assert.strictEqual(WS.WhatIf.pctText(-0.01), '0.0%');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  assert.ok(/label\.indexOf\(c\.name\) === 0 \? label/.test(app), '制度名稱以國名開頭時不重複寫國名');
+  assert.ok(/function yearChanges\(/.test(app), '沒有事件的年份列出實際變化');
+  // 領導人取自歷史名單時說明上台時間由模擬決定
+  const e2 = make({ seed: 'r4b' }); const c = e2.world.countries.JPN;
+  const ev2 = WS.Events.changeLeader(e2.world, c, '測試', { rng: new WS.RNG(1), major: [] });
+  assert.ok(ev2.causes.some((x) => /歷史人物名單/.test(x)), '歷史名單接任者附說明');
+  // 地球標籤不從字中間切掉
+  const globe = fs.readFileSync(path.join(__dirname, '..', 'ui', 'globe.js'), 'utf8');
+  assert.ok(!/Math\.min\(160, ctx\.measureText/.test(globe) && /label \+= '…'/.test(globe), '地球事件標籤完整或加「…」');
 });
 
 // ---------- 輸出 ----------

@@ -11,6 +11,11 @@
     invented: (c, w, id) => !!(c.tech[id] && c.tech[id].progress >= WS.Data.techs[id].cost),
     ids: (w) => Object.keys(w.countries).filter((id) => w.countries[id].alive).sort(),
     fmt: (n, d = 1) => (Math.abs(n) >= 100 ? n.toFixed(0) : n.toFixed(d)),
+    // 文字紀錄用的人口（百萬）與 GDP（十億）寫法，和畫面上的數字一致：4.35 億、2,296 億、3.54 兆
+    fmtPop: (p) => (p >= 100 ? (p / 100).toFixed(2) + ' 億' : p.toFixed(1) + ' 百萬'),
+    fmtGdp: (g) => (g * 10 >= 10000 ? (g / 1000).toFixed(2) + ' 兆' : Math.round(g * 10).toLocaleString('en-US') + ' 億'),
+    // 有正負號的變化量：小於 10 時多寫一位小數，不會出現「+0」「-0」
+    sgn: (v) => { const d = Math.abs(v) < 10 ? 1 : 0; const s = v.toFixed(d); return /^-0(\.0)?$/.test(s) ? s.slice(1) : (v >= 0 ? '+' : '') + s; },
     normalize(obj, min = 0.01) {
       let s = 0;
       for (const k in obj) { obj[k] = Math.max(min, obj[k]); s += obj[k]; }

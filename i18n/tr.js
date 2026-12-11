@@ -3597,6 +3597,14 @@
     "現在這個世界存一次約": "Bu dünyayı bir kez kaydetmek yaklaşık",
     "已存合計": "Toplam kayıtlı",
     "：手動存檔 {0} 個（{1}）、自動保存 {2} 個（{3}，最多保留 {4} 個，越舊的越先清掉）、「繼續遊戲」{5}（上一次推進時存的）。": ": elle kayıtlar: {0} ({1}); otomatik kayıtlar: {2} ({3}; en fazla {4}, en eskiler önce silinir); “Devam et”: {5} (son ilerletmede kaydedildi).",
-    "觀察國家改為{0}": "İzlenen ülke: {0}"
+    "觀察國家改為{0}": "İzlenen ülke: {0}",
+    "觀察中心：{0}": "Gözlem merkezi: {0}",
+    "{0}人口 {1}%、GDP {2}%": "{0}: nüfus %{1}, GSYH %{2}",
+    "這一年沒有值得列出的事件，但世界仍照常變化：": "Bu yıl kayda değer bir olay olmadı ama dünya değişmeye devam etti:",
+    "這一年沒有值得列出的事件。": "Bu yıl kayda değer bir olay olmadı.",
+    "福利預算提高 5%：民眾支持與貧富差距會在之後幾年慢慢改善，再帶動穩定與合法性（不是立刻加分）。": "Refah bütçesini %5 artır: halk desteği ve eşitsizlik sonraki yıllarda yavaş yavaş iyileşir, bu da istikrarı ve meşruiyeti destekler (anında etki yok).",
+    "福利預算 +5%（其他預算依比例減少）": "Refah bütçesi +%5 (diğer kalemler orantılı olarak azalır)",
+    "之後民眾支持與貧富差距逐月改善，再影響穩定與合法性": "Ardından halk desteği ve eşitsizlik ay ay iyileşir, bu da istikrarı ve meşruiyeti etkiler",
+    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "Halef, başlangıçtaki tarihî kişiler listesinden sırayla gelir; göreve geliş zamanını simülasyon belirler ve gerçek hayatıyla (ör. yaşadığı yıllar) uyuşmayabilir"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);
