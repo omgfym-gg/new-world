@@ -3605,6 +3605,10 @@
     "福利預算提高 5%：民眾支持與貧富差距會在之後幾年慢慢改善，再帶動穩定與合法性（不是立刻加分）。": "Naikkan anggaran kesejahteraan 5%: dukungan rakyat dan ketimpangan membaik perlahan beberapa tahun berikutnya, lalu menopang stabilitas dan legitimasi (tidak langsung).",
     "福利預算 +5%（其他預算依比例減少）": "Anggaran kesejahteraan +5% (pos lain berkurang secara proporsional)",
     "之後民眾支持與貧富差距逐月改善，再影響穩定與合法性": "Setelah itu dukungan rakyat dan ketimpangan membaik dari bulan ke bulan, lalu memengaruhi stabilitas dan legitimasi",
-    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "Penerus diambil berurutan dari daftar tokoh sejarah di awal; kapan ia menjabat ditentukan simulasi dan bisa tidak sesuai dengan hidup aslinya (mis. tahun hidupnya)"
+    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "Penerus diambil berurutan dari daftar tokoh sejarah di awal; kapan ia menjabat ditentukan simulasi dan bisa tidak sesuai dengan hidup aslinya (mis. tahun hidupnya)",
+    "只追蹤一個觀察國家": "Ikuti satu negara",
+    "同時看全世界": "Lihat seluruh dunia",
+    "{0}，{1} GDP 由 {2} 變為 {3}（{4}%，變動 {5} 億）。": "{0}, PDB {1} dari {2} menjadi {3} ({4}%, perubahan {5}).",
+    "按部門看：{0}。": "Per sektor: {0}."
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

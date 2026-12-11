@@ -3610,6 +3610,10 @@
     "福利預算提高 5%：民眾支持與貧富差距會在之後幾年慢慢改善，再帶動穩定與合法性（不是立刻加分）。": "Raise the welfare budget by 5%: public support and inequality improve gradually over the following years, which then supports stability and legitimacy (no instant bonus).",
     "福利預算 +5%（其他預算依比例減少）": "Welfare budget +5% (other budget items reduced proportionally)",
     "之後民眾支持與貧富差距逐月改善，再影響穩定與合法性": "Public support and inequality then improve month by month, which in turn affects stability and legitimacy",
-    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "The successor comes from the list of historical figures at the start (taken in order); when they take office is decided by the simulation and may not match their real lives (e.g. when they were alive)"
+    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "The successor comes from the list of historical figures at the start (taken in order); when they take office is decided by the simulation and may not match their real lives (e.g. when they were alive)",
+    "只追蹤一個觀察國家": "Follow one country",
+    "同時看全世界": "Watch the whole world",
+    "{0}，{1} GDP 由 {2} 變為 {3}（{4}%，變動 {5} 億）。": "{0}, {1} GDP went from {2} to {3} ({4}%, change {5}).",
+    "按部門看：{0}。": "By sector: {0}."
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3605,6 +3605,10 @@
     "福利預算提高 5%：民眾支持與貧富差距會在之後幾年慢慢改善，再帶動穩定與合法性（不是立刻加分）。": "Refah bütçesini %5 artır: halk desteği ve eşitsizlik sonraki yıllarda yavaş yavaş iyileşir, bu da istikrarı ve meşruiyeti destekler (anında etki yok).",
     "福利預算 +5%（其他預算依比例減少）": "Refah bütçesi +%5 (diğer kalemler orantılı olarak azalır)",
     "之後民眾支持與貧富差距逐月改善，再影響穩定與合法性": "Ardından halk desteği ve eşitsizlik ay ay iyileşir, bu da istikrarı ve meşruiyeti etkiler",
-    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "Halef, başlangıçtaki tarihî kişiler listesinden sırayla gelir; göreve geliş zamanını simülasyon belirler ve gerçek hayatıyla (ör. yaşadığı yıllar) uyuşmayabilir"
+    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "Halef, başlangıçtaki tarihî kişiler listesinden sırayla gelir; göreve geliş zamanını simülasyon belirler ve gerçek hayatıyla (ör. yaşadığı yıllar) uyuşmayabilir",
+    "只追蹤一個觀察國家": "Tek bir ülkeyi izle",
+    "同時看全世界": "Tüm dünyayı izle",
+    "{0}，{1} GDP 由 {2} 變為 {3}（{4}%，變動 {5} 億）。": "{0}, {1} GSYH {2} düzeyinden {3} düzeyine (%{4}, değişim {5}).",
+    "按部門看：{0}。": "Sektörlere göre: {0}."
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

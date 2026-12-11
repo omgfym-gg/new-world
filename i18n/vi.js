@@ -3605,6 +3605,10 @@
     "福利預算提高 5%：民眾支持與貧富差距會在之後幾年慢慢改善，再帶動穩定與合法性（不是立刻加分）。": "Tăng ngân sách phúc lợi 5%: sự ủng hộ của dân chúng và bất bình đẳng cải thiện dần trong vài năm sau, từ đó nâng đỡ ổn định và tính chính danh (không tăng ngay).",
     "福利預算 +5%（其他預算依比例減少）": "Ngân sách phúc lợi +5% (các khoản khác giảm theo tỷ lệ)",
     "之後民眾支持與貧富差距逐月改善，再影響穩定與合法性": "Sau đó sự ủng hộ của dân chúng và bất bình đẳng cải thiện từng tháng, rồi ảnh hưởng đến ổn định và tính chính danh",
-    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "Người kế nhiệm lấy theo thứ tự từ danh sách nhân vật lịch sử lúc bắt đầu; thời điểm lên nắm quyền do mô phỏng quyết định, có thể không khớp với cuộc đời thật (ví dụ năm còn sống)"
+    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "Người kế nhiệm lấy theo thứ tự từ danh sách nhân vật lịch sử lúc bắt đầu; thời điểm lên nắm quyền do mô phỏng quyết định, có thể không khớp với cuộc đời thật (ví dụ năm còn sống)",
+    "只追蹤一個觀察國家": "Theo dõi một quốc gia",
+    "同時看全世界": "Xem toàn thế giới",
+    "{0}，{1} GDP 由 {2} 變為 {3}（{4}%，變動 {5} 億）。": "{0}, GDP của {1} từ {2} thành {3} ({4}%, thay đổi {5}).",
+    "按部門看：{0}。": "Theo ngành: {0}."
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

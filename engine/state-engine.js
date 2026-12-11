@@ -15,7 +15,7 @@
     fmtPop: (p) => (p >= 100 ? (p / 100).toFixed(2) + ' 億' : p.toFixed(1) + ' 百萬'),
     fmtGdp: (g) => (g * 10 >= 10000 ? (g / 1000).toFixed(2) + ' 兆' : Math.round(g * 10).toLocaleString('en-US') + ' 億'),
     // 有正負號的變化量：小於 10 時多寫一位小數，不會出現「+0」「-0」
-    sgn: (v) => { const d = Math.abs(v) < 10 ? 1 : 0; const s = v.toFixed(d); return /^-0(\.0)?$/.test(s) ? s.slice(1) : (v >= 0 ? '+' : '') + s; },
+    sgn: (v) => { const d = Math.abs(v) < 10 ? 1 : 0; const s = v.toFixed(d); return /^-?0(\.0)?$/.test(s) ? (d ? '0.0' : '0') : (v > 0 ? '+' : '') + s; },
     normalize(obj, min = 0.01) {
       let s = 0;
       for (const k in obj) { obj[k] = Math.max(min, obj[k]); s += obj[k]; }

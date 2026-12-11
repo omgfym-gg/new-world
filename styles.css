@@ -186,6 +186,9 @@ tr.click { cursor: pointer; } tr.click:hover td { background: rgba(56, 189, 248,
 /* Modal */
 .modal { position: fixed; inset: 0; z-index: 20; background: rgba(2, 4, 10, .75); display: flex; align-items: flex-end; justify-content: center; }
 .modal[hidden] { display: none; }
+/* 視窗不蓋住頂部列（年份、國家按鈕看得完整，不會被切掉一半） */
+.modal { padding-top: var(--topbar-h, 0px); box-sizing: border-box; }
+.modal .modal-card { max-height: min(88vh, calc(100vh - var(--topbar-h, 0px) - 12px)); max-height: min(88dvh, calc(100dvh - var(--topbar-h, 0px) - 12px)); }
 .modal-card { background: var(--panel); border: 1px solid var(--line2); border-radius: 18px 18px 0 0; width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto; padding: 18px 16px 24px; position: relative; }
 @media (min-width: 760px) { .modal { align-items: center; } .modal-card { border-radius: 18px; } }
 .modal-x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--line2); color: var(--text); cursor: pointer; font-size: 20px; }
@@ -193,6 +196,7 @@ tr.click { cursor: pointer; } tr.click:hover td { background: rgba(56, 189, 248,
 
 .toast { pointer-events: none; position: fixed; left: 50%; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 30; background: var(--panel2); border: 1px solid var(--blue); border-radius: 10px; padding: 6px 12px; max-width: min(560px, 88vw); font-size: 13px; line-height: 1.4; opacity: .94; }
 .toast[hidden] { display: none; }
+.toast.top { bottom: auto; top: calc(var(--topbar-h, 60px) + 8px + env(safe-area-inset-top, 0px)); }
 
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .list-plain { margin: 6px 0; padding-left: 18px; }

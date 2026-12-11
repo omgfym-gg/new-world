@@ -158,10 +158,10 @@
         regime: 'monarchy', regimeLabel: '俄羅斯帝國（君主專制）',
         leader: { name: '尼古拉二世', comp: 0.3, aggr: 0.5, reform: 0.2 },
         leaderPool: [
-          { name: '李沃夫', comp: 0.4, aggr: 0.3, reform: 0.6 },
-          { name: '克倫斯基', comp: 0.45, aggr: 0.4, reform: 0.7 },
-          { name: '列寧', comp: 0.75, aggr: 0.6, reform: 0.9 },
-          { name: '史達林', comp: 0.7, aggr: 0.75, reform: 0.4 }
+          { name: '李沃夫', comp: 0.4, aggr: 0.3, reform: 0.6, fam: ['democracy', 'mixed'] },
+          { name: '克倫斯基', comp: 0.45, aggr: 0.4, reform: 0.7, fam: ['democracy', 'mixed'] },
+          { name: '列寧', comp: 0.75, aggr: 0.6, reform: 0.9, fam: ['socialist', 'commune'] },
+          { name: '史達林', comp: 0.7, aggr: 0.75, reform: 0.4, fam: ['socialist', 'commune'] }
         ],
         pop: 160, ages: [0.37, 0.19, 0.40, 0.04], cbr: 0.045, cdr: 0.029,
         gdp: 225, sectorShare: [0.5, 0.2, 0.3], labourShare: [0.75, 0.12, 0.13],

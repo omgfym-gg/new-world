@@ -67,7 +67,10 @@
     if (contest && contest.won) nl = contest.leader;
     else if (preferred) nl = preferred;
     let fromPool = false;
-    if (!(contest && contest.won) && !preferred && c.leaderPool.length) { nl = c.leaderPool.shift(); fromPool = true; }
+    // 歷史人物名單：標了制度類型（fam）的人物只在相符的制度下接任（社會主義革命後不會由李沃夫接任），其餘照順序
+    const famNow = (U().regime(w, c.regime) || {}).family;
+    const pick = c.leaderPool.findIndex((x) => !x.fam || x.fam.includes(famNow));
+    if (!(contest && contest.won) && !preferred && pick >= 0) { nl = c.leaderPool.splice(pick, 1)[0]; fromPool = true; }
     else if (!nl) nl = { name: `${c.name}第${(c.flags.leaderCount = (c.flags.leaderCount || 1) + 1)}任領導人`, comp: 0.35 + ctx.rng.next() * 0.4, aggr: 0.2 + ctx.rng.next() * 0.6, reform: 0.2 + ctx.rng.next() * 0.6 };
     c.leader = Object.assign({ since: w.tick }, nl);
     const ev = Events.log(w, ctx, {
