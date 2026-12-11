@@ -287,6 +287,8 @@
     if (!label) return c.name;
     return label.indexOf(c.name) === 0 ? label : c.name + sep + label;
   };
+  // 小數兩位，四捨五入後是 0 時不寫成「-0.00」
+  const fix2 = (v) => { const t = v.toFixed(2); return /^-0\.00$/.test(t) ? '0.00' : t; };
   const sg = (v, d = 1) => (v >= 0 ? '+' : '') + v.toFixed(d);
   const cls = (v) => (v > 0 ? 'good' : v < 0 ? 'bad' : '');
   const SPEEDS = { month: [1, '一個月'], year: [12, '一年'], decade: [120, '十年'], century: [1200, '百年'] };
@@ -307,9 +309,14 @@
     return alive.sort();
   }
 
+  // 提示條放在剛按的地方的另一邊：按畫面下半部的按鈕時顯示在頂部列下方，不會蓋住剛按的按鈕和旁邊的內容
+  let lastTapY = null;
+  document.addEventListener('pointerdown', (e) => { lastTapY = e.clientY; }, true);
+  document.addEventListener('keydown', () => { const a = document.activeElement; lastTapY = a && a.getBoundingClientRect ? a.getBoundingClientRect().top : null; }, true);
   function toast(msg, ms) {
     const t = document.getElementById('toast');
     t.textContent = msg; t.hidden = false;
+    t.classList.toggle('top', lastTapY != null && lastTapY > window.innerHeight * 0.45);
     clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), ms || 2600);
   }
   // 提示條遮到東西時：點一下畫面任何地方就先收起來
@@ -686,7 +693,7 @@
           <div class="sys-id"><i></i>TERRA-3<span class="mast"> 日報</span></div>
           <div class="date num">${w.year} 年 ${w.month} 月<small>${esc(w.branch.name)}</small></div>
           <span class="spacer"></span><span class="music-slot"></span>${fsIcon()}
-          <div class="seg">${[['country', '國家'], ['global', '全球']].map(([v, l]) => `<button data-act="mode" data-v="${v}" class="${w.mode === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+          <div class="seg">${[['country', '國家模式'], ['global', '全球模式']].map(([v, l]) => `<button data-act="mode" data-v="${v}" class="${w.mode === v ? 'on' : ''}" title="${v === 'country' ? '只追蹤一個觀察國家' : '同時看全世界'}">${l}</button>`).join('')}</div>
           ${w.mode === 'country' ? `<label class="focus-pick"><span>觀察</span><select data-act="focus" aria-label="觀察國家" style="width:auto;min-height:40px">${ids.map((id) => `<option value="${id}" ${id === w.focus ? 'selected' : ''}>${esc(w.countries[id].name)}</option>`).join('')}</select></label>` : ''}
         </div>
         <div class="controls">
@@ -972,7 +979,7 @@
           <div class="kpis">${kpi('人口', fPop(U.popTotal(c)), null, 'population', id)}${kpi('城市化', (c.demo.urban * 100).toFixed(0) + '%', null)}
             ${kpi('教育', c.demo.edu.toFixed(0), null, 'education', id)}${kpi('醫療', (c.demo.health * 100).toFixed(0), null, 'health', id)}</div>
           <p class="dim">0–14 歲 ${fPop(c.pop.c0)}・15–24 歲 ${fPop(c.pop.c1)}・25–64 歲 ${fPop(c.pop.c2)}・65+ ${fPop(c.pop.c3)}<br>
-            年出生 ${(c.demo.births * 12).toFixed(2)}・年死亡 ${(c.demo.deaths * 12).toFixed(2)}・年淨遷移 ${(c.demo.migration * 12).toFixed(2)}（百萬）</p>
+            年出生 ${(c.demo.births * 12).toFixed(2)}・年死亡 ${(c.demo.deaths * 12).toFixed(2)}・年淨遷移 ${fix2(c.demo.migration * 12)}（百萬）</p>
         </div>
         <div class="card"><h3>資源與環境</h3>
           <div class="kpis">${kpi('糧食庫存', c.res.foodStock.toFixed(1) + ' 月', null, 'food', id)}${kpi('自產糧食比', (c.res.foodRatio * 100).toFixed(0) + '%', null)}
@@ -1056,7 +1063,12 @@
     let evs = w.events.slice().reverse();
     if (S.histFilter === 'major') evs = evs.filter((e) => e.level >= 3 || e.type === 'historical-missed');
     if (S.histFilter === 'focus') evs = evs.filter((e) => e.countries.includes(w.focus));
-    const saves = WS.Save.list().filter((s) => s.world_id === w.world_id || true);
+    // 只列同一個時代（遠古／近代）的存檔，內容相同的（同名、同世界線、同年月）只列最新的一個
+    const seen = new Set();
+    const cmpSaves = WS.Save.list().filter((s) => (s.era || 'modern') === (w.era || 'modern')).filter((s) => {
+      const k = [s.name, s.branch, s.year, s.month].join('|');
+      if (seen.has(k)) return false; seen.add(k); return true;
+    });
     return `
       <div class="card"><h3>歷史數據</h3>
         <select data-act="chart-metric" style="margin-bottom:8px">${WS.History.METRICS.map((m) => `<option value="${m}" ${m === metric ? 'selected' : ''}>${WS.History.LABELS[m]}</option>`).join('')}</select>
@@ -1072,7 +1084,7 @@
         <div class="row">${engine.snapshots.map((s, i) => `<button class="btn small" data-act="rewind" data-i="${i}">${s.year} 年</button>`).join('')}</div>
         <h3 style="margin-top:14px">歷史比較</h3>
         <p class="dim">選一個已儲存的世界線，以實際模擬數據對照（比較${w.mode === 'country' ? esc(w.countries[w.focus].name) : '各國'}的上方指標）。</p>
-        <div class="row">${saves.length ? saves.slice(0, 10).map((s) => `<button class="btn small" data-act="compare" data-id="${s.id}">${saveTitle(s)}・${esc(s.branch)}・${s.year}</button>`).join('') : '<span class="dim">先到「系統」頁儲存不同的世界線。</span>'}</div>
+        <div class="row">${cmpSaves.length ? cmpSaves.slice(0, 10).map((s) => `<button class="btn small" data-act="compare" data-id="${s.id}">${saveTitle(s)}・${esc(s.branch)}・${s.year}</button>`).join('') : '<span class="dim">先到「系統」頁儲存不同的世界線。</span>'}</div>
       </div>
       <div class="card"><h3>事件時間線</h3>
         ${seg2('hist-filter', S.histFilter, [['major', '重大事件'], ['focus', '本國'], ['all', '全部']])}
@@ -1220,7 +1232,7 @@
     const R = res.report, w = res.orig || W(), alt = res.world;
     const pct = (a, b) => (a ? WS.WhatIf.pctText(((b - a) / a) * 100) : '—');
     // 差值用畫面上顯示的（四捨五入後的）數字計算，玩家看到的兩個數字相減就是差值
-    const diffCell = (a, b, f, rel, neutral) => `<td class="num">${f(a)}</td><td class="num">${f(b)}</td><td class="num ${neutral ? '' : cls(b - a)}">${rel ? pct(a, b) : sg(Math.round(b) - Math.round(a), 0)}</td>`;
+    const diffCell = (a, b, f, rel, neutral) => `<td class="num">${f(a)}</td><td class="num">${f(b)}</td><td class="num ${neutral ? '' : cls(b - a)}">${rel ? pct(a, b) : (Math.round(b) - Math.round(a) ? sg(Math.round(b) - Math.round(a), 0) : '0')}</td>`;
     const fc = R.rows.find((r) => r.id === R.focus);
     const o = fc && fc.orig, a = fc && fc.alt;
     const focusRows = o && a ? `
@@ -1239,7 +1251,7 @@
     ], { h: 180, label: WS.History.LABELS[metric] }) : '';
     const others = R.rows.filter((r) => r.id !== R.focus && r.score > 0.02).slice(0, 5);
     const reason = R.reasons[cid];
-    const units = { gdp: (v) => sg(v, 0), population: (v) => sg(v, 1), stability: (v) => sg(v, 0) };
+    const units = { gdp: (v) => U.sgn(v), population: (v) => U.sgn(v), stability: (v) => U.sgn(v) };
     const why = reason ? ['gdp', 'population', 'stability'].filter((m) => reason[m].length).map((m) =>
       `<li><b>${esc(WS.Explain.METRIC_NAMES[m])}</b>：${reason[m].map((f) => `${esc(f.factor)}（原世界 ${units[m](f.orig)}／平行世界 ${units[m](f.alt)}）`).join('、')}</li>`).join('') : '';
     const chain = R.chain.map((c, i) => `<li class="wi-step ${c.kind}">
@@ -2603,7 +2615,6 @@
             const nm = r.meta && r.meta.custom ? r.meta.name : saveNameShown(W());
             // 每一段放在自己的 <span>：畫面翻譯是一段一段翻的
             S.saveMsg = { ok: true, html: `<span>✔ 已儲存「${esc(nm)}」（${stamp(new Date().toISOString())}・${WS.Save.mb(r.bytes)}）</span>${r.compact ? '<span>：空間不足改存精簡版，只留最近 5 年的詳細原因</span>' : ''}${r.pruned && r.pruned.length ? `<span>；清掉了 ${r.pruned.length} 個最舊的自動保存</span>` : ''}` };
-            toast('✔ 已儲存', 3000);
           } else {
             S.saveMsg = { ok: false, html: `存檔失敗：${esc(r.reason)}` };
             openModal(`<h2>存檔失敗</h2><p>${esc(r.reason)}</p><div class="row"><button class="btn primary" data-act="export">備份存檔到裝置</button><button class="btn" data-act="close-modal">關閉</button></div>`);

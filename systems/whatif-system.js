@@ -327,11 +327,11 @@
     }
     return null;
   };
-  // 百分比差距的寫法（摘要與比較表共用，同一個差距在兩處寫法一樣）：10% 以內寫到小數一位
+  // 百分比差距的寫法（摘要與比較表共用）：一律寫到小數一位；四捨五入後是 0 的寫「0.0%」，不加正負號
   WhatIf.pctText = function (x) {
-    const s = x.toFixed(Math.abs(x) < 10 ? 1 : 0);
-    if (/^-0(\.0)?$/.test(s)) return s.slice(1) + '%';
-    return (x >= 0 ? '+' : '') + s + '%';
+    const s = x.toFixed(1);
+    if (/^-?0\.0$/.test(s)) return '0.0%';
+    return (x > 0 ? '+' : '') + s + '%';
   };
   WhatIf.summary = function (orig, alt, R) {
     const pct = (a, b) => (a > 0 ? (b / a - 1) * 100 : 0);

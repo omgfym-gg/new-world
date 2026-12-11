@@ -1061,9 +1061,10 @@ test('未來：暖化量級合理（8 國劇本 2020 年 0.5–1.3°C），未�
   assert.ok(ya.year !== yb.year || ya.by !== yb.by || a.world.invented.genetics.year !== b.world.invented.genetics.year, '不同種子，出現的年份或國家不同');
 });
 test('未來：相同種子 → 同樣的結局與年份；結局後世界停止推進', () => {
-  const a = runTo(makeG('f1'), 2400), b = runTo(makeG('f1'), 2400);
+  // 種子 f3：2397 年人類走向星際（2026-12 歷史人物依制度接任後，原本的 f1 在 2409 年才結束）
+  const a = runTo(makeG('f3'), 2450), b = runTo(makeG('f3'), 2450);
   const A = a.world.future.ended, B = b.world.future.ended;
-  assert.ok(A, '2400 年前走到結局');
+  assert.ok(A, '2450 年前走到結局');
   assert.deepStrictEqual(A, B);
   const y = a.world.year, tick = a.world.tick;
   const r = a.advance(24);
@@ -1765,7 +1766,7 @@ test('第四輪試玩：年度紀錄不重複一月事件、GDP 有單位、人�
   assert.ok(w.future.peak.pop >= pop - 1e-9, `高峰 ${w.future.peak.pop} 不低於目前 ${pop}`);
   assert.strictEqual(WS.util.sgn(-0.04), '0.0'); assert.strictEqual(WS.util.sgn(-0.4), '-0.4'); assert.strictEqual(WS.util.sgn(12.3), '+12');
   assert.strictEqual(WS.util.fmtGdp(229.6), '2,296 億'); assert.strictEqual(WS.util.fmtPop(435), '4.35 億');
-  assert.strictEqual(WS.WhatIf.pctText(0.08), '+0.1%'); assert.strictEqual(WS.WhatIf.pctText(-2.2), '-2.2%'); assert.strictEqual(WS.WhatIf.pctText(-0.01), '0.0%');
+  assert.strictEqual(WS.WhatIf.pctText(0.08), '+0.1%'); assert.strictEqual(WS.WhatIf.pctText(-2.2), '-2.2%'); assert.strictEqual(WS.WhatIf.pctText(-0.01), '0.0%'); assert.strictEqual(WS.WhatIf.pctText(0.01), '0.0%'); assert.strictEqual(WS.WhatIf.pctText(18.04), '+18.0%');
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
   assert.ok(/label\.indexOf\(c\.name\) === 0 \? label/.test(app), '制度名稱以國名開頭時不重複寫國名');
   assert.ok(/function yearChanges\(/.test(app), '沒有事件的年份列出實際變化');
@@ -1776,6 +1777,27 @@ test('第四輪試玩：年度紀錄不重複一月事件、GDP 有單位、人�
   // 地球標籤不從字中間切掉
   const globe = fs.readFileSync(path.join(__dirname, '..', 'ui', 'globe.js'), 'utf8');
   assert.ok(!/Math\.min\(160, ctx\.measureText/.test(globe) && /label \+= '…'/.test(globe), '地球事件標籤完整或加「…」');
+});
+
+test('第五輪複測：俄國社會主義革命由列寧接任、為什麼頁部門相加等於總增量、提示條避開剛按的地方、比較存檔不重複', () => {
+  const fs = require('fs'), path = require('path');
+  const e = make({ seed: 'r5' }); const w = e.world; const c = w.countries.RUS;
+  c.regime = 'socialist';
+  const ev = WS.Events.changeLeader(w, c, '測試', { rng: new WS.RNG(1), major: [] });
+  assert.ok(/列寧/.test(c.leader.name), '社會主義政權由列寧接任：' + c.leader.name);
+  assert.ok(c.leaderPool.some((x) => x.name === '李沃夫'), '李沃夫留在名單等民主政權');
+  const e2 = make({ seed: 'r5b' }); e2.advance(12 * 11 + 1, { stopOnMajor: false });
+  const q = WS.Explain.questions(e2.world, 'JPN')[0].a;
+  const m = q.match(/變動 ([+-][\d.]+) 億/); assert.ok(m, q);
+  const secs = q.split('按部門看：')[1].split('。')[0].match(/[+-][\d.]+ 億/g).map(parseFloat);
+  assert.strictEqual(secs.reduce((a, b) => a + b, 0), parseFloat(m[1]), '部門相加等於總增量：' + q);
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+  assert.ok(/classList\.toggle\('top'/.test(app) && /\.toast\.top \{/.test(css), '提示條避開剛按的地方');
+  assert.ok(/\.modal \{ padding-top: var\(--topbar-h/.test(css), '視窗不蓋住頂部列');
+  assert.ok(/cmpSaves/.test(app) && /\(s\.era \|\| 'modern'\) === \(w\.era \|\| 'modern'\)/.test(app), '比較存檔只列同時代、不重複');
+  assert.ok(/年淨遷移 \$\{fix2\(/.test(app), '遷移不寫 -0.00');
+  assert.ok(/'國家模式'\], \['global', '全球模式'\]/.test(app), '模式按鈕寫清楚是模式');
 });
 
 // ---------- 輸出 ----------

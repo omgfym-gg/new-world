@@ -3605,6 +3605,10 @@
     "福利預算提高 5%：民眾支持與貧富差距會在之後幾年慢慢改善，再帶動穩定與合法性（不是立刻加分）。": "Aumentar o orçamento social em 5%: o apoio popular e a desigualdade melhoram aos poucos nos anos seguintes, sustentando a estabilidade e a legitimidade (sem efeito imediato).",
     "福利預算 +5%（其他預算依比例減少）": "Orçamento social +5% (os demais itens caem proporcionalmente)",
     "之後民眾支持與貧富差距逐月改善，再影響穩定與合法性": "Depois, o apoio popular e a desigualdade melhoram mês a mês, afetando a estabilidade e a legitimidade",
-    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "O sucessor vem da lista de figuras históricas do início (em ordem); quando assume é decidido pela simulação e pode não corresponder à sua vida real (por exemplo, os anos em que viveu)"
+    "接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符": "O sucessor vem da lista de figuras históricas do início (em ordem); quando assume é decidido pela simulação e pode não corresponder à sua vida real (por exemplo, os anos em que viveu)",
+    "只追蹤一個觀察國家": "Acompanhar um só país",
+    "同時看全世界": "Ver o mundo inteiro",
+    "{0}，{1} GDP 由 {2} 變為 {3}（{4}%，變動 {5} 億）。": "{0}, o PIB de {1} passou de {2} para {3} ({4}%, variação {5}).",
+    "按部門看：{0}。": "Por setor: {0}."
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

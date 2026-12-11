@@ -74,17 +74,27 @@
     // 1. 經濟
     if (span >= 1) {
       const g0 = ser.gdp[n - 1 - span], g1 = ser.gdp[n - 1];
-      const ch = g0 ? (g1 / g0 - 1) * 100 : 0;
+      // 百分比用畫面上顯示的數字（億）計算，玩家自己相除會得到同一個數
+      const shown = (g) => (g * 10 >= 10000 ? Math.round(g / 10) * 10 : Math.round(g * 10) / 10);
+      const ch = g0 ? (shown(g1) / shown(g0) - 1) * 100 : 0;
       const m = Explain.metric(w, cid, 'gdp', span);
       const drivers = {};
       for (const f of m.factors) for (const [s, v] of f.sub) drivers[s] = (drivers[s] || 0) + v;
       const top = Object.entries(drivers).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
-      const sectors = m.factors.slice(0, 3).map((f) => `${f.name} ${sign(f.v)}`).join('、');
+      // 部門增量用「億」寫成整數（和畫面上的 GDP 一樣），四捨五入的差額放在最大的部門，讓各部門相加剛好等於總增量
+      const d0 = Math.round(g0 * 10), d1 = Math.round(g1 * 10);
+      const tot = d1 - d0;
+      const parts = m.factors.map((f) => ({ name: f.name, v: Math.round(f.v * 10) }));
+      if (parts.length && Math.abs(m.total - (g1 - g0)) < 0.05) {
+        const big = parts.reduce((a, b) => (Math.abs(b.v) > Math.abs(a.v) ? b : a));
+        big.v += tot - parts.reduce((x, p) => x + p.v, 0);
+      }
+      const sectors = parts.map((f) => `${f.name} ${sign(f.v, 0)} 億`).join('、');
       const wars = w.events.filter((e) => e.type === 'war' && e.countries.includes(cid) && e.y >= w.series.labels[n - 1 - span]).map((e) => e.title);
       qs.push({
         q: `為什麼${c.name}的經濟${ch >= 0 ? '成長' : '衰退'}？`,
-        a: `${m.label}，${c.name} GDP 由 ${U.fmt(g0)} 變為 ${U.fmt(g1)}（${sign(ch)}%）。按部門看：${sectors}（十億國際元）。` +
-          `按原因看，影響最大的是${top.map(([k, v]) => `「${k}」（${sign(v)}）`).join('、')}。` +
+        a: `${m.label}，${c.name} GDP 由 ${U.fmtGdp(g0)} 變為 ${U.fmtGdp(g1)}（${sign(ch)}%，變動 ${sign(tot, 0)} 億）。按部門看：${sectors}。` +
+          `按原因看，影響最大的是${top.map(([k, v]) => `「${k}」（${sign(v * 10, 0)} 億）`).join('、')}。` +
           (wars.length ? `期間受到戰爭影響：${wars.slice(0, 3).join('；')}。` : ''),
         metric: 'gdp', scope: span
       });
