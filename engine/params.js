@@ -355,7 +355,13 @@
       coupBase: 0.01,
       secessionBase: 0.004,
       electionInterval: 48,
-      monarchDeath: 0.003,
+      monarchDeath: 0.003,            // （舊版用：君主每月隨機身故的機率；2026-12 起改用領導人的壽命，不再使用）
+      leaderMinAge: 35,               // 歷史人物名單裡的人物，至少要這個年紀才會接任（示意值）
+      leaderMaxAge: 78,               //   超過這個年紀就不再接任（示意值）
+      leaderAge: [42, 20],            // 虛構領導人上台時的年紀：42 歲起、範圍 20 年（依種子決定，示意值）
+      leaderLife: [64, 22],           // 虛構領導人的壽命：64 歲起、範圍 22 年（示意值）
+      violentLife: [68, 15],          // 史實死於暗殺或處決的人物，模擬裡改用一般壽命：68 歲起、範圍 15 年（示意值）
+      governorTerm: 72,               // 殖民地總督任期（月）：滿期由宗主國改派（示意值）
       // 殖民地與自治領獨立（示意值）：每月基礎機率；殖民地另隨教育程度（民族意識）提高
       independenceBase: 0.003,
       independenceEduScale: 20,

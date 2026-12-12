@@ -93,7 +93,8 @@
   // 給其他劇本（例如從遠古接到近代）共用的國家產生器
   WS.Data.countryTiers = TIERS;
   WS.Data.makeCountry = mk;
-  const gov = (who) => ({ name: who + '派任總督', comp: 0.5, aggr: 0.3, reform: 0.2 });
+  // 1911 年在任的總督（真實人物）；之後的總督由宗主國改派（虛構人物）
+  const gov = (who, name) => ({ name: name + '（總督）', comp: 0.5, aggr: 0.3, reform: 0.2 });
 
   const added = [
     // ===== 歐洲 =====
@@ -141,7 +142,7 @@
       pop: 2.8, gdp: 11, army: 0.02, foodRatio: 1.3, regions: ['日德蘭', '西蘭與群島']
     }),
     mk('CHE', '瑞士', '#ff6369', [46.8, 8.2], 'core', {
-      regime: 'republic', regimeLabel: '瑞士聯邦（共和民主）', leader: { name: '聯邦委員會主席', comp: 0.55, aggr: 0.1, reform: 0.5 },
+      regime: 'republic', regimeLabel: '瑞士聯邦（共和民主）', leader: { name: '呂謝', comp: 0.55, aggr: 0.1, reform: 0.5 },
       pop: 3.8, gdp: 15.5, army: 0.03, foodRatio: 0.7, regions: ['德語區', '法語區', '義語區']
     }),
     mk('GRC', '希臘', '#70b8ff', [39, 22], 'semi', {
@@ -163,21 +164,21 @@
 
     // ===== 亞洲 =====
     mk('IND', '英屬印度', '#ff9e57', [22, 79], 'colony', {
-      overlord: 'GBR', regimeLabel: '英屬印度（殖民統治）', leader: gov('英國'),
+      overlord: 'GBR', regimeLabel: '英屬印度（殖民統治）', leader: gov('英國', '哈丁'),
       pop: 303, gdp: 200, army: 0.24, edu: 6, urban: 0.09, coal: 60, sectorShare: [0.55, 0.12, 0.33], labourShare: [0.72, 0.12, 0.16],
       pol: { admin: 50, localPower: 50 }, techs: { railway: 0.3, sanitation: 0.05, machinegun: 0.3 },
       regions: ['恆河平原', '孟加拉', '旁遮普', '德干', '緬甸']
     }),
     mk('IDN', '荷屬東印度', '#ffb381', [-2, 115], 'colony', {
-      overlord: 'NLD', regimeLabel: '荷屬東印度（殖民統治）', leader: gov('荷蘭'),
+      overlord: 'NLD', regimeLabel: '荷屬東印度（殖民統治）', leader: gov('荷蘭', '伊登堡'),
       pop: 48.5, gdp: 43, army: 0.04, oil: 20, energySelf: 1.2, regions: ['爪哇', '蘇門答臘', '婆羅洲', '東部群島']
     }),
     mk('IDC', '法屬印度支那', '#86ead4', [16, 106], 'colony', {
-      overlord: 'FRA', regimeLabel: '法屬印度支那（殖民統治）', leader: gov('法國'),
+      overlord: 'FRA', regimeLabel: '法屬印度支那（殖民統治）', leader: gov('法國', '薩羅'),
       pop: 21, gdp: 17, army: 0.03, foodRatio: 1.15, regions: ['東京', '安南', '交趾支那', '柬埔寨與寮國']
     }),
     mk('PHL', '美屬菲律賓', '#9eb1ff', [12.5, 122], 'colony', {
-      overlord: 'USA', regimeLabel: '美屬菲律賓（殖民統治）', leader: gov('美國'),
+      overlord: 'USA', regimeLabel: '美屬菲律賓（殖民統治）', leader: gov('美國', '福布斯'),
       pop: 9.0, gdp: 8.8, army: 0.015, edu: 20, regions: ['呂宋', '米沙鄢', '民答那峨']
     }),
     mk('IRN', '波斯', '#5bb98b', [32.5, 54], 'agrarian', {
@@ -210,27 +211,27 @@
       pop: 4.4, gdp: 3.2, army: 0.03, edu: 4, pol: { stability: 30, legitimacy: 35, localPower: 72 }, regions: ['菲斯', '馬拉喀什', '里夫']
     }),
     mk('MAG', '法屬北非', '#7ce2fe', [34, 4], 'colony', {
-      overlord: 'FRA', regimeLabel: '法屬阿爾及利亞與突尼西亞（殖民統治）', leader: gov('法國'),
+      overlord: 'FRA', regimeLabel: '法屬阿爾及利亞與突尼西亞（殖民統治）', leader: gov('法國', '呂托'),
       pop: 7.3, gdp: 7.5, army: 0.06, edu: 8, urban: 0.15, regions: ['阿爾及爾', '奧蘭', '君士坦丁', '突尼西亞']
     }),
     mk('AOF', '法屬西非', '#3db9cf', [14, -6], 'colony', {
-      overlord: 'FRA', regimeLabel: '法屬西非（殖民統治）', leader: gov('法國'),
+      overlord: 'FRA', regimeLabel: '法屬西非（殖民統治）', leader: gov('法國', '蓬蒂'),
       pop: 11, gdp: 5.8, army: 0.02, edu: 3, urban: 0.05, regions: ['塞內加爾', '法屬蘇丹', '幾內亞', '象牙海岸']
     }),
     mk('NGA', '英屬奈及利亞', '#c4f042', [9, 8], 'colony', {
-      overlord: 'GBR', regimeLabel: '英屬奈及利亞（殖民統治）', leader: gov('英國'),
+      overlord: 'GBR', regimeLabel: '英屬奈及利亞（殖民統治）', leader: gov('英國', '埃杰頓'),
       pop: 17, gdp: 13, army: 0.01, edu: 3, urban: 0.06, regions: ['北奈及利亞', '南奈及利亞', '拉哥斯']
     }),
     mk('BEA', '英屬東非', '#99d52a', [1, 36], 'colony', {
-      overlord: 'GBR', regimeLabel: '英屬東非（肯亞與烏干達・殖民統治）', leader: gov('英國'),
+      overlord: 'GBR', regimeLabel: '英屬東非（肯亞與烏干達・殖民統治）', leader: gov('英國', '吉魯阿爾'),
       pop: 6.0, gdp: 2.8, army: 0.003, edu: 2, urban: 0.04, regions: ['肯亞', '烏干達']
     }),
     mk('GEA', '德屬東非', '#b1a9ff', [-6, 35], 'colony', {
-      overlord: 'DEU', regimeLabel: '德屬東非（殖民統治）', leader: gov('德國'),
+      overlord: 'DEU', regimeLabel: '德屬東非（殖民統治）', leader: gov('德國', '雷亨貝格'),
       pop: 7.5, gdp: 3.5, army: 0.003, edu: 2, urban: 0.04, regions: ['坦干伊喀', '盧安達-烏隆迪']
     }),
     mk('COD', '比屬剛果', '#e0c4f4', [-3, 23], 'colony', {
-      overlord: 'BEL', regimeLabel: '比屬剛果（殖民統治）', leader: gov('比利時'),
+      overlord: 'BEL', regimeLabel: '比屬剛果（殖民統治）', leader: gov('比利時', '富克斯'),
       pop: 9.0, gdp: 4.5, army: 0.015, edu: 2, urban: 0.04, pol: { legitimacy: 22 }, regions: ['利奧波德維爾', '加丹加', '赤道省']
     }),
     mk('ZAF', '南非聯邦', '#fdbe49', [-29, 25], 'settler', {

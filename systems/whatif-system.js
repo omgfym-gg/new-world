@@ -245,9 +245,15 @@
     const rows = ids.map((id) => {
       const a = countryRow(orig, id), b = countryRow(alt, id);
       if ((!a || !a.alive) && (!b || !b.alive)) return null;
-      const lg = (x, y) => (x > 0 && y > 0 ? Math.abs(Math.log(y / x)) : 1);
-      const score = !a || !b ? 2 : (a.alive !== b.alive ? 2 : 0) + lg(a.gdp, b.gdp) + lg(a.pop, b.pop) + Math.abs(a.stability - b.stability) / 100 + (a.regime !== b.regime ? 0.5 : 0);
-      return { id, name: (a || b).name, orig: a, alt: b, score };
+      // 排序依「GDP 或人口變化幅度」：取兩者百分比差距（用畫面上顯示的數字計算）較大的一個，
+      // 和比較表上的百分比是同一個數字，所以「影響最大」一定是表上差距最大的國家。
+      // 只存在於其中一個世界的國家排最前面；幅度相同時，制度改變、穩定度差距大的排前面。
+      const both = a && b && a.alive && b.alive;
+      const pg = both && a.gdp > 0 ? Math.abs(WhatIf.pctShown(a.gdp, b.gdp, 'gdp')) : 0;
+      const pp = both && a.pop > 0 ? Math.abs(WhatIf.pctShown(a.pop, b.pop, 'pop')) : 0;
+      const mag = both ? Math.max(pg, pp) : null;
+      const score = !both ? 1000 : mag / 100 + (a.regime !== b.regime ? 1e-4 : 0) + Math.abs(a.stability - b.stability) / 1e7;
+      return { id, name: (a || b).name, orig: a, alt: b, score, mag, regimeChanged: !!both && a.regime !== b.regime };
     }).filter(Boolean).sort((x, y) => y.score - x.score);
 
     const sum = (w, f) => u.ids(w).reduce((s, id) => s + f(w.countries[id]), 0);
@@ -295,7 +301,8 @@
     }
 
     // 差距最大的國家：GDP 與人口差距來自哪些原因（因果帳相減）
-    const top = rows[0] && rows[0].orig && rows[0].alt ? rows[0].id : null;
+    const topRow = rows.find((r) => r.mag != null);
+    const top = topRow ? topRow.id : null;
     const focus = orig.mode === 'country' && rows.find((r) => r.id === orig.focus) ? orig.focus : top;
     const reasons = {};
     for (const id of [...new Set([focus, top].filter(Boolean))]) {
@@ -357,19 +364,20 @@
     const dp = pct(W0.pop, W1.pop, 'pop'), dg = pct(W0.gdp, W1.gdp, 'gdp');
     if (Math.abs(dp) >= 0.5 || Math.abs(dg) >= 0.5) out.result.push(`到 ${R.now.y} 年，世界人口 ${sg(dp)}、世界 GDP ${sg(dg)}（平行世界比原世界）`);
     else out.result.push(`到 ${R.now.y} 年，世界總人口與 GDP 幾乎一樣（差距不到 0.5%）`);
-    const top = R.rows.find((r) => r.score > 0.05);
+    // 「影響最大」＝GDP 或人口百分比差距最大的國家（和比較表同一個數字）；只存在於一個世界的國家另外寫
+    const gone = R.rows.filter((r) => r.mag == null);
+    for (const r of gone.slice(0, 2)) out.result.push(`${r.name}${r.alt && r.alt.alive ? '只存在於平行世界' : '在平行世界不存在'}`);
+    const top = R.rows.find((r) => r.mag != null && r.mag >= 1);
     if (top) {
-      if (!top.orig || !top.alt || top.orig.alive !== top.alt.alive) out.result.push(`影響最大的是${top.name}：${top.alt && top.alt.alive ? '只存在於平行世界' : '在平行世界不存在'}`);
-      else {
-        const bits = [];
-        const g = pct(top.orig.gdp, top.alt.gdp, 'gdp'), q = pct(top.orig.pop, top.alt.pop, 'pop');
-        if (Math.abs(g) >= 1) bits.push(`GDP ${sg(g)}`);
-        if (Math.abs(q) >= 1) bits.push(`人口 ${sg(q)}`);
-        if (top.orig.regime !== top.alt.regime) bits.push(`制度 ${top.orig.regime} → ${top.alt.regime}`);
-        if (Math.abs(top.alt.stability - top.orig.stability) >= 10) bits.push(`穩定度 ${top.orig.stability.toFixed(0)} → ${top.alt.stability.toFixed(0)}`);
-        if (bits.length) out.result.push(`影響最大的是${top.name}：${bits.join('、')}`);
-      }
+      const bits = [];
+      const g = pct(top.orig.gdp, top.alt.gdp, 'gdp'), q = pct(top.orig.pop, top.alt.pop, 'pop');
+      if (Math.abs(g) >= 1) bits.push(`GDP ${sg(g)}`);
+      if (Math.abs(q) >= 1) bits.push(`人口 ${sg(q)}`);
+      if (top.regimeChanged) bits.push(`制度 ${top.orig.regime} → ${top.alt.regime}`);
+      out.result.push(`GDP 或人口差距（百分比）最大的是${top.name}：${bits.join('、')}`);
     }
+    const reg = R.rows.filter((r) => r.regimeChanged && r !== top).map((r) => r.name);
+    if (reg.length) out.result.push(`制度不同的國家：${reg.slice(0, 4).join('、')}${reg.length > 4 ? ` 等 ${reg.length} 國` : ''}`);
     if (W0.wars !== W1.wars) out.result.push(`分岔後爆發的戰爭：原世界 ${W0.wars} 場、平行世界 ${W1.wars} 場`);
     const E0 = orig.future && orig.future.ended, E1 = alt.future && alt.future.ended;
     if ((E0 || E1) && !(E0 && E1 && E0.kind === E1.kind && E0.y === E1.y)) {
@@ -470,7 +478,7 @@
     else {
       res.push(Math.abs(dpop) >= 0.5 ? `到${A.yearLabel(orig.year)}，世界人口 ${dpop >= 0 ? '+' : ''}${dpop.toFixed(1)}%（平行世界比原世界）` : `到${A.yearLabel(orig.year)}，世界人口幾乎一樣`);
       if (wo.polities !== wa.polities || wo.states !== wa.states) res.push(`政體：原世界 ${wo.polities} 個（國家 ${wo.states}）、平行世界 ${wa.polities} 個（國家 ${wa.states}）`);
-      if (rows[0] && rows[0].score > 0.05) { const r0 = rows[0]; res.push(`影響最大的是${r0.name}：人口 ${r0.orig.pop > 0 ? ((r0.alt.pop / r0.orig.pop - 1) * 100).toFixed(0) : 0}%${r0.orig.polity !== r0.alt.polity ? `，政體 ${r0.orig.polity} → ${r0.alt.polity}` : ''}`); }
+      if (rows[0] && rows[0].score > 0.05) { const r0 = rows[0]; res.push(`整體差異最大（人口、農業、城市、政體、科技合計）的是${r0.name}：人口 ${WhatIf.pctText(r0.orig.pop > 0 ? (r0.alt.pop / r0.orig.pop - 1) * 100 : 0)}${r0.orig.polity !== r0.alt.polity ? `，政體 ${r0.orig.polity} → ${r0.alt.polity}` : ''}`); }
       if (firsts.length) res.push(`有 ${firsts.length} 項發明的地點或年代不同`);
     }
     const summary = { changed: `${A.yearLabel(info.y)}：${info.label}`, first: first ? { y: first.y, after: Math.max(0, first.y - info.y), title: first.title, side: first.side, eventId: first.eventId, ancient: true } : null, diverge: null, result: res };

@@ -59,6 +59,54 @@
     return mode === 'all' && Events.isNotable(w, ev);
   };
 
+  // ---- 領導人的壽命 ----
+  // 史實人物依真實的生卒年（WS.Data.leaderLives）；史實死於暗殺、處決的人物與虛構人物用一般壽命（依種子決定，不用亂數，不影響模擬的亂數順序）。
+  // 只決定「什麼時候過世」；過世後由誰接任仍由引擎決定。
+  const EP = (w, k) => (w.params.events && w.params.events[k] != null ? w.params.events[k] : WS.DEFAULT_PARAMS.events[k]);
+  const bare = (name) => String(name || '').replace(/（.*）$/, '');
+  Events.realLife = function (w, name) {
+    const R = (WS.Data.leaderLives || {})[bare(name)];
+    if (!R) return null;
+    if (!R[2]) return { born: R[0], died: R[1], src: 'real' };
+    const [a, b] = EP(w, 'violentLife'), h = WS.hashSeed(String(w.seed) + '|life|' + bare(name)) >>> 0;
+    return { born: R[0], died: R[0] + a + (h % (b + 1)), src: 'natural' };
+  };
+  Events.life = function (w, c, L) {
+    if (!L) return null;
+    if (L.born == null || L.died == null) {
+      const h = WS.hashSeed(String(w.seed) + '|' + c.id + '|' + L.name + '|' + (L.since || 0)) >>> 0;
+      const R = Events.realLife(w, L.name);
+      if (R) { L.born = R.born; L.died = R.died; L.lifeSrc = R.src; }
+      else {
+        const yearAt = w.year - Math.floor(Math.max(0, w.tick - (L.since || 0)) / 12); // 上台那一年
+        const [a0, a1] = EP(w, 'leaderAge'), [l0, l1] = EP(w, 'leaderLife');
+        L.born = yearAt - a0 - (h % (a1 + 1));
+        L.died = Math.max(yearAt + 1, L.born + l0 + ((h >>> 8) % (l1 + 1)));
+        L.lifeSrc = 'sim';
+      }
+      L.diedM = 1 + ((h >>> 16) % 12);
+    }
+    return L;
+  };
+  // 這個月過世了嗎？
+  Events.leaderDies = function (w, c) {
+    const L = Events.life(w, c, c.leader);
+    return !!L && (w.year > L.died || (w.year === L.died && w.month >= L.diedM));
+  };
+  // 歷史人物名單裡的人物這時候還在世、而且年紀夠嗎？（不在生卒年表裡的人物不檢查）
+  Events.poolOk = function (w, x) {
+    const R = Events.realLife(w, x.name);
+    return !R || (w.year < R.died && w.year - R.born >= EP(w, 'leaderMinAge') && w.year - R.born <= EP(w, 'leaderMaxAge'));
+  };
+  // 名單沒有人選時的虛構人物：殖民地是宗主國改派的總督，君主制是繼承人，其餘是一般人物（名字依當地常見的名與姓組成）
+  Events.fictionalName = function (w, c) {
+    const key = String(w.seed) + '|' + c.id + '|' + w.tick + '|' + (c.flags.leaderTerm || 0);
+    const N = WS.Names;
+    if (c.overlord && c.regime === 'colonial' && w.countries[c.overlord]) return N.governor(N.culture(w, w.countries[c.overlord]), key);
+    if (c.regime === 'monarchy') return N.monarch(N.culture(w, c), key, c.leader && c.leader.name);
+    return N.person(N.culture(w, c), key);
+  };
+
   Events.changeLeader = function (w, c, reason, ctx, parent, preferred) {
     const old = c.leader ? c.leader.name : '—';
     let nl = null;
@@ -69,19 +117,22 @@
     let fromPool = false;
     // 歷史人物名單：標了制度類型（fam）的人物只在相符的制度下接任（社會主義革命後不會由李沃夫接任），其餘照順序
     const famNow = (U().regime(w, c.regime) || {}).family;
-    const pick = c.leaderPool.findIndex((x) => !x.fam || x.fam.includes(famNow));
+    // 已經過世或還太年輕的歷史人物不會接任
+    const pick = c.leaderPool.findIndex((x) => (!x.fam || x.fam.includes(famNow)) && Events.poolOk(w, x));
     // 第幾任：起點的領導人是第 1 任，之後每次更替（歷史人物、神之手候選者、虛構人物）都算一任
     // （舊版存檔沒有 leaderTerm：從舊的虛構計數接著算）
     c.flags.leaderTerm = (c.flags.leaderTerm || c.flags.leaderCount || 1) + 1;
     let fictional = false;
     if (!(contest && contest.won) && !preferred && pick >= 0) { nl = c.leaderPool.splice(pick, 1)[0]; fromPool = true; }
-    else if (!nl) { nl = { name: `${c.name}第${c.flags.leaderTerm}任領導人`, fictional: true, comp: 0.35 + ctx.rng.next() * 0.4, aggr: 0.2 + ctx.rng.next() * 0.6, reform: 0.2 + ctx.rng.next() * 0.6 }; fictional = true; }
+    else if (!nl) { nl = { name: Events.fictionalName(w, c), fictional: true, comp: 0.35 + ctx.rng.next() * 0.4, aggr: 0.2 + ctx.rng.next() * 0.6, reform: 0.2 + ctx.rng.next() * 0.6 }; fictional = true; }
     c.leader = Object.assign({ since: w.tick }, nl);
+    delete c.leader.born; delete c.leader.died; delete c.leader.diedM; delete c.leader.lifeSrc;
+    Events.life(w, c, c.leader);
     const ev = Events.log(w, ctx, {
       type: 'leader', title: `${c.name}領導人更替：${old} → ${c.leader.name}`, countries: [c.id], level: contest && contest.won ? 3 : 2, parent,
       major: c.id === w.focus,
-      causes: [reason].concat(contest ? [contest.note] : []).concat(fromPool ? ['接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符'] : [])
-        .concat(fictional ? ['歷史人物名單裡已經沒有適合這個制度的人選，由模擬產生虛構的領導人，以第幾任稱呼'] : []),
+      causes: [reason].concat(contest ? [contest.note] : []).concat(fromPool ? ['接任者取自起點時的歷史人物名單（依序接任，只選當時在世、35 到 78 歲的人物）；上台時間由模擬決定，和真實歷史不一定相同'] : [])
+        .concat(fictional ? ['歷史人物名單裡已經沒有適合這個制度、當時在世的人選，由模擬產生虛構人物（名字依當地常見的名與姓組成，不是真實人物）'] : []),
       effects: [`新領導人能力 ${(c.leader.comp * 100).toFixed(0)}、改革傾向 ${(c.leader.reform * 100).toFixed(0)}、侵略傾向 ${(c.leader.aggr * 100).toFixed(0)}` + (c.leader.care != null ? `、重視民生 ${(c.leader.care * 100).toFixed(0)}` : '')]
     });
     // 讓神之手的施展紀錄也連到這次上台（追蹤後續）
@@ -484,10 +535,18 @@
         else if (ctx.rng.chance(lose)) Events.changeLeader(w, c, `選舉落敗：民眾支持 ${c.pol.support.toFixed(0)}，落敗機率 ${(lose * 100).toFixed(0)}%`, ctx);
         else c.leader.termStart = w.tick;
       }
-      // 君主身故
-      if (c.regime === 'monarchy' && ctx.rng.chance(w.params.events.monarchDeath)) {
-        c.pol.legitimacy = u.clamp(c.pol.legitimacy - 3, 0, 100);
-        Events.changeLeader(w, c, '君主身故，由繼承人即位', ctx, null, { name: c.leader.name.replace(/（.*）/, '') + '之繼承人', comp: 0.3 + ctx.rng.next() * 0.4, aggr: 0.3 + ctx.rng.next() * 0.4, reform: 0.2 + ctx.rng.next() * 0.5 });
+      // 領導人過世（依壽命）：君主由繼承人即位，其他制度依名單或產生新的領導人
+      if (Events.leaderDies(w, c)) {
+        const L = c.leader, age = L.died - L.born;
+        const how = L.lifeSrc === 'real' ? '生卒年依史實' : L.lifeSrc === 'natural' ? '史實死於暗殺或處決；模擬裡沒有照史實被殺，改用一般壽命' : '虛構人物，壽命由模擬設定';
+        const why = `${L.name}過世（享年 ${age} 歲；${how}）`;
+        if (c.regime === 'monarchy') {
+          c.pol.legitimacy = u.clamp(c.pol.legitimacy - 3, 0, 100);
+          Events.changeLeader(w, c, why + '，由繼承人即位', ctx, null, { name: Events.fictionalName(w, c), fictional: true, comp: 0.3 + ctx.rng.next() * 0.4, aggr: 0.3 + ctx.rng.next() * 0.4, reform: 0.2 + ctx.rng.next() * 0.5 });
+        } else Events.changeLeader(w, c, why, ctx);
+      } else if (c.regime === 'colonial' && c.overlord && w.tick - c.leader.since >= EP(w, 'governorTerm')) {
+        // 殖民地總督任期屆滿，由宗主國改派
+        Events.changeLeader(w, c, `總督任期屆滿（${Math.round((w.tick - c.leader.since) / 12)} 年），由${w.countries[c.overlord] ? w.countries[c.overlord].name : '宗主國'}改派`, ctx);
       }
     }
   };

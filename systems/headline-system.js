@@ -27,7 +27,7 @@
   const CONDITIONAL = { revolution: 3, coup: 2.8, secession: 3, independence: 3, warlordism: 2.6, reunification: 2.6, democratization: 2.6, famine: 2.2, debt_crisis: 2, protest: 1.2 };
 
   const pct = (a, b) => (b ? (a / b - 1) * 100 : 0);
-  const sg = (v, d = 1) => (v >= 0 ? '+' : '') + v.toFixed(d);
+  const sg = (v, d = 1) => { const t = v.toFixed(d); return /^-?0(\.0+)?$/.test(t) ? t.replace('-', '') : (v > 0 ? '+' : '') + t; };
 
   // 從因果帳取上一年某指標最大的幾個原因（只引用實際紀錄）
   Headlines.topCauses = function (c, metric, year, n = 2, sign = 0) {

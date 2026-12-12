@@ -289,7 +289,8 @@
   };
   // 小數兩位，四捨五入後是 0 時不寫成「-0.00」
   const fix2 = (v) => { const t = v.toFixed(2); return /^-0\.00$/.test(t) ? '0.00' : t; };
-  const sg = (v, d = 1) => (v >= 0 ? '+' : '') + v.toFixed(d);
+  // 變化量：四捨五入後是 0 的寫「0」「0.0」，不寫 -0、+0.0（第八輪：-0.0%、-0／年、-0.00 混在一起）
+  const sg = (v, d = 1) => { const t = v.toFixed(d); return /^-?0(\.0+)?$/.test(t) ? t.replace('-', '') : (v > 0 ? '+' : '') + t; };
   // 幾個比例一起顯示時（農業／工業／服務），四捨五入後加起來剛好 100%（U.pct100）
   const pct100 = U.pct100;
   const cls = (v) => (v > 0 ? 'good' : v < 0 ? 'bad' : '');
@@ -977,7 +978,7 @@
         <div class="kpis">
           ${kpi('人口', fPop(U.popTotal(c)), dP != null ? sg(dP) + ' 百萬／年' : null, 'population', id)}
           ${kpi('GDP' + (w.rules.currency === false ? '（替代估值）' : ''), fGdp(c.econ.gdp), dG != null ? sg((dG / (c.econ.gdp - dG)) * 100) + '%／年' : null, 'gdp', id)}
-          ${kpi('政治穩定', c.pol.stability.toFixed(0), dS != null ? sg(dS, 0) + '／年' : null, 'stability', id)}
+          ${kpi('政治穩定', c.pol.stability.toFixed(0), dS != null ? sg(dS) + '／年' : null, 'stability', id)}
           ${kpi('糧食庫存', c.res.foodStock.toFixed(1) + ' 月', c.res.shortage > 0 ? '短缺 ' + (c.res.shortage * 100).toFixed(0) + '%' : null, 'food', id)}
         </div>
         ${last ? `<p class="dim" style="margin:10px 0 0">最近決策（${last.y}.${last.m}）：<b style="color:var(--text)">${esc(last.name)}</b>${last.problems.length ? '・因為 ' + last.problems.map((p) => esc(p[0])).join('、') : ''}</p>` : ''}
@@ -1066,6 +1067,7 @@
           <p class="dim">普及度＝技術實際應用程度。發明之後仍需投資與人才才會普及。</p>
         </div>
         <div class="card"><h3>軍事</h3>
+          <p class="dim">軍事能力沒有上限（不是 0–100 分）：數字大一倍約等於戰力強一倍。</p>
           <div class="kpis">${kpi('軍事能力', c.mil.power.toFixed(0), null)}${kpi('兵力', (c.mil.personnel * 100).toFixed(0) + ' 萬', null)}
             ${kpi('訓練', c.mil.training.toFixed(0), null)}${kpi('戰爭疲憊', pol.exhaustion.toFixed(0), null)}</div>
           ${adv && c.mil.parts ? `<p class="dim">能力＝100 × 人員 ${c.mil.parts.personnel.toFixed(2)} × 訓練 ${c.mil.parts.training.toFixed(2)} × 裝備 ${c.mil.parts.equipment.toFixed(2)} × 指揮 ${c.mil.parts.command.toFixed(2)} × 後勤 ${c.mil.parts.logistics.toFixed(2)} × 科技 ${c.mil.parts.tech.toFixed(2)}</p>` : ''}
@@ -1077,8 +1079,10 @@
           <td>${r.war ? '<span class="tag red">戰爭</span>' : r.alliance ? '<span class="tag blue">同盟</span>' : ''}</td><td><button class="link" data-act="why-rel" data-a="${id}" data-b="${o}">原因</button></td></tr>`).join('')}
       </table></div></div>
       <div class="card"><h3>國家自主決策紀錄</h3>
-        ${c.decisions.slice(-6).reverse().map((d) => `<div class="policy"><div><b>${d.y}.${d.m}　${esc(d.name)}</b>
-          <small>問題：${d.problems.map((p) => esc(p[0]) + ' ' + p[1]).join('、') || '無明顯問題'}${d.alternatives.length ? '｜其他候選：' + d.alternatives.map((a) => esc(a[0]) + ' ' + a[1]).join('、') : ''}</small></div><span class="num dim">${d.score}</span></div>`).join('') || '<p class="dim">每三個月決策一次。</p>'}
+        <p class="dim">每三個月決策一次。右邊的數字是選中方案的評分（問題越嚴重、政策越對症，分數越高；低於 ${w.params.agents.minScore} 就不採取行動）。</p>
+        ${decisionGroups(c.decisions).slice(-6).reverse().map((g) => { const d = g.last; return `<div class="policy"><div><b>${g.n > 1 ? `${g.first.y}.${g.first.m}–${d.y}.${d.m}` : `${d.y}.${d.m}`}　${esc(d.name)}${g.n > 1 ? `<span class="dim" style="margin-inline-start:4px">（連續 ${g.n} 次）</span>` : ''}</b>
+          <small>問題：${d.problems.map((p) => esc(p[0]) + ' ' + p[1]).join('、') || '無明顯問題'}${d.alternatives.length ? '｜其他候選：' + d.alternatives.map((a) => esc(a[0]) + ' ' + a[1]).join('、') : ''}</small>
+          ${d.policy === null ? `<small>為什麼沒有行動：${d.why ? d.why.map(esc).join('；') : (d.rejected && d.rejected.length ? d.rejected.map((r) => `「${esc(r[0])}」無法執行：${esc(r[1])}`).join('；') : `評分最高的方案未達門檻 ${w.params.agents.minScore}`)}</small>` : ''}</div><span class="num dim">${d.score}</span></div>`; }).join('')}
       </div>
       ${canAct ? `<div class="card"><h3>${c.controller === 'player' ? '你的政策（完全控制）' : '玩家介入'}</h3>
         <p class="dim">系統依目前問題對每個政策評分。政策仍須通過引擎檢查（制度、財政、世界規則、冷卻時間）。</p>
@@ -1087,6 +1091,16 @@
       </div>` : ''}`;
   }
 
+  // 決策紀錄：連續幾次選了同一個方案、面對同樣的問題時合併成一列（寫「連續 n 次」），不重複列出
+  function decisionGroups(list) {
+    const out = [];
+    const key = (d) => d.name + '|' + d.problems.map((p) => p[0]).join('、');
+    for (const d of list) {
+      const g = out[out.length - 1];
+      if (g && key(g.last) === key(d)) { g.last = d; g.n++; } else out.push({ first: d, last: d, n: 1 });
+    }
+    return out;
+  }
   function budgetTable(c) {
     const b = c.fiscal.budget, a = c.fiscal.amounts;
     const names = { military: '軍事', education: '教育', research: '科研', welfare: '福利', infrastructure: '建設', admin: '行政' };
@@ -1103,11 +1117,12 @@
     const tensions = Object.values(w.relations).filter((r) => w.countries[r.a].alive && w.countries[r.b].alive).sort((a, b) => a.rel - b.rel).slice(0, 6);
     return `
       <div class="card"><h3>各國現況</h3><div class="table-wrap"><table>
-        <tr><th>國家・制度</th><th>人口</th><th>GDP</th><th>人均</th><th>穩定</th><th>軍力</th><th>科技</th></tr>
+        <tr><th>國家・制度</th><th>人口</th><th>GDP</th><th>人均</th><th>穩定<small class="sub">0–100</small></th><th>軍力<small class="sub">無上限</small></th><th>科技<small class="sub">無上限</small></th></tr>
         ${ids.map((id) => { const c = w.countries[id]; return `<tr class="click" data-act="open-country" data-id="${id}"><td><span style="color:${ink(c.color)}">●</span> ${esc(c.name)}<small class="sub">${esc(U.regime(w, c.regime).name)}</small></td>
           <td class="num">${fPop(U.popTotal(c))}</td><td class="num">${fGdp(c.econ.gdp)}</td><td class="num">${Math.round(c.econ.gdppc)}</td><td class="num">${c.pol.stability.toFixed(0)}</td>
           <td class="num">${c.mil.power.toFixed(0)}</td><td class="num">${WS.Technology.score(c).toFixed(0)}</td></tr>`; }).join('')}
-      </table></div><p class="table-hint">← 左右滑動可以看到穩定、軍力、科技 →</p></div>
+      </table></div><p class="table-hint">← 左右滑動可以看到穩定、軍力、科技 →</p>
+      <p class="dim">穩定是 0–100 分。軍力和科技不是滿分 100 的分數，沒有上限：軍力＝100 × 人員 × 訓練 × 裝備 × 指揮 × 後勤 × 科技，數字大一倍約等於戰力強一倍；科技＝已普及的科技研發成本加總（十億），數字越大，掌握的科技越多。${(() => { const top = (f) => ids.slice().sort((a, b) => f(w.countries[b]) - f(w.countries[a]))[0]; const m = top((c) => c.mil.power), t = top((c) => WS.Technology.score(c)); return m && t ? `目前軍力最強的是${esc(w.countries[m].name)}（${w.countries[m].mil.power.toFixed(0)}），科技最多的是${esc(w.countries[t].name)}（${WS.Technology.score(w.countries[t]).toFixed(0)}）。` : ''; })()}</p></div>
       <div class="grid g2">
         <div class="card"><h3>戰爭</h3>${w.wars.slice().reverse().slice(0, 8).map((x) => `<div class="policy"><div><b>${esc(x.name)}</b><small>${x.start.y}.${x.start.m} 起${x.ended ? `・${x.end.y}.${x.end.m} 結束` : '・進行中'}・戰局 ${x.score.toFixed(0)}・
           ${esc(x.attackers.map((a) => w.countries[a].name).join('、'))} 對 ${esc(x.defenders.map((a) => w.countries[a].name).join('、'))}</small></div>${x.eventId ? `<button class="link" data-act="event" data-id="${x.eventId}">原因</button>` : ''}</div>`).join('') || '<p class="dim">目前沒有戰爭。</p>'}</div>
@@ -1199,7 +1214,7 @@
     // 數字寫上單位：GDP、國債用「億」（引擎內部是十億，換算成畫面上其他地方用的億），人口用「百萬」，糧食用「月」
     const money = !isAnc() && (metric === 'gdp' || metric === 'debt');
     const unit = isAnc() ? '' : money ? ' 億' : metric === 'population' ? ' 百萬' : metric === 'food' ? ' 個月' : '';
-    const sv = (v) => (money ? (Math.round(v * 10) > 0 ? '+' : '') + Math.round(v * 10).toLocaleString("en-US") : sg(v, dec)) + unit;
+    const sv = (v) => (money ? (Math.round(v * 10) > 0 ? '+' : '') + (Math.round(v * 10) + 0).toLocaleString("en-US") : sg(v, dec)) + unit;
     openModal(`<h2>為什麼會這樣？${esc(nameOf(w, cid))}・${esc(r.name)}</h2>
       <p class="dim">${esc(r.label)}合計變動 <b class="${cls(r.total)}">${sv(r.total)}</b>。點擊因素可查看細項或追蹤更深層原因。</p>
       ${seg2('why-scope', String(sc), isAnc() ? [['last', '上一期'], ['10', '近十期'], ['30', '近三十期']] : [['last', '上一年'], ['current', '今年至今'], ['10', '近十年']]).replace(/data-act="why-scope"/g, `data-act="why" data-c="${cid}" data-m="${metric}"`).replace(/data-v=/g, 'data-s=')}
@@ -1279,8 +1294,15 @@
     const w = W();
     return `<div class="wi-box"><h3>如果……？</h3>
       <p class="dim">系統會回到${isAnc() ? esc(yl(e.y)) : ` ${e.y} 年 ${e.m} 月`}之前，重跑到現在（${isAnc() ? esc(yl(w.year)) : `${w.year} 年 ${w.month} 月`}），只改寫這一件事，再把兩個世界並排比較。目前的世界不會被改動。</p>
-      ${wiShort(w, e) ? `<p class="dim">這件事才剛發生，差異還來不及出現：兩個世界都會往後推算到分岔後 ${WS.WhatIf.minYears(w).toLocaleString()} 年再比較（原世界只是推算，不會往前走）。</p>` : ''}
+      ${wiShort(w, e) ? `<p class="dim">${wiAgo(w, e)}兩個世界都會往後推算到分岔後 ${WS.WhatIf.minYears(w).toLocaleString()} 年再比較（原世界只是推算，不會往前走）。</p>` : ''}
       <div class="row">${av.opts.map((o) => `<button class="btn gold" data-act="whatif-run" data-id="${o.target.eventId}" data-k="${o.key}">${esc(o.label)}</button>`).join('')}</div></div>`;
+  }
+  // 事件離現在多久：同一年內寫「才剛發生」，否則寫實際經過的年數（1938 年看 1930 年的事件不會寫「才剛發生」）
+  function wiAgo(w, e) {
+    const n = WS.WhatIf.minYears(w);
+    const yrs = isAnc() ? w.year - e.y : Math.floor(((w.year - e.y) * 12 + (w.month - e.m)) / 12);
+    if (yrs < 1) return '這件事才剛發生，差異還來不及出現：';
+    return isAnc() ? `這件事發生到現在 ${yrs.toLocaleString()} 年，不到 ${n.toLocaleString()} 年，差異可能還沒完全出現：` : `這件事發生到現在 ${yrs} 年，不到 ${n} 年，差異可能還沒完全出現：`;
   }
   // 原世界離分岔點還不到比較所需的年數？（是的話，平行世界與原世界都會多推算一段）
   function wiShort(w, e) {
@@ -1328,10 +1350,11 @@
       { name: '原世界', color: w.countries[cid].color, bold: true, data: w.series.c[cid][metric] },
       { name: '平行世界', color: '#fbbf24', dash: true, bold: true, data: alignSeries(w.series.labels, alt.series.labels, alt.series.c[cid][metric]) }
     ], { h: 180, label: WS.History.LABELS[metric] }) : '';
-    const others = R.rows.filter((r) => r.id !== R.focus && r.score > 0.02).slice(0, 5);
+    // 和重點摘要同一種排序：GDP 或人口百分比差距大的在前（制度改變的國家也列出）
+    const others = R.rows.filter((r) => r.id !== R.focus && (r.mag == null || r.mag >= 1 || r.regimeChanged)).slice(0, 6);
     const reason = R.reasons[cid];
     // 因果帳的單位：GDP 用「億」（引擎內部是十億），人口用「百萬」，穩定度是點數；同一項一律同一種精度
-    const units = { gdp: (v) => { const x = Math.round(v * 10); return (x > 0 ? '+' : '') + x.toLocaleString('en-US') + ' 億'; }, population: (v) => U.sgn(v) + ' 百萬', stability: (v) => U.sgn(v) };
+    const units = { gdp: (v) => { const x = Math.round(v * 10) + 0; return (x > 0 ? '+' : '') + x.toLocaleString('en-US') + ' 億'; }, population: (v) => U.sgn(v) + ' 百萬', stability: (v) => U.sgn(v) };
     const why = reason ? ['gdp', 'population', 'stability'].filter((m) => reason[m].length).map((m) =>
       `<li><b>${esc(WS.Explain.METRIC_NAMES[m])}</b>：${reason[m].map((f) => `${esc(f.factor)}（原世界 ${units[m](f.orig)}／平行世界 ${units[m](f.alt)}）`).join('、')}</li>`).join('') : '';
     const chain = R.chain.map((c, i) => `<li class="wi-step ${c.kind}">
@@ -1361,7 +1384,7 @@
       <ul class="events wi-chain">${chain}</ul>
       ${R.onlyOrig.length + R.onlyAlt.length > R.chain.length - 1 ? '<p class="dim">只列出最早的幾步，完整清單在下方。</p>' : ''}
       ${why ? `<h3 class="wi-h">為什麼${esc(fc ? fc.name : '')}差這麼多（因果帳，分岔後累計）</h3><ul class="list-plain">${why}</ul>` : ''}
-      ${others.length ? `<h3 class="wi-h">其他國家的差異</h3><div class="table-wrap"><table><tr><th>國家</th><th>GDP</th><th>人口</th><th>制度（原→平行）</th></tr>${others.map((r) => r.orig && r.alt
+      ${others.length ? `<h3 class="wi-h">其他國家的差異</h3><p class="dim">依 GDP 或人口差距（取百分比較大的一項）由大到小排列。</p><div class="table-wrap"><table><tr><th>國家</th><th>GDP</th><th>人口</th><th>制度（原→平行）</th></tr>${others.map((r) => r.orig && r.alt
         ? `<tr><td>${esc(r.name)}</td><td class="num ${cls(r.alt.gdp - r.orig.gdp)}">${pct(r.orig.gdp, r.alt.gdp, 'gdp')}</td><td class="num ${cls(r.alt.pop - r.orig.pop)}">${pct(r.orig.pop, r.alt.pop, 'pop')}</td><td>${r.orig.regime === r.alt.regime ? esc(r.orig.regime) : `<span class="gold">${esc(r.orig.regime)} → ${esc(r.alt.regime)}</span>`}</td></tr>`
         : `<tr><td>${esc(r.name)}</td><td colspan="3" class="gold">${r.alt ? '只存在於平行世界' : '只存在於原世界'}</td></tr>`).join('')}</table></div>` : ''}
       <details class="qa"><summary>只在原世界發生（${R.onlyOrig.length}）</summary><ul class="list-plain">${evList(R.onlyOrig)}</ul></details>

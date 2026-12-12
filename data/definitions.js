@@ -302,3 +302,144 @@
   ];
   WS.Data.nlKeywords = '和平、科技、教育、資源共享、禁止戰爭、沒有貨幣、沒有資本主義、沒有國家、不需要工作、基本收入、沒有石油、不會變老、長壽、沒有宗教、同一種語言、性別平等、一胎化、禁止核武、全部民主';
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ---- 領導人的生卒年與虛構人物的姓名（2026-12，第八輪試玩：領導人過世後仍在任、虛構領導人只有「第 n 任」） ----
+// 只決定「人物什麼時候過世」與「名字怎麼寫」；接任者的能力、上台時機仍由引擎決定。
+(function (root) {
+  const WS = (root.WS = root.WS || {});
+  WS.Data = WS.Data || {};
+  // 起點與歷史人物名單裡的真實人物：[出生年, 去世年, 1＝史實死於暗殺、處決或戰亂]
+  // 標 1 的人物在模擬裡不照史實被殺，改用一般壽命（依種子在 68–82 歲之間）；其餘依史實去世年份過世（自然死亡）。
+  WS.Data.leaderLives = {
+    '載灃': [1883, 1951], '袁世凱': [1859, 1916], '孫文': [1866, 1925], '黎元洪': [1864, 1928], '段祺瑞': [1865, 1936], '徐世昌': [1855, 1939], '蔣中正': [1887, 1975], '汪兆銘': [1883, 1944],
+    '西園寺公望': [1849, 1940], '桂太郎': [1848, 1913], '山本權兵衛': [1852, 1933], '大隈重信': [1838, 1922], '原敬': [1856, 1921, 1], '加藤高明': [1860, 1926],
+    '塔虎脫': [1857, 1930], '威爾遜': [1856, 1924], '哈定': [1865, 1923], '柯立芝': [1872, 1933], '胡佛': [1874, 1964], '小羅斯福': [1882, 1945],
+    '阿斯奎斯': [1852, 1928], '勞合喬治': [1863, 1945], '博納勞': [1858, 1923], '鮑德溫': [1867, 1947], '麥克唐納': [1866, 1937],
+    '貝特曼-霍爾維格': [1856, 1921], '米夏埃利斯': [1857, 1936], '艾伯特': [1871, 1925], '施特雷澤曼': [1878, 1929], '興登堡': [1847, 1934],
+    '卡約': [1863, 1944], '普恩加萊': [1860, 1934], '克里孟梭': [1841, 1929], '白里安': [1862, 1932], '米勒蘭': [1859, 1943],
+    '尼古拉二世': [1868, 1918, 1], '李沃夫': [1861, 1925], '克倫斯基': [1881, 1970], '列寧': [1870, 1924], '史達林': [1878, 1953],
+    '穆罕默德五世': [1844, 1918], '恩維爾帕夏': [1881, 1922, 1], '塔拉特帕夏': [1874, 1921, 1], '凱末爾': [1881, 1938],
+    '法蘭茲·約瑟夫一世': [1830, 1916], '卡爾一世': [1887, 1922], '喬利蒂': [1842, 1928], '薩蘭德拉': [1853, 1931], '尼蒂': [1868, 1953], '墨索里尼': [1883, 1945, 1],
+    '卡納雷哈斯': [1854, 1912, 1], '阿里亞加': [1840, 1917], '威廉明娜女王': [1880, 1962], '阿爾貝一世': [1875, 1934, 1], '古斯塔夫五世': [1858, 1950], '哈康七世': [1872, 1957], '腓特烈八世': [1843, 1912],
+    '呂謝': [1853, 1912], '韋尼澤洛斯': [1864, 1936], '彼得一世': [1844, 1921], '卡羅爾一世': [1839, 1914], '斐迪南一世': [1861, 1948],
+    '艾哈邁德沙': [1898, 1930], '禮薩汗': [1878, 1944], '拉瑪六世': [1881, 1925], '哈比布拉汗': [1872, 1919, 1], '阿曼努拉汗': [1892, 1960], '阿拔斯二世': [1874, 1944],
+    '利賈·伊亞蘇': [1895, 1935, 1], '塞拉西': [1892, 1975, 1], '穆萊·哈菲德': [1875, 1937], '路易·波塔': [1862, 1919], '勞瑞爾': [1841, 1919], '博登': [1854, 1937], '金恩': [1874, 1950],
+    '迪亞斯': [1830, 1915], '馬德羅': [1873, 1913, 1], '韋爾塔': [1850, 1916], '卡蘭薩': [1859, 1920, 1], '奧夫雷貢': [1880, 1928, 1], '卡德納斯': [1895, 1970],
+    '何塞·米格爾·戈麥斯': [1858, 1921], '雷斯特雷波': [1867, 1937], '胡安·維森特·戈麥斯': [1857, 1935], '萊吉亞': [1863, 1932], '埃梅斯·達·豐塞卡': [1855, 1923], '瓦加斯': [1882, 1954, 1],
+    '巴羅斯·盧科': [1835, 1919], '薩恩斯·佩尼亞': [1851, 1914], '伊里戈延': [1852, 1933], '裴隆': [1895, 1974], '巴特列-奧多涅斯': [1856, 1929], '費舍爾': [1862, 1928], '約瑟夫·沃德': [1856, 1930],
+    // 1911 年的殖民地總督
+    '哈丁': [1858, 1944], '伊登堡': [1861, 1935], '薩羅': [1872, 1962], '福布斯': [1870, 1959], '呂托': [1855, 1921], '蓬蒂': [1866, 1915], '埃杰頓': [1858, 1947], '吉魯阿爾': [1867, 1932], '雷亨貝格': [1861, 1935], '富克斯': [1858, 1928]
+  };
+
+  // 虛構人物的姓名：依國家的文化圈，從常見的名與姓組合（不是真實人物）。
+  // 每一項是 [中文寫法, 拉丁字母寫法]；其他語言顯示拉丁字母寫法（中文、日文、越南名在日文介面保留漢字）。
+  // sg：姓在前、不加間隔號（中、日、越）
+  const C = {
+    en: { g: [['約翰', 'John'], ['威廉', 'William'], ['湯瑪斯', 'Thomas'], ['詹姆斯', 'James'], ['愛德華', 'Edward'], ['亨利', 'Henry'], ['亞瑟', 'Arthur'], ['理查', 'Richard']],
+      s: [['史密斯', 'Smith'], ['瓊斯', 'Jones'], ['泰勒', 'Taylor'], ['布朗', 'Brown'], ['威爾森', 'Wilson'], ['埃文斯', 'Evans'], ['霍爾', 'Hall'], ['克拉克', 'Clarke']] },
+    fr: { g: [['皮耶', 'Pierre'], ['路易', 'Louis'], ['保羅', 'Paul'], ['安德烈', 'André'], ['夏爾', 'Charles'], ['艾蒂安', 'Étienne'], ['朱爾', 'Jules'], ['加斯東', 'Gaston']],
+      s: [['杜蘭', 'Durand'], ['貝爾納', 'Bernard'], ['莫羅', 'Moreau'], ['勒費弗爾', 'Lefebvre'], ['吉拉爾', 'Girard'], ['富尼耶', 'Fournier'], ['魯', 'Roux'], ['加尼耶', 'Garnier']] },
+    de: { g: [['漢斯', 'Hans'], ['奧托', 'Otto'], ['弗里德里希', 'Friedrich'], ['赫爾曼', 'Hermann'], ['恩斯特', 'Ernst'], ['瓦爾特', 'Walter'], ['庫爾特', 'Kurt'], ['格奧爾格', 'Georg']],
+      s: [['米勒', 'Müller'], ['施密特', 'Schmidt'], ['施奈德', 'Schneider'], ['菲舍', 'Fischer'], ['韋伯', 'Weber'], ['瓦格納', 'Wagner'], ['貝克', 'Becker'], ['霍夫曼', 'Hoffmann']] },
+    ru: { g: [['伊凡', 'Ivan'], ['謝爾蓋', 'Sergei'], ['亞歷山大', 'Alexander'], ['米哈伊爾', 'Mikhail'], ['尼古拉', 'Nikolai'], ['德米特里', 'Dmitri'], ['安德烈耶', 'Andrei'], ['帕維爾', 'Pavel']],
+      s: [['伊凡諾夫', 'Ivanov'], ['彼得羅夫', 'Petrov'], ['斯米爾諾夫', 'Smirnov'], ['沃爾科夫', 'Volkov'], ['庫茲涅佐夫', 'Kuznetsov'], ['波波夫', 'Popov'], ['索科洛夫', 'Sokolov'], ['莫羅佐夫', 'Morozov']] },
+    es: { g: [['胡安', 'Juan'], ['曼努埃爾', 'Manuel'], ['何塞', 'José'], ['弗朗西斯科', 'Francisco'], ['安東尼奧', 'Antonio'], ['拉蒙', 'Ramón'], ['米格爾', 'Miguel'], ['卡洛斯', 'Carlos']],
+      s: [['加西亞', 'García'], ['羅德里格斯', 'Rodríguez'], ['費爾南德斯', 'Fernández'], ['洛佩斯', 'López'], ['馬丁內斯', 'Martínez'], ['桑切斯', 'Sánchez'], ['佩雷斯', 'Pérez'], ['托雷斯', 'Torres']] },
+    pt: { g: [['若昂', 'João'], ['佩德羅', 'Pedro'], ['路易斯', 'Luís'], ['若阿金', 'Joaquim'], ['阿豐索', 'Afonso'], ['費爾南多', 'Fernando'], ['曼努埃', 'Manoel'], ['奧古斯托', 'Augusto']],
+      s: [['席爾瓦', 'Silva'], ['桑托斯', 'Santos'], ['費雷拉', 'Ferreira'], ['佩雷拉', 'Pereira'], ['科斯塔', 'Costa'], ['阿爾梅達', 'Almeida'], ['蘇薩', 'Sousa'], ['卡瓦略', 'Carvalho']] },
+    it: { g: [['朱塞佩', 'Giuseppe'], ['喬瓦尼', 'Giovanni'], ['安傑洛', 'Angelo'], ['卡洛', 'Carlo'], ['馬里奧', 'Mario'], ['恩里科', 'Enrico'], ['路易吉', 'Luigi'], ['維多里奧', 'Vittorio']],
+      s: [['羅西', 'Rossi'], ['魯索', 'Russo'], ['費拉里', 'Ferrari'], ['埃斯波西托', 'Esposito'], ['比安基', 'Bianchi'], ['羅馬諾', 'Romano'], ['科隆博', 'Colombo'], ['里奇', 'Ricci']] },
+    nl: { g: [['揚', 'Jan'], ['亨德里克', 'Hendrik'], ['彼得', 'Pieter'], ['科內利斯', 'Cornelis'], ['約翰內斯', 'Johannes'], ['赫里特', 'Gerrit']],
+      s: [['德揚', 'de Jong'], ['揚森', 'Jansen'], ['德弗里斯', 'de Vries'], ['范戴克', 'van Dijk'], ['巴克', 'Bakker'], ['維瑟', 'Visser']] },
+    nordic: { g: [['埃里克', 'Erik'], ['拉斯', 'Lars'], ['斯文', 'Sven'], ['奧拉夫', 'Olav'], ['卡爾', 'Karl'], ['尼爾斯', 'Nils']],
+      s: [['漢森', 'Hansen'], ['約翰松', 'Johansson'], ['尼爾松', 'Nilsson'], ['拉森', 'Larsen'], ['佩德森', 'Pedersen'], ['安德松', 'Andersson']] },
+    balkan: { g: [['斯特凡', 'Stefan'], ['康斯坦丁', 'Konstantin'], ['米蘭', 'Milan'], ['彼得爾', 'Petar'], ['揚尼斯', 'Ioannis'], ['瓦西爾', 'Vasil']],
+      s: [['波波維奇', 'Popović'], ['約萬諾維奇', 'Jovanović'], ['揚內斯庫', 'Ionescu'], ['帕帕佐普洛斯', 'Papadopoulos'], ['迪米特羅夫', 'Dimitrov'], ['斯托揚諾夫', 'Stoyanov']] },
+    mideast: { g: [['穆斯塔法', 'Mustafa'], ['阿里', 'Ali'], ['哈桑', 'Hasan'], ['易卜拉欣', 'Ibrahim'], ['優素福', 'Yusuf'], ['奧馬爾', 'Omar'], ['卡里姆', 'Karim'], ['阿卜杜拉', 'Abdullah']],
+      s: [['薩利赫', 'Salih'], ['哈立德', 'Khalid'], ['阿明', 'Amin'], ['拉希德', 'Rashid'], ['納賽爾', 'Nasir'], ['賈法爾', 'Jafar'], ['塔希爾', 'Tahir'], ['法魯克', 'Faruk']] },
+    india: { g: [['拉姆', 'Ram'], ['克里希納', 'Krishna'], ['維傑', 'Vijay'], ['蘇雷什', 'Suresh'], ['拉杰', 'Raj'], ['阿南德', 'Anand']],
+      s: [['夏爾馬', 'Sharma'], ['辛格', 'Singh'], ['帕特爾', 'Patel'], ['古普塔', 'Gupta'], ['拉奧', 'Rao'], ['梅塔', 'Mehta']] },
+    africa: { g: [['阿瑪杜', 'Amadou'], ['奎西', 'Kwesi'], ['奧盧', 'Olu'], ['塞庫', 'Sékou'], ['約莫', 'Jomo'], ['塔德塞', 'Tadesse']],
+      s: [['迪亞洛', 'Diallo'], ['姆溫巴', 'Mwamba'], ['奧卡福', 'Okafor'], ['卡馬拉', 'Camara'], ['恩科莫', 'Nkomo'], ['班達', 'Banda']] },
+    indo: { g: [['蘇迪約諾', 'Sudiyono'], ['哈迪', 'Hadi'], ['巴戈斯', 'Bagus'], ['普拉莫諾', 'Pramono'], ['蘇哈迪', 'Suhadi'], ['阿貢', 'Agung']],
+      s: [['薩斯特羅', 'Sastro'], ['威賈亞', 'Wijaya'], ['庫蘇馬', 'Kusuma'], ['薩普特拉', 'Saputra'], ['哈托諾', 'Hartono'], ['普特拉', 'Putra']] },
+    thai: { g: [['頌猜', 'Somchai'], ['巴實', 'Prasit'], ['差猜', 'Chatchai'], ['威猜', 'Wichai'], ['頌汶', 'Somboon'], ['他威', 'Thawee']],
+      s: [['汶納', 'Boonma'], ['西里', 'Siri'], ['堪通', 'Khamthong'], ['探瑪', 'Thamma'], ['乍倫', 'Charoen'], ['素旺', 'Suwan']] },
+    zh: { sg: true, cjk: true, g: [['文華', 'Wenhua'], ['志遠', 'Zhiyuan'], ['國棟', 'Guodong'], ['振邦', 'Zhenbang'], ['維新', 'Weixin'], ['子明', 'Ziming'], ['紹儀', 'Shaoyi'], ['鴻章', 'Hongzhang']],
+      s: [['王', 'Wang'], ['李', 'Li'], ['張', 'Zhang'], ['陳', 'Chen'], ['劉', 'Liu'], ['周', 'Zhou'], ['吳', 'Wu'], ['趙', 'Zhao']] },
+    ja: { sg: true, cjk: true, g: [['健一', 'Ken’ichi'], ['正雄', 'Masao'], ['秀夫', 'Hideo'], ['一郎', 'Ichirō'], ['義雄', 'Yoshio'], ['茂', 'Shigeru']],
+      s: [['佐藤', 'Satō'], ['鈴木', 'Suzuki'], ['高橋', 'Takahashi'], ['田中', 'Tanaka'], ['渡邊', 'Watanabe'], ['山口', 'Yamaguchi']] },
+    viet: { sg: true, cjk: true, g: [['文雄', 'Văn Hùng'], ['德明', 'Đức Minh'], ['光輝', 'Quang Huy'], ['有道', 'Hữu Đạo'], ['春長', 'Xuân Trường'], ['進勇', 'Tiến Dũng']],
+      s: [['阮', 'Nguyễn'], ['黎', 'Lê'], ['范', 'Phạm'], ['潘', 'Phan'], ['鄧', 'Đặng'], ['武', 'Võ']] }
+  };
+  const BY_ID = {
+    GBR: 'en', USA: 'en', CAN: 'en', AUS: 'en', NZL: 'en', ZAF: 'en', FRA: 'fr', BEL: 'fr', DEU: 'de', AUT: 'de', CHE: 'de', RUS: 'ru', ITA: 'it',
+    ESP: 'es', MEX: 'es', CUB: 'es', COL: 'es', VEN: 'es', PER: 'es', CHL: 'es', ARG: 'es', URY: 'es', PHL: 'es', POR: 'pt', BRA: 'pt', NLD: 'nl',
+    SWE: 'nordic', NOR: 'nordic', DNK: 'nordic', GRC: 'balkan', SRB: 'balkan', ROU: 'balkan', BGR: 'balkan',
+    OTT: 'mideast', IRN: 'mideast', AFG: 'mideast', EGY: 'mideast', MAR: 'mideast', MAG: 'mideast',
+    AOF: 'africa', NGA: 'africa', BEA: 'africa', GEA: 'africa', COD: 'africa', ETH: 'africa', IND: 'india', IDN: 'indo', IDC: 'viet', SIA: 'thai', CHN: 'zh', JPN: 'ja'
+  };
+  // 歷史人物與 1911 年總督名字的拉丁字母寫法（其他語言的字典沒有這些名字時使用）
+  const EXTRA = { '呂謝': 'Ruchet', '哈丁': 'Hardinge', '伊登堡': 'Idenburg', '薩羅': 'Sarraut', '福布斯': 'Forbes', '呂托': 'Lutaud', '蓬蒂': 'Ponty', '埃杰頓': 'Egerton', '吉魯阿爾': 'Girouard', '雷亨貝格': 'Rechenberg', '富克斯': 'Fuchs' };
+  const ROMAN = new Map(Object.entries(EXTRA)), CJK = new Set();
+  for (const k in C) for (const part of ['g', 's']) for (const [zh, la] of C[k][part]) { ROMAN.set(zh, la); if (C[k].cjk) CJK.add(zh); }
+  const NUM = '一二三四五六七八九十';
+  const toNum = (s) => (s === '十' ? 10 : s.length === 2 && s[0] === '十' ? 10 + NUM.indexOf(s[1]) + 1 : s.length === 2 && s[1] === '十' ? (NUM.indexOf(s[0]) + 1) * 10 : s.length === 1 ? NUM.indexOf(s) + 1 : 0);
+  const toZh = (n) => (n <= 10 ? NUM[n - 1] : '十' + NUM[n - 11]);
+  const toRoman = (n) => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX'][n] || String(n);
+  const hash = (s) => (WS.hashSeed ? WS.hashSeed(s) : 0) >>> 0;
+
+  const Names = (WS.Names = {});
+  Names.CULTURES = C;
+  // 國家的文化圈：已知國家照表；分裂出來的國家沿用母國；其他（例如從遠古接到近代的國家）依首都位置粗分
+  Names.culture = function (w, c) {
+    for (let x = c, i = 0; x && i < 5; x = w.countries[x.parent], i++) if (BY_ID[x.id]) return BY_ID[x.id];
+    const la = c.lat || 0, lo = c.lon || 0;
+    if (lo < -30) return 'es';
+    if (lo >= 100 && la >= 30) return 'zh';
+    if (lo >= 95) return 'indo';
+    if (lo >= 60) return 'india';
+    if (la < 15 && lo > -20 && lo < 52) return 'africa';
+    if (la < 38 && lo > -20) return 'mideast';
+    if (lo > 25) return 'ru';
+    return 'de';
+  };
+  // 一般人物：名＋姓（中、日、越：姓＋名）
+  Names.person = function (culture, key) {
+    const L = C[culture] || C.en, h = hash(key);
+    const g = L.g[h % L.g.length][0], s = L.s[(h >>> 7) % L.s.length][0];
+    return L.sg ? s + g : g + '·' + s;
+  };
+  // 君主的繼承人：一半沿用前任的名號（尼古拉二世 → 尼古拉三世），一半是新名號
+  Names.monarch = function (culture, key, prev) {
+    const h = hash(key + '|m');
+    const m = /^(.+?)([一二三四五六七八九十]{1,2})世$/.exec(String(prev || '').replace(/（.*）$/, ''));
+    if (m && toNum(m[2]) && h % 2 === 0) return m[1] + toZh(Math.min(19, toNum(m[2]) + 1)) + '世';
+    const L = C[culture] || C.en;
+    if (L.sg) return Names.person(culture, key);
+    return L.g[(h >>> 3) % L.g.length][0] + toZh(1 + (h >>> 9) % 3) + '世';
+  };
+  // 宗主國派任的總督
+  Names.governor = function (culture, key) { return Names.person(culture, key) + '（總督）'; };
+
+  // 翻譯：把上面產生的名字（與 EXTRA 裡的名字）換成拉丁字母寫法；不是這種名字時回傳 null
+  Names.translate = function (s, lang) {
+    if (!s || !/[㐀-鿿]/.test(s)) return null;
+    let num = '';
+    let base = s;
+    const m = /^(.+?)([一二三四五六七八九十]{1,2})世$/.exec(s);
+    if (m && toNum(m[2])) { base = m[1]; num = ' ' + toRoman(toNum(m[2])); }
+    let parts = null;
+    if (base.includes('·')) { parts = base.split('·'); if (!parts.every((p) => ROMAN.has(p))) parts = null; }
+    else if (ROMAN.has(base)) parts = [base];
+    else {
+      for (const n of [1, 2]) {
+        const a = base.slice(0, n), b = base.slice(n);
+        if (ROMAN.has(a) && ROMAN.has(b) && CJK.has(a) && CJK.has(b)) { parts = [a, b]; break; }
+      }
+    }
+    if (!parts) return null;
+    if (lang === 'ja' && parts.every((p) => CJK.has(p))) return s; // 日文介面：漢字名照寫
+    return parts.map((p) => ROMAN.get(p)).join(' ') + num;
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -236,7 +236,9 @@
     c.lat = P.lat + (opts.dLat || 3); c.lon = P.lon + (opts.dLon || 4);
     c.regime = opts.regime || 'authoritarian';
     c.regimeLabel = opts.regimeLabel || opts.name + '（' + U.regime(w, c.regime).name + '）';
-    c.leader = { name: opts.leaderName || opts.name + '首任領袖', comp: 0.5, aggr: 0.5, reform: 0.5, since: w.tick };
+    // 首任領袖：沒有指定名字時，依母國的文化圈產生虛構人物的姓名（不再寫「某國首任領袖」）
+    const leaderName = opts.leaderName || (WS.Names ? WS.Names.person(WS.Names.culture(w, P), String(w.seed) + '|' + id + '|' + w.tick) : opts.name + '首任領袖');
+    c.leader = { name: leaderName, fictional: !opts.leaderName, comp: 0.5, aggr: 0.5, reform: 0.5, since: w.tick };
     for (const k of ['c0', 'c1', 'c2', 'c3']) { c.pop[k] = P.pop[k] * f; P.pop[k] -= c.pop[k]; }
     c.demo = Object.assign(U.clone(P.demo), { births: 0, deaths: 0, migration: 0 });
     c.econ = U.clone(P.econ);
