@@ -54,6 +54,18 @@
     if (WS.Headlines) WS.Headlines.build(w);
   };
 
+  // 舊版存檔的年度紀錄（2026-12 以前）寫的是「人口 435 百萬」「GDP 230」（十億，沒有單位）與「（-0）」：
+  // 顯示時換成現在的寫法（4.35 億、2,300 億、0），只改顯示，不改存檔內容
+  History.displayText = function (text) {
+    const U = WS.util;
+    const num = (s) => parseFloat(String(s).replace(/,/g, ''));
+    const sg = (s) => { const v = parseFloat(s); return isNaN(v) ? s : U.sgn(v); };
+    return String(text || '')
+      .replace(/(人口 )(-?[\d,.]+) 百萬(（)([-+]?[\d.]+)%(）)/g, (m, a, p, l, c, r) => a + U.fmtPop(num(p)) + l + sg(c) + '%' + r)
+      .replace(/GDP (-?[\d,.]+)（([-+]?[\d.]+)%）/g, (m, g, c) => `GDP ${U.fmtGdp(num(g))}（${sg(c)}%）`)
+      .replace(/政治穩定 (\d+)（([-+]?\d+)）/g, (m, v, c) => `政治穩定 ${v}（${/^[-+]?0$/.test(c) ? '0' : c}）`);
+  };
+
   History.narrate = function (w) {
     const U = WS.util;
     const s = w.series, n = s.labels.length;

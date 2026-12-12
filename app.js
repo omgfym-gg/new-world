@@ -300,6 +300,15 @@
     const sorted = ids.slice().sort((a, b) => w.countries[b].econ.gdp - w.countries[a].econ.gdp);
     return `<div class="field"><select data-act="view-select" aria-label="選擇國家">${sorted.map((x) => `<option value="${x}" ${x === id ? 'selected' : ''}>${esc(w.countries[x].name)}${w.countries[x].overlord ? '（' + esc(w.countries[w.countries[x].overlord].name) + '屬地）' : ''}</option>`).join('')}</select></div>`;
   }
+  // 國家模式下看的不是觀察國（「國家」「為什麼」頁共用）：說清楚頂部的「觀察」選單沒有跟著換，並提供一鍵改成觀察這一國
+  function viewNote(w, id) {
+    if (w.mode !== 'country' || id === w.focus || !w.countries[w.focus] || !w.countries[id]) return '';
+    return `<p class="dim view-note">正在查看${esc(w.countries[id].name)}的資料；觀察國家仍是${esc(w.countries[w.focus].name)}（頂部選單）。<button class="link" data-act="focus-this" data-id="${id}">改為觀察${esc(w.countries[id].name)}</button></p>`;
+  }
+  // 換觀察國家：記進指令紀錄，並立刻寫進「繼續遊戲」的自動存檔，重新整理後仍是這一國
+  function changeFocus(id) {
+    engine.setFocus(id); S.view = null; render(); autosave();
+  }
   // 圖表：國家多時只畫 GDP 前 10 大與觀察國，避免線條擠成一團
   const CHART_MAX = 10;
   function chartIds(w, ids) {
@@ -321,14 +330,44 @@
   }
   // 提示條遮到東西時：點一下畫面任何地方就先收起來
   document.addEventListener('pointerdown', () => { const t = document.getElementById('toast'); if (t && !t.hidden) { clearTimeout(toast.t); t.hidden = true; } }, true);
+  // 視窗打開時鎖住鍵盤焦點：Tab 只在視窗裡的按鈕之間移動，不會跑到後面的畫面或 itch 外層的連結；關掉後回到原本按的按鈕
+  const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+  const modalCard = modal.querySelector('.modal-card');
+  if (modalCard && !modalCard.hasAttribute('tabindex')) modalCard.setAttribute('tabindex', '-1');
+  let modalReturn = null;
+  function modalFocusables() {
+    return Array.from(modalCard.querySelectorAll(FOCUSABLE)).filter((el) => el.offsetParent !== null || el === document.activeElement);
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || modal.hidden || !modalCard) return;
+    const list = modalFocusables();
+    if (!list.length) { e.preventDefault(); modalCard.focus(); return; }
+    const first = list[0], last = list[list.length - 1], a = document.activeElement;
+    const inside = modalCard.contains(a);
+    if (e.shiftKey && (!inside || a === first || a === modalCard)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (!inside || a === last)) { e.preventDefault(); first.focus(); }
+  }, true);
+  // 焦點因為點擊或程式跑到視窗外面時（例如 iframe 外層），回到視窗裡
+  document.addEventListener('focusin', (e) => {
+    if (modal.hidden || !modalCard || modalCard.contains(e.target)) return;
+    modalCard.focus({ preventScroll: true });
+  });
   function openModal(html) {
+    const wasHidden = modal.hidden;
     modalBody.innerHTML = html; modal.hidden = false; modalBody.scrollTop = 0;
+    if (modalCard) {
+      if (wasHidden) modalReturn = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+      if (!modalCard.contains(document.activeElement) || wasHidden) modalCard.focus({ preventScroll: true });
+    }
     // 背景音樂：視窗裡有戰場畫面（完整戰場或事件的戰場動畫）時換成戰爭曲，其他視窗用平時的曲子
     if (WS.Music) WS.Music.setMood(/id="wc-canvas"|data-war="/.test(html) ? 'war' : 'calm');
   }
   function closeModal() {
     if (S.introOpen && !modal.hidden) { S.introOpen = false; WS.Notice.markSeen(); }
+    const wasOpen = !modal.hidden;
     modal.hidden = true;
+    if (wasOpen && modalReturn && document.contains(modalReturn)) { try { modalReturn.focus({ preventScroll: true }); } catch (e) { /* 只是焦點沒回去 */ } }
+    modalReturn = null;
     if (cam) { cam.stop(); cam = null; }
     if (WS.Music) WS.Music.setMood('calm');
     if (scam) { scam.stop(); scam = null; }
@@ -931,7 +970,7 @@
       ${futureCard()}
       <div class="grid g2">
         <div class="card"><h3>最新事件 <button class="link" data-act="tab" data-v="history">全部</button></h3>${evs.some((e) => WS.WhatIf.options(w, e).length) ? '<p class="dim wi-hint">按事件旁的 <b class="gold">如果？</b>，看看改寫這件事後，世界會變成怎樣。</p>' : ''}<ul class="events">${evs.map(eventItem).join('') || '<li class="dim">尚無事件，推進時間開始模擬。</li>'}</ul></div>
-        <div class="card"><h3>歷史紀錄</h3>${chron.length ? chron.map((c) => `<p class="chron"><b>${c.year} 年</b>\n${esc(c.text)}</p>`).join('') : '<p class="dim">每推進一年，模擬器會根據實際模擬數據寫下一段歷史摘要。</p>'}</div>
+        <div class="card"><h3>歷史紀錄</h3>${chron.length ? chron.map((c) => `<p class="chron"><b>${c.year} 年</b>\n${esc(WS.History.displayText(c.text))}</p>`).join('') : '<p class="dim">每推進一年，模擬器會根據實際模擬數據寫下一段歷史摘要。</p>'}</div>
       </div>`;
   }
 
@@ -949,11 +988,9 @@
     const canAct = c.controller === 'player' || (w.intervention !== 'none' && id === w.focus && w.mode === 'country');
     const ev = canAct ? engine.evaluate(id) : null;
     const debtR = c.fiscal.debt / Math.max(1e-6, c.econ.gdp);
-    // 國家模式下看的不是觀察國：說清楚頂部的「觀察」選單沒有跟著換，並提供一鍵改成觀察這一國
-    const notFocus = w.mode === 'country' && id !== w.focus && w.countries[w.focus];
     return `
       ${countryPicker(w, ids, id)}
-      ${notFocus ? `<p class="dim view-note">正在查看${esc(c.name)}的資料；觀察國家仍是${esc(w.countries[w.focus].name)}（頂部選單）。<button class="link" data-act="focus-this" data-id="${id}">改為觀察${esc(c.name)}</button></p>` : ''}
+      ${viewNote(w, id)}
       ${lifeCard()}
       <div class="card"><h3><span>${esc(c.name)}・${esc(U.regime(w, c.regime).name)}</span><span class="tag">成立 ${c.founded}${c.parent ? '・分裂自' + esc(w.countries[c.parent].name) : ''}${c.independence ? '・' + c.independence + ' 年脫離' + esc(w.countries[c.formerOverlord].name) + '獨立' : ''}</span></h3>
         ${c.overlord ? `<p class="dim">${{ dominion: '自治領', protectorate: '保護國', colony: '殖民地' }[c.subjectType] || '屬地'}：外交與宣戰由宗主國「${esc(w.countries[c.overlord].name)}」決定，宗主國開戰時一起參戰。條件成熟時可能獨立。</p>` : ''}
@@ -1084,12 +1121,12 @@
         <div class="row">${engine.snapshots.map((s, i) => `<button class="btn small" data-act="rewind" data-i="${i}">${s.year} 年</button>`).join('')}</div>
         <h3 style="margin-top:14px">歷史比較</h3>
         <p class="dim">選一個已儲存的世界線，以實際模擬數據對照（比較${w.mode === 'country' ? esc(w.countries[w.focus].name) : '各國'}的上方指標）。</p>
-        <div class="row">${cmpSaves.length ? cmpSaves.slice(0, 10).map((s) => `<button class="btn small" data-act="compare" data-id="${s.id}">${saveTitle(s)}・${esc(s.branch)}・${s.year}</button>`).join('') : '<span class="dim">先到「系統」頁儲存不同的世界線。</span>'}</div>
+        <div class="row">${cmpSaves.length ? cmpSaves.slice(0, 10).map((s) => `<button class="btn small" data-act="compare" data-id="${s.id}">${compareLabel(s)}</button>`).join('') : '<span class="dim">先到「系統」頁儲存不同的世界線。</span>'}</div>
       </div>
       <div class="card"><h3>事件時間線</h3>
         ${seg2('hist-filter', S.histFilter, [['major', '重大事件'], ['focus', '本國'], ['all', '全部']])}
         <ul class="events" style="margin-top:10px">${evs.slice(0, 120).map(eventItem).join('') || '<li class="dim">尚無事件</li>'}</ul></div>
-      <div class="card"><h3>歷史紀錄（自動敘述）</h3>${w.chronicle.slice().reverse().slice(0, 40).map((c) => `<p class="chron"><b>${c.year} 年</b>\n${esc(c.text)}</p>`).join('') || '<p class="dim">尚無</p>'}</div>`;
+      <div class="card"><h3>歷史紀錄（自動敘述）</h3>${w.chronicle.slice().reverse().slice(0, 40).map((c) => `<p class="chron"><b>${c.year} 年</b>\n${esc(WS.History.displayText(c.text))}</p>`).join('') || '<p class="dim">尚無</p>'}</div>`;
   }
   function seg2(act, value, opts) {
     return `<div class="seg">${opts.map(([v, l]) => `<button data-act="${act}" data-v="${v}" class="${value === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -1106,6 +1143,7 @@
     const qs = WS.Explain.questions(w, id);
     return `
       ${countryPicker(w, ids, id)}
+      ${viewNote(w, id)}
       <div class="card"><h3>世界解釋系統</h3>
         <p class="dim">答案全部取自實際模擬紀錄（因果帳、事件、決策紀錄），不是事先寫好的劇情。</p>
         ${qs.map((q, i) => `<details class="qa" data-k="${esc(id + ':' + (q.metric || q.q))}" ${i === 0 ? 'open' : ''}><summary>${esc(q.q)}</summary><div>${esc(q.a)}
@@ -1230,15 +1268,15 @@
     if (isAnc()) return ancientWhatifReport();
     const { res, parentName } = S.whatif;
     const R = res.report, w = res.orig || W(), alt = res.world;
-    const pct = (a, b) => (a ? WS.WhatIf.pctText(((b - a) / a) * 100) : '—');
-    // 差值用畫面上顯示的（四捨五入後的）數字計算，玩家看到的兩個數字相減就是差值
-    const diffCell = (a, b, f, rel, neutral) => `<td class="num">${f(a)}</td><td class="num">${f(b)}</td><td class="num ${neutral ? '' : cls(b - a)}">${rel ? pct(a, b) : (Math.round(b) - Math.round(a) ? sg(Math.round(b) - Math.round(a), 0) : '0')}</td>`;
+    // 百分比與差值都用畫面上顯示的（四捨五入後的）數字計算，玩家拿兩個數字自己算會得到同樣的結果
+    const pct = (a, b, kind) => (a ? WS.WhatIf.pctText(WS.WhatIf.pctShown(a, b, kind)) : '—');
+    const diffCell = (a, b, f, rel, neutral) => `<td class="num">${f(a)}</td><td class="num">${f(b)}</td><td class="num ${neutral ? '' : cls(b - a)}">${rel ? pct(a, b, rel) : (Math.round(b) - Math.round(a) ? sg(Math.round(b) - Math.round(a), 0) : '0')}</td>`;
     const fc = R.rows.find((r) => r.id === R.focus);
     const o = fc && fc.orig, a = fc && fc.alt;
     const focusRows = o && a ? `
       <tr><th colspan="4" style="text-align:left;color:var(--gold)">${esc(fc.name)}</th></tr>
-      <tr><td>人口</td>${diffCell(o.pop, a.pop, fPop, true)}</tr>
-      <tr><td>GDP</td>${diffCell(o.gdp, a.gdp, fGdp, true)}</tr>
+      <tr><td>人口</td>${diffCell(o.pop, a.pop, fPop, 'pop')}</tr>
+      <tr><td>GDP</td>${diffCell(o.gdp, a.gdp, fGdp, 'gdp')}</tr>
       <tr><td>政治穩定</td>${diffCell(o.stability, a.stability, (v) => v.toFixed(0))}</tr>
       <tr><td>制度</td><td>${esc(o.regime)}</td><td class="${o.regime !== a.regime ? 'gold' : ''}">${esc(a.regime)}</td><td></td></tr>
       <tr><td>領導人</td><td>${esc(o.leader)}</td><td>${esc(a.leader)}</td><td></td></tr>` : '';
@@ -1270,8 +1308,8 @@
         <tr><th></th><th>原世界<br><small>${esc(parentName)}</small></th><th>平行世界</th><th>差距</th></tr>
         ${focusRows}
         <tr><th colspan="4" style="text-align:left;color:var(--gold)">全世界</th></tr>
-        <tr><td>人口</td>${diffCell(Wo.pop, Wa.pop, fPop, true)}</tr>
-        <tr><td>GDP</td>${diffCell(Wo.gdp, Wa.gdp, fGdp, true)}</tr>
+        <tr><td>人口</td>${diffCell(Wo.pop, Wa.pop, fPop, 'pop')}</tr>
+        <tr><td>GDP</td>${diffCell(Wo.gdp, Wa.gdp, fGdp, 'gdp')}</tr>
         <tr><td>國家數</td>${diffCell(Wo.countries, Wa.countries, (v) => v + ' 個', false, true)}</tr>
         <tr><td>分岔後爆發的戰爭</td>${diffCell(Wo.wars, Wa.wars, (v) => v + ' 場', false, true)}</tr>
       </table></div>
@@ -1281,7 +1319,7 @@
       ${R.onlyOrig.length + R.onlyAlt.length > R.chain.length - 1 ? '<p class="dim">只列出最早的幾步，完整清單在下方。</p>' : ''}
       ${why ? `<h3 class="wi-h">為什麼${esc(fc ? fc.name : '')}差這麼多（因果帳，分岔後累計）</h3><ul class="list-plain">${why}</ul>` : ''}
       ${others.length ? `<h3 class="wi-h">其他國家的差異</h3><div class="table-wrap"><table><tr><th>國家</th><th>GDP</th><th>人口</th><th>制度（原→平行）</th></tr>${others.map((r) => r.orig && r.alt
-        ? `<tr><td>${esc(r.name)}</td><td class="num ${cls(r.alt.gdp - r.orig.gdp)}">${pct(r.orig.gdp, r.alt.gdp)}</td><td class="num ${cls(r.alt.pop - r.orig.pop)}">${pct(r.orig.pop, r.alt.pop)}</td><td>${r.orig.regime === r.alt.regime ? esc(r.orig.regime) : `<span class="gold">${esc(r.orig.regime)} → ${esc(r.alt.regime)}</span>`}</td></tr>`
+        ? `<tr><td>${esc(r.name)}</td><td class="num ${cls(r.alt.gdp - r.orig.gdp)}">${pct(r.orig.gdp, r.alt.gdp, 'gdp')}</td><td class="num ${cls(r.alt.pop - r.orig.pop)}">${pct(r.orig.pop, r.alt.pop, 'pop')}</td><td>${r.orig.regime === r.alt.regime ? esc(r.orig.regime) : `<span class="gold">${esc(r.orig.regime)} → ${esc(r.alt.regime)}</span>`}</td></tr>`
         : `<tr><td>${esc(r.name)}</td><td colspan="3" class="gold">${r.alt ? '只存在於平行世界' : '只存在於原世界'}</td></tr>`).join('')}</table></div>` : ''}
       <details class="qa"><summary>只在原世界發生（${R.onlyOrig.length}）</summary><ul class="list-plain">${evList(R.onlyOrig)}</ul></details>
       <details class="qa"><summary>只在平行世界發生（${R.onlyAlt.length}）</summary><ul class="list-plain">${evList(R.onlyAlt)}</ul></details>
@@ -2432,6 +2470,14 @@
   }
   // 輸入框的預設名稱顯示成玩家的語言；沒改就存原文（之後換語言也能翻譯），改了才算玩家自己取的名字
   function saveNameShown(w) { const g = genSaveName(w); return WS.I18n && WS.I18n.lang !== WS.I18n.SOURCE ? String(g).split('・').map((x) => WS.I18n.tx(x)).join('・') : g; }
+  // 比較按鈕：存檔名稱已含世界線或年份（預設名稱「主世界線・1937 年」）時不再重複寫一次
+  function compareLabel(s) {
+    const name = String(s.name || '');
+    const extra = [];
+    if (s.branch && !name.includes(s.branch)) extra.push(esc(s.branch));
+    if (s.year != null && !name.includes(String(s.year))) extra.push(String(s.year));
+    return saveTitle(s) + (extra.length ? '・' + extra.join('・') : '');
+  }
   function saveTitle(s) {
     if (s.custom) return `<span translate="no">${esc(s.name)}</span>`;
     return String(s.name).split('・').map((x) => `<span>${esc(x)}</span>`).join('・');
@@ -2509,7 +2555,7 @@
       case 'tab': S.tab = v; closeModal(); render(); window.scrollTo(0, 0); break;
       case 'mode': engine.setMode(v); render(); toast(v === 'global' ? '切換為全球模式（世界狀態不變）' : '切換為國家模式'); break;
       case 'view': S.view = v; render(); break;
-      case 'focus-this': engine.setFocus(t.dataset.id); S.view = null; render(); toast(`觀察國家改為${W().countries[W().focus].name}`); break;
+      case 'focus-this': changeFocus(t.dataset.id); toast(`觀察國家改為${W().countries[W().focus].name}`); break;
       case 'wc-mode': if (cam) { cam.mode = v; t.parentNode.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === t)); } break;
       case 'map-view': S.mapView = v; render(); break;
       case 'map-zoom': S.mapZoom = v || null; render(); break;
@@ -2638,7 +2684,7 @@
   document.addEventListener('change', (ev) => {
     const t = ev.target;
     if (t.dataset.act === 'set-select') { S.setup[t.dataset.k] = t.value; renderSetup(); }
-    if (t.dataset.act === 'focus') { engine.setFocus(t.value); S.view = null; render(); }
+    if (t.dataset.act === 'focus') changeFocus(t.value);
     if (t.dataset.act === 'lang-select') { setLanguage(t.value); return; }
     if (t.dataset.act === 'view-select') { S.view = t.value; render(); }
     if (t.dataset.act === 'chart-metric') { S.chartMetric = t.value; render(); }

@@ -333,8 +333,19 @@
     if (/^-?0\.0$/.test(s)) return '0.0%';
     return (x > 0 ? '+' : '') + s + '%';
   };
+  // 畫面上顯示的（四捨五入後的）數值：人口 5.19 億＝519 百萬、GDP 3,251 億＝325.1 十億、2.97 兆＝2,970 十億。
+  // 百分比用這兩個顯示值計算，玩家拿畫面上的兩個數字自己算會得到同樣的結果
+  WhatIf.shown = {
+    pop: (p) => (p >= 100 ? Math.round(p) : Math.round(p * 10) / 10),
+    gdp: (g) => (g * 10 >= 10000 ? Math.round(g / 10) * 10 : Math.round(g * 10) / 10)
+  };
+  WhatIf.pctShown = function (a, b, kind) {
+    const f = WhatIf.shown[kind] || ((v) => v);
+    const x = f(a), y = f(b);
+    return x > 0 ? ((y - x) / x) * 100 : 0;
+  };
   WhatIf.summary = function (orig, alt, R) {
-    const pct = (a, b) => (a > 0 ? (b / a - 1) * 100 : 0);
+    const pct = (a, b, kind) => (a > 0 ? WhatIf.pctShown(a, b, kind) : 0);
     const sg = WhatIf.pctText;
     const first = R.chain.find((c) => c.kind !== 'start') || null;
     const div = WhatIf.divergeYear(orig, alt, R.y);
@@ -343,7 +354,7 @@
     if (first) out.first = { y: first.y, m: first.m, after: Math.max(0, first.y - R.y), title: first.title, side: first.side, eventId: first.eventId };
     if (div) out.diverge = { y: div.y, after: Math.max(0, div.y - R.y), metric: div.metric === 'gdp' ? '世界 GDP' : '世界人口', pct: div.pct };
     const W0 = R.world.orig, W1 = R.world.alt;
-    const dp = pct(W0.pop, W1.pop), dg = pct(W0.gdp, W1.gdp);
+    const dp = pct(W0.pop, W1.pop, 'pop'), dg = pct(W0.gdp, W1.gdp, 'gdp');
     if (Math.abs(dp) >= 0.5 || Math.abs(dg) >= 0.5) out.result.push(`到 ${R.now.y} 年，世界人口 ${sg(dp)}、世界 GDP ${sg(dg)}（平行世界比原世界）`);
     else out.result.push(`到 ${R.now.y} 年，世界總人口與 GDP 幾乎一樣（差距不到 0.5%）`);
     const top = R.rows.find((r) => r.score > 0.05);
@@ -351,7 +362,7 @@
       if (!top.orig || !top.alt || top.orig.alive !== top.alt.alive) out.result.push(`影響最大的是${top.name}：${top.alt && top.alt.alive ? '只存在於平行世界' : '在平行世界不存在'}`);
       else {
         const bits = [];
-        const g = pct(top.orig.gdp, top.alt.gdp), q = pct(top.orig.pop, top.alt.pop);
+        const g = pct(top.orig.gdp, top.alt.gdp, 'gdp'), q = pct(top.orig.pop, top.alt.pop, 'pop');
         if (Math.abs(g) >= 1) bits.push(`GDP ${sg(g)}`);
         if (Math.abs(q) >= 1) bits.push(`人口 ${sg(q)}`);
         if (top.orig.regime !== top.alt.regime) bits.push(`制度 ${top.orig.regime} → ${top.alt.regime}`);
