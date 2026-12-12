@@ -95,7 +95,10 @@
     }
     const big = w.events.filter((e) => e.y === y && e.level >= 3 && (w.mode === 'global' || e.countries.includes(w.focus) || e.type === 'war' || e.type === 'organization'));
     // 只寫這一年發生的事：一月初的事件記在新的一年，不會同時出現在兩年
-    for (const e of big.slice(0, 5)) lines.push(`• ${e.title}`);
+    // 每一則寫上月份；國家模式裡和觀察國無關的事（例如別國之間的戰爭）標「國際消息」，不會看起來像觀察國自己的事
+    if (big.length) lines.push('這一年的大事：');
+    for (const e of big.slice(0, 5)) lines.push(`• ${e.y} 年 ${e.m} 月：${e.title}${w.mode === 'country' && !e.countries.includes(w.focus) ? '（國際消息）' : ''}`);
+    if (big.length > 5) lines.push(`（另有 ${big.length - 5} 件，見事件紀錄）`);
     const wars = w.wars.filter((x) => !x.ended).map((x) => x.name);
     if (wars.length) lines.push('進行中的戰爭：' + wars.join('、') + '。');
     // 記下這一年寫的是哪一國（國家模式的觀察國；換觀察國後，畫面上可以分清楚每一年寫的是誰）

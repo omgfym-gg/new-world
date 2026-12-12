@@ -332,7 +332,7 @@
         delete st[key];
       };
       if (st.health && st.health.until <= w.tick) end('health', `${c.name}的衛生援助結束`, [
-        `援助期間醫療水準因援助累計 ${st.health.gain >= 0 ? '+' : ''}${(st.health.gain * 100).toFixed(1)}`,
+        `援助期間醫療水準因援助累計 ${WS.util.sgn(st.health.gain * 100)}`,
         `施展時醫療水準目標提高 +${(st.health.boost * 100).toFixed(1)}，之後逐年遞減；實際醫療水準每年只追上差距的 ${(w.params.population.healthAdjustRate * 100).toFixed(0)}%，所以累計值比目標小`
       ]);
       if (st.tech && (st.tech.until <= w.tick || st.tech.closed)) {
@@ -458,7 +458,7 @@
       if (st.harvest && st.harvest.until <= w.year) {
         const entry = Divine.entry(w, st.harvest.logId);
         const d = entry && entry.pop0 ? (A.popOf(r) - entry.pop0) / entry.pop0 * 100 : 0;
-        end('harvest', `${r.name}的${st.harvest.kind === 'bounty' ? '風調雨順' : '長期乾旱'}結束`, [`期間人口變化 ${d >= 0 ? '+' : ''}${d.toFixed(1)}%（含其他原因）`]);
+        end('harvest', `${r.name}的${st.harvest.kind === 'bounty' ? '風調雨順' : '長期乾旱'}結束`, [`期間人口變化 ${WS.util.sgn(d)}%（含其他原因）`]);
       }
       if (st.inspire && (st.inspire.until <= w.year || st.inspire.closed)) {
         const def = WS.Data.ancientTechs[st.inspire.id];

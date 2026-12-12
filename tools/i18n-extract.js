@@ -160,6 +160,8 @@ if (require.main === module) {
 function loadI18n(lang) {
   const vm = require('vm');
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'i18n/i18n.js'), 'utf8'));
+  // 虛構人物姓名的拉丁字母寫法（WS.Names）在 data/definitions.js，翻譯時會用到
+  for (const f of ['engine/rng.js', 'data/definitions.js']) vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'));
   const L = globalThis.WS.I18n.LANGS;
   for (const l of [L[lang].fb, lang]) {
     if (!l) continue;

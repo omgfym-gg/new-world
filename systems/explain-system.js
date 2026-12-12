@@ -61,7 +61,7 @@
     return { metric, name: (anc ? Explain.ANCIENT_METRICS[metric] : Explain.METRIC_NAMES[metric]) || metric, label, total, factors };
   };
 
-  const sign = (v, d = 1) => (v >= 0 ? '+' : '') + v.toFixed(d);
+  const sign = (v, d = 1) => { const t = v.toFixed(d); return /^-?0(\.0+)?$/.test(t) ? t.replace('-', '') : (v > 0 ? '+' : '') + t; };
 
   Explain.questions = function (w, cid) {
     const U = WS.util;

@@ -125,6 +125,10 @@
       };
       if (!best || best.score < ap.minScore) {
         rec.policy = null; rec.name = '維持現行政策'; rec.score = best ? +best.score.toFixed(2) : 0;
+        // 為什麼不採取行動：最好的可行方案評分不到門檻；評分更高的方案目前無法執行（冷卻中、財政不足、制度不允許……）
+        const sc = best ? (best.score.toFixed(2) === ap.minScore.toFixed(2) ? best.score.toFixed(3) : best.score.toFixed(2)) : ''; // 0.149 不寫成 0.15（看起來像達到門檻）
+        rec.why = (best ? [`評分最高的可行方案「${best.name}」只有 ${sc}，未達採取行動的門檻 ${ap.minScore}`] : ['目前沒有可以執行的政策'])
+          .concat(rec.rejected.map(([n, r]) => `「${n}」評分較高，但無法執行：${r}`));
       } else {
         const res = WS.Policies.execute(c, w, best.id, ctx, 'ai');
         rec.policy = best.id; rec.name = best.name; rec.score = +best.score.toFixed(2); rec.effects = res.effects;

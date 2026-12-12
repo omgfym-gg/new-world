@@ -7,6 +7,7 @@ let WS = load();
 const results = [];
 const pending = [];
 function test(name, fn) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return; // 只跑名稱含有這段文字的測試（修正時重跑失敗的項目）
   WS = load(); // 每個測試重新載入，避免互相污染
   const t = Date.now();
   const i = results.length;
@@ -1073,11 +1074,11 @@ test('未來：相同種子 → 同樣的結局與年份；結局後世界停止
   assert.ok(ev && ev.type === 'ending' && ev.causes.length, '結局寫成事件並附原因');
 });
 test('未來：災難的死亡寫進因果帳；「如果？」可以阻止災難，原世界不變', () => {
-  // 種子 h7：2037 年核危機升級（2026-12 科技推進加快後，原本的 h3 在 2012 年前不再有核危機）
-  const e = runTo(makeG('h7'), 2038);
+  // 種子 h4：2024 年核危機升級（2026-12 領導人改依壽命更替後，原本的 h7 在 2038 年前不再有核危機）
+  const e = runTo(makeG('h4'), 2025);
   const w = e.world;
   const cat = w.events.find((x) => x.type === 'catastrophe');
-  assert.ok(cat, '2038 年前發生一場災難（核危機）');
+  assert.ok(cat, '2025 年前發生一場災難（核危機）');
   const id = cat.countries[0];
   const C = w.countries[id].causes;
   const hit = C.years.map((y) => y.data).concat([C.cur]).some((d) => d.population && d.population['死亡'] && d.population['死亡'].sub['核子攻擊'] < 0);
@@ -1756,7 +1757,7 @@ test('第四輪試玩：年度紀錄不重複一月事件、GDP 有單位、人�
   // 一月的事件只寫在它發生的那一年
   for (const ev of w.events.filter((x) => x.m === 1 && x.level >= 3)) {
     const prev = w.chronicle.find((c) => c.year === ev.y - 1);
-    if (prev) assert.ok(!prev.text.includes('• ' + ev.title + '\n') && !prev.text.endsWith('• ' + ev.title), `${ev.y} 年 1 月的「${ev.title}」不應出現在 ${ev.y - 1} 年`);
+    if (prev) assert.ok(!prev.text.split('\n').some((l) => l.startsWith('• ') && l.replace(/^• \d+ 年 \d+ 月：/, '').replace(/（國際消息）$/, '') === ev.title), `${ev.y} 年 1 月的「${ev.title}」不應出現在 ${ev.y - 1} 年`);
   }
   const line = w.chronicle[w.chronicle.length - 1].text.split('\n')[0];
   assert.ok(/GDP [\d,.]+ (億|兆)（/.test(line) && /人口 [\d.]+ (億|百萬)（/.test(line), 'GDP 與人口寫上單位：' + line);
@@ -1877,6 +1878,62 @@ test('第七輪複測：視窗 Tab 全由遊戲處理、「如果？」全世界
   assert.ok(ch.some((c) => c.focus === 'CHN') && ch.some((c) => c.focus === 'RUS'), '換觀察國前後的紀錄分別標出中國與俄國');
   assert.ok(ch.every((c) => (c.focus === 'RUS') === (c.year >= 1918)), '1918 年起寫俄國');
   assert.ok(/function chronicleHtml/.test(app), '畫面上每年標國家');
+});
+
+test('第八輪複測：「影響最大」和比較表同一個數字、舊事件不寫才剛發生、領導人依生卒年過世、虛構人物有姓名、決策說明原因、無上限量表說明、不寫 -0', () => {
+  const fs = require('fs'), path = require('path');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const U = WS.util;
+  const e = new WS.WorldEngine(); e.create({ mode: 'country', focus: 'FRA', scenario: '1911w', seed: 'r8' });
+  e.advance(12 * 27 + 1);
+  const w = e.world;
+  // 1. 「影響最大」＝GDP 或人口百分比差距最大的國家（和表上的百分比同一個數字）
+  const ev = w.events.find((x) => x.y <= 1925 && WS.WhatIf.options(w, x).length && WS.WhatIf.options(w, x)[0].target.kind !== 'future');
+  assert.ok(ev, '有可以改寫的事件');
+  const r = e.whatIf(ev.id, WS.WhatIf.options(w, ev)[0].key);
+  assert.ok(r.ok, r.reason);
+  const R = r.report, both = R.rows.filter((x) => x.mag != null);
+  for (let i = 1; i < both.length; i++) assert.ok(both[i - 1].mag >= both[i].mag - 1e-9, '依差距百分比由大到小排列');
+  const line = R.summary.result.find((t) => /最大的是/.test(t));
+  if (both[0] && both[0].mag >= 1) {
+    assert.ok(line && line.includes(both[0].name), '摘要點名的是差距最大的國家');
+    const t = both[0], pg = Math.abs(WS.WhatIf.pctShown(t.orig.gdp, t.alt.gdp, 'gdp')), pp = Math.abs(WS.WhatIf.pctShown(t.orig.pop, t.alt.pop, 'pop'));
+    for (const o of both) assert.ok(Math.max(Math.abs(WS.WhatIf.pctShown(o.orig.gdp, o.alt.gdp, 'gdp')), Math.abs(WS.WhatIf.pctShown(o.orig.pop, o.alt.pop, 'pop'))) <= Math.max(pg, pp) + 1e-9, o.name + ' 的差距不比摘要點名的國家大');
+  }
+  assert.ok(!/影響最大的是\$\{top/.test(fs.readFileSync(path.join(__dirname, '..', 'systems/whatif-system.js'), 'utf8')), '不再用綜合分數寫「影響最大」');
+  // 2. 舊事件寫經過幾年
+  assert.ok(/function wiAgo/.test(app) && /這件事發生到現在 \$\{yrs\} 年/.test(app), '1938 年看 1930 年的事件寫「發生到現在 8 年」');
+  // 3. 領導人依生卒年過世：沒有人在去世年份之後仍在任；名單只選在世的人物
+  for (const id of U.ids(w)) {
+    const L = w.countries[id].leader;
+    const real = WS.Events.realLife(w, L.name);
+    if (real) assert.ok(w.year <= real.died, `${L.name} ${real.died} 年去世，${w.year} 年不應在任`);
+    assert.ok(!/第\d+任領導人$|派任總督$|之繼承人$/.test(L.name), w.countries[id].name + ' 的領導人不是泛稱：' + L.name);
+  }
+  const lead = w.events.filter((x) => x.type === 'leader');
+  for (const x of lead) {
+    const to = x.title.split(' → ')[1];
+    const real = WS.Events.realLife(w, to);
+    if (real) assert.ok(x.y < real.died && x.y - real.born >= 35, `${to} 在 ${x.y} 年接任時應在世且成年`);
+  }
+  assert.ok(lead.some((x) => /過世（享年/.test(x.causes[0])), '有領導人因過世更替');
+  // 虛構人物的名字可以翻成其他語言
+  const fake = lead.map((x) => x.title.split(' → ')[1]).filter((n) => !WS.Events.realLife(w, n) && !/（/.test(n));
+  assert.ok(fake.length, '有虛構人物');
+  for (const n of fake) assert.ok(WS.Names.translate(n, 'en') && !/[㐀-鿿]/.test(WS.Names.translate(n, 'en')), n + ' 有英文寫法');
+  // 5. 決策紀錄：維持現行政策時說明原因；畫面上連續相同的合併
+  const keep = U.ids(w).flatMap((id) => w.countries[id].decisions).filter((d) => d.policy === null);
+  assert.ok(keep.length && keep.every((d) => d.why && d.why.length), '維持現行政策都有原因');
+  assert.ok(/function decisionGroups/.test(app) && /連續 \$\{g\.n\} 次/.test(app), '連續相同的決策合併顯示');
+  // 4. 歷史紀錄的大事寫上年月，國家模式裡別國的事標國際消息
+  const bullets = w.chronicle.flatMap((c) => c.text.split('\n')).filter((l) => l.startsWith('• '));
+  assert.ok(bullets.length && bullets.every((l) => /^• \d+ 年 \d+ 月：/.test(l)), '每則大事寫上年月');
+  // 6. 量表說明
+  assert.ok(/軍力和科技不是滿分 100 的分數，沒有上限/.test(app) && /無上限/.test(app), '軍力、科技標明沒有上限');
+  // 精度：變化量不寫 -0、-0.0、-0.00
+  const sg = eval('(' + /const sg = (\(v, d = 1\) => \{[^\n]*\});/.exec(app)[1] + ')');
+  assert.strictEqual(sg(-0.004), '0.0'); assert.strictEqual(sg(-0.2, 0), '0'); assert.strictEqual(sg(-0.001, 2), '0.00'); assert.strictEqual(sg(0.26), '+0.3'); assert.strictEqual(sg(-1.26), '-1.3');
+  assert.ok(!/sg\(dS, 0\)/.test(app), '穩定度年變化也是一位小數');
 });
 
 // ---------- 輸出 ----------

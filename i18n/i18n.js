@@ -302,6 +302,9 @@
     const core = s.slice(lead.length, s.length - tail.length);
     let r = lookupLoose(core, depth);
     if (r != null) return lead + r + tail;
+    // 模擬產生的虛構人物姓名（與 1911 年的總督）：字典沒有，用拉丁字母寫法（data/definitions.js 的 WS.Names）
+    const nm = root.WS && root.WS.Names && root.WS.Names.translate(core, I.lang);
+    if (nm) return lead + nm + tail;
     // 「名稱（說明）」：兩邊都翻得完整就直接組合（例如「中國（大清（君主專制））」）
     const pm = lastGroup(core);
     if (pm && balanced(pm[1]) && balanced(pm[2])) {
