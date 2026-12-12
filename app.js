@@ -290,6 +290,8 @@
   // 小數兩位，四捨五入後是 0 時不寫成「-0.00」
   const fix2 = (v) => { const t = v.toFixed(2); return /^-0\.00$/.test(t) ? '0.00' : t; };
   const sg = (v, d = 1) => (v >= 0 ? '+' : '') + v.toFixed(d);
+  // 幾個比例一起顯示時（農業／工業／服務），四捨五入後加起來剛好 100%（U.pct100）
+  const pct100 = U.pct100;
   const cls = (v) => (v > 0 ? 'good' : v < 0 ? 'bad' : '');
   const SPEEDS = { month: [1, '一個月'], year: [12, '一年'], decade: [120, '十年'], century: [1200, '百年'] };
   const W = () => engine.world;
@@ -299,6 +301,35 @@
     if (ids.length <= 12) return `<div class="seg">${ids.map((x) => `<button data-act="view" data-v="${x}" class="${x === id ? 'on' : ''}">${esc(w.countries[x].name)}</button>`).join('')}</div>`;
     const sorted = ids.slice().sort((a, b) => w.countries[b].econ.gdp - w.countries[a].econ.gdp);
     return `<div class="field"><select data-act="view-select" aria-label="選擇國家">${sorted.map((x) => `<option value="${x}" ${x === id ? 'selected' : ''}>${esc(w.countries[x].name)}${w.countries[x].overlord ? '（' + esc(w.countries[w.countries[x].overlord].name) + '屬地）' : ''}</option>`).join('')}</select></div>`;
+  }
+  // 年度歷史紀錄：國家模式每年寫的是「當年的觀察國」。中途換過觀察國時，每一年標上寫的是哪一國，最上面說明換過
+  function chronicleOf(w, c) {
+    if (c.focus !== undefined) return c.focus;
+    const m = /^(.+?)人口 /.exec(c.text || ''); // 舊版存檔沒有記國家：從第一句的國名找
+    if (!m) return null;
+    const id = Object.keys(w.countries).find((k) => w.countries[k].name === m[1] || (w.countries[k].regimeLabel || '').startsWith(m[1] + '（'));
+    return id || null;
+  }
+  function chronicleHtml(w) {
+    const list = w.chronicle.slice().reverse().slice(0, 40);
+    if (!list.length) return '<p class="dim">尚無</p>';
+    const who = list.map((c) => chronicleOf(w, c));
+    const names = [...new Set(who.filter(Boolean))];
+    const nm = (id) => (w.countries[id] ? w.countries[id].name : id);
+    const note = names.length > 1 ? `<p class="dim">國家模式的年度紀錄寫的是當年的觀察國家；中途換過觀察國家（${names.slice().reverse().map((id) => esc(nm(id))).join('、')}），所以每一年都標出寫的是哪一國。</p>` : '';
+    return note + list.map((c, i) => `<p class="chron"><b>${c.year} 年</b>${names.length > 1 && who[i] ? ` <span class="tag">${esc(nm(who[i]))}</span>` : ''}\n${esc(WS.History.displayText(c.text))}</p>`).join('');
+  }
+  // 模擬產生的虛構領導人（歷史人物名單用完或沒有適合制度的人選）：標明是虛構的
+  function leaderNote(c) {
+    return c.leader && (c.leader.fictional || /第\d+任領導人$/.test(c.leader.name)) ? '<small class="dim">（虛構人物）</small>' : '';
+  }
+  // 國家頁標題旁的年份：模擬中改過制度就寫「這個制度從哪一年起」；世界起點就有的國家不寫「成立 1911」（1911 是世界起點，不是建國或政體成立的年份）
+  function regimeTag(w, c) {
+    let since = c.regimeSince;
+    if (since == null) { const e = w.events.slice().reverse().find((x) => x.type === 'regime' && x.countries[0] === c.id); if (e) since = e.y; } // 舊版存檔
+    const born = c.founded > w.startYear || !!c.parent;
+    if (since != null && !(born && since <= c.founded)) return `${since} 年起為${U.regime(w, c.regime).name}`;
+    return born ? `${c.founded} 年建國` : `世界起點（${w.startYear} 年）時已是這個制度`;
   }
   // 國家模式下看的不是觀察國（「國家」「為什麼」頁共用）：說清楚頂部的「觀察」選單沒有跟著換，並提供一鍵改成觀察這一國
   function viewNote(w, id) {
@@ -340,12 +371,14 @@
   }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab' || modal.hidden || !modalCard) return;
+    // 每一次 Tab 都由遊戲自己決定下一個焦點，不交給瀏覽器：有些瀏覽器（例如 Safari）預設 Tab 會跳過按鈕，
+    // 直接跳出遊戲到外層網頁（itch 的連結），所以只在頭尾攔截還不夠
+    e.preventDefault(); e.stopPropagation();
     const list = modalFocusables();
-    if (!list.length) { e.preventDefault(); modalCard.focus(); return; }
-    const first = list[0], last = list[list.length - 1], a = document.activeElement;
-    const inside = modalCard.contains(a);
-    if (e.shiftKey && (!inside || a === first || a === modalCard)) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && (!inside || a === last)) { e.preventDefault(); first.focus(); }
+    if (!list.length) { modalCard.focus(); return; }
+    const a = document.activeElement, i = list.indexOf(a);
+    const next = i < 0 ? (e.shiftKey ? list[list.length - 1] : list[0]) : list[(i + (e.shiftKey ? -1 : 1) + list.length) % list.length];
+    next.focus();
   }, true);
   // 焦點因為點擊或程式跑到視窗外面時（例如 iframe 外層），回到視窗裡
   document.addEventListener('focusin', (e) => {
@@ -711,7 +744,11 @@
   function applyTheme() {
     const w = S.screen === 'game' ? engine.world : null;
     const key = WS.EraTheme.pick(w, S.uiTheme);
-    if (WS.EraTheme.apply(key) && w && S.uiTheme === 'auto') {
+    // 只有在同一個世界裡推進、時代真的變了才提示；載入存檔、繼續遊戲、換世界線時直接換外觀，不再跳「世界進入工業時代」
+    const wid = w ? w.world_id + '|' + (w.branch && w.branch.id) : null;
+    const same = wid && S.themeWid === wid;
+    S.themeWid = wid;
+    if (WS.EraTheme.apply(key) && same && S.uiTheme === 'auto') {
       const T = WS.EraTheme.THEMES[key];
       toast(`世界進入${T.era}：介面換成「${T.name}」風格`);
     }
@@ -935,7 +972,7 @@
       const last = c.decisions[c.decisions.length - 1];
       head = `<div class="card">
         <h3><span>${esc(nameWithRegime(c, U.regime(w, c.regime).name, '・'))}</span>${c.flags.atWar ? '<span class="tag red">戰爭中</span>' : ''}</h3>
-        <div class="row" style="margin-bottom:10px"><span class="tag">領導人：${esc(c.leader.name)}</span><span class="tag blue">國家目標：${esc(WS.Data.goals[c.goal])}</span>
+        <div class="row" style="margin-bottom:10px"><span class="tag">領導人：${esc(c.leader.name)}${leaderNote(c)}</span><span class="tag blue">國家目標：${esc(WS.Data.goals[c.goal])}</span>
           <span class="tag ${c.controller === 'player' ? 'gold' : ''}">${c.controller === 'player' ? '玩家控制' : '自主運作'}</span></div>
         <div class="kpis">
           ${kpi('人口', fPop(U.popTotal(c)), dP != null ? sg(dP) + ' 百萬／年' : null, 'population', id)}
@@ -992,9 +1029,9 @@
       ${countryPicker(w, ids, id)}
       ${viewNote(w, id)}
       ${lifeCard()}
-      <div class="card"><h3><span>${esc(c.name)}・${esc(U.regime(w, c.regime).name)}</span><span class="tag">成立 ${c.founded}${c.parent ? '・分裂自' + esc(w.countries[c.parent].name) : ''}${c.independence ? '・' + c.independence + ' 年脫離' + esc(w.countries[c.formerOverlord].name) + '獨立' : ''}</span></h3>
+      <div class="card"><h3><span>${esc(c.name)}・${esc(U.regime(w, c.regime).name)}</span><span class="tag">${regimeTag(w, c)}${c.parent ? '・分裂自' + esc(w.countries[c.parent].name) : ''}${c.independence ? '・' + c.independence + ' 年脫離' + esc(w.countries[c.formerOverlord].name) + '獨立' : ''}</span></h3>
         ${c.overlord ? `<p class="dim">${{ dominion: '自治領', protectorate: '保護國', colony: '殖民地' }[c.subjectType] || '屬地'}：外交與宣戰由宗主國「${esc(w.countries[c.overlord].name)}」決定，宗主國開戰時一起參戰。條件成熟時可能獨立。</p>` : ''}
-        <div class="row"><span class="tag">領導人 ${esc(c.leader.name)}</span><span class="tag blue">目標：${esc(WS.Data.goals[c.goal])}</span><span class="tag">地區：${c.regions.map((r) => esc(w.regions[r].name)).join('、')}</span></div></div>
+        <div class="row"><span class="tag">領導人 ${esc(c.leader.name)}${leaderNote(c)}</span><span class="tag blue">目標：${esc(WS.Data.goals[c.goal])}</span><span class="tag">地區：${c.regions.map((r) => esc(w.regions[r].name)).join('、')}</span></div></div>
       <div class="grid g2">
         <div class="card"><h3>政治</h3>
           ${meter('政治穩定', pol.stability, 'stability', id)}${meter('政府合法性', pol.legitimacy, 'legitimacy', id)}${meter('民眾支持', pol.support)}
@@ -1008,7 +1045,7 @@
             ${kpi('年成長', (c.econ.growth * 100).toFixed(1) + '%', null)}
             ${kpi('國債／GDP', (debtR * 100).toFixed(0) + '%', null, 'debt', id)}
           </div>
-          <p class="dim">農業 ${((c.econ.sec.agri.Y / c.econ.gdp) * 100).toFixed(0)}%・工業 ${((c.econ.sec.ind.Y / c.econ.gdp) * 100).toFixed(0)}%・服務 ${((c.econ.sec.serv.Y / c.econ.gdp) * 100).toFixed(0)}%・
+          <p class="dim"><span>${(([a, b, d]) => `產值（GDP）占比：農業 ${a}%・工業 ${b}%・服務 ${d}%`)(pct100([c.econ.sec.agri.Y, c.econ.sec.ind.Y, c.econ.sec.serv.Y]))}</span>・
             通膨 ${(c.econ.inflation * 100).toFixed(1)}%・失業 ${(c.demo.unemployment * 100).toFixed(1)}%・稅率 ${(c.fiscal.taxRate * 100).toFixed(1)}%</p>
           ${adv ? budgetTable(c) : ''}
         </div>
@@ -1126,7 +1163,7 @@
       <div class="card"><h3>事件時間線</h3>
         ${seg2('hist-filter', S.histFilter, [['major', '重大事件'], ['focus', '本國'], ['all', '全部']])}
         <ul class="events" style="margin-top:10px">${evs.slice(0, 120).map(eventItem).join('') || '<li class="dim">尚無事件</li>'}</ul></div>
-      <div class="card"><h3>歷史紀錄（自動敘述）</h3>${w.chronicle.slice().reverse().slice(0, 40).map((c) => `<p class="chron"><b>${c.year} 年</b>\n${esc(WS.History.displayText(c.text))}</p>`).join('') || '<p class="dim">尚無</p>'}</div>`;
+      <div class="card"><h3>歷史紀錄（自動敘述）</h3>${chronicleHtml(w)}</div>`;
   }
   function seg2(act, value, opts) {
     return `<div class="seg">${opts.map(([v, l]) => `<button data-act="${act}" data-v="${v}" class="${value === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -1159,13 +1196,17 @@
     const r = WS.Explain.metric(w, cid, metric, sc);
     const max = Math.max(1e-9, ...r.factors.map((f) => Math.abs(f.v)));
     const dec = isAnc() ? (['population', 'urban', 'store', 'aid'].includes(metric) ? 3 : 1) : ['population', 'food', 'research', 'energy'].includes(metric) ? 2 : 1;
+    // 數字寫上單位：GDP、國債用「億」（引擎內部是十億，換算成畫面上其他地方用的億），人口用「百萬」，糧食用「月」
+    const money = !isAnc() && (metric === 'gdp' || metric === 'debt');
+    const unit = isAnc() ? '' : money ? ' 億' : metric === 'population' ? ' 百萬' : metric === 'food' ? ' 個月' : '';
+    const sv = (v) => (money ? (Math.round(v * 10) > 0 ? '+' : '') + Math.round(v * 10).toLocaleString("en-US") : sg(v, dec)) + unit;
     openModal(`<h2>為什麼會這樣？${esc(nameOf(w, cid))}・${esc(r.name)}</h2>
-      <p class="dim">${esc(r.label)}合計變動 <b class="${cls(r.total)}">${sg(r.total, dec)}</b>。點擊因素可查看細項或追蹤更深層原因。</p>
+      <p class="dim">${esc(r.label)}合計變動 <b class="${cls(r.total)}">${sv(r.total)}</b>。點擊因素可查看細項或追蹤更深層原因。</p>
       ${seg2('why-scope', String(sc), isAnc() ? [['last', '上一期'], ['10', '近十期'], ['30', '近三十期']] : [['last', '上一年'], ['current', '今年至今'], ['10', '近十年']]).replace(/data-act="why-scope"/g, `data-act="why" data-c="${cid}" data-m="${metric}"`).replace(/data-v=/g, 'data-s=')}
       <div style="margin-top:12px">${r.factors.map((f) => `<div class="factor"><details><summary class="factor-row" style="list-style:none">
           <span>${esc(f.name)}<div class="fbar"><i class="${f.v >= 0 ? 'pos' : 'neg'}" style="width:${(Math.abs(f.v) / max) * 50}%"></i></div></span>
-          <span class="num ${cls(f.v)}" style="text-align:right">${sg(f.v, dec)}</span></summary>
-          <div class="subs">${f.sub.map(([s, v]) => `<div>${esc(s)}：<span class="num ${cls(v)}">${sg(v, dec)}</span></div>`).join('')}
+          <span class="num ${cls(f.v)}" style="text-align:right">${sv(f.v)}</span></summary>
+          <div class="subs">${f.sub.map(([s, v]) => `<div>${esc(s)}：<span class="num ${cls(v)}">${sv(v)}</span></div>`).join('')}
           ${f.link ? `<button class="link" data-act="why" data-c="${cid}" data-m="${f.link}" data-s="${sc}">繼續追蹤：${esc((isAnc() ? WS.Explain.ANCIENT_METRICS : WS.Explain.METRIC_NAMES)[f.link])}的原因 ›</button>` : ''}</div></details></div>`).join('') || '<p class="dim">這段期間沒有記錄到變化。</p>'}</div>`);
   }
 
@@ -1289,7 +1330,8 @@
     ], { h: 180, label: WS.History.LABELS[metric] }) : '';
     const others = R.rows.filter((r) => r.id !== R.focus && r.score > 0.02).slice(0, 5);
     const reason = R.reasons[cid];
-    const units = { gdp: (v) => U.sgn(v), population: (v) => U.sgn(v), stability: (v) => U.sgn(v) };
+    // 因果帳的單位：GDP 用「億」（引擎內部是十億），人口用「百萬」，穩定度是點數；同一項一律同一種精度
+    const units = { gdp: (v) => { const x = Math.round(v * 10); return (x > 0 ? '+' : '') + x.toLocaleString('en-US') + ' 億'; }, population: (v) => U.sgn(v) + ' 百萬', stability: (v) => U.sgn(v) };
     const why = reason ? ['gdp', 'population', 'stability'].filter((m) => reason[m].length).map((m) =>
       `<li><b>${esc(WS.Explain.METRIC_NAMES[m])}</b>：${reason[m].map((f) => `${esc(f.factor)}（原世界 ${units[m](f.orig)}／平行世界 ${units[m](f.alt)}）`).join('、')}</li>`).join('') : '';
     const chain = R.chain.map((c, i) => `<li class="wi-step ${c.kind}">
@@ -1307,12 +1349,13 @@
       <div class="table-wrap"><table class="wi-table">
         <tr><th></th><th>原世界<br><small>${esc(parentName)}</small></th><th>平行世界</th><th>差距</th></tr>
         ${focusRows}
-        <tr><th colspan="4" style="text-align:left;color:var(--gold)">全世界</th></tr>
+        <tr><th colspan="4" style="text-align:left;color:var(--gold)">全世界（模擬範圍內所有國家合計，和總覽頁同一種算法）・${R.now.y} 年 ${R.now.m} 月</th></tr>
         <tr><td>人口</td>${diffCell(Wo.pop, Wa.pop, fPop, 'pop')}</tr>
         <tr><td>GDP</td>${diffCell(Wo.gdp, Wa.gdp, fGdp, 'gdp')}</tr>
         <tr><td>國家數</td>${diffCell(Wo.countries, Wa.countries, (v) => v + ' 個', false, true)}</tr>
         <tr><td>分岔後爆發的戰爭</td>${diffCell(Wo.wars, Wa.wars, (v) => v + ' 場', false, true)}</tr>
       </table></div>
+      ${wiNowNote(R, Wo)}
       ${chartHtml ? `<div style="margin-top:10px">${seg2('wi-metric', metric, [['gdp', 'GDP'], ['pop', '人口'], ['stability', '穩定'], ['legitimacy', '合法性']])}${chartHtml}</div>` : ''}
       <h3 class="wi-h">蝴蝶效應：差異怎麼擴散</h3>
       <ul class="events wi-chain">${chain}</ul>
@@ -1332,6 +1375,16 @@
   }
   // 「如果？」重點摘要：改寫了什麼、差異何時出現、最後造成什麼結果（內容由 WhatIf.summary 從比較結果整理）
   // 剛分岔就比較時：說明原世界這段是推算的
+  // 「全世界」這幾列是比較時間點的數字；和正在玩的世界不是同一個時間（往後推算過，或是之前做的比較）時，
+  // 列出總覽頁現在的數字，說明兩者為什麼不同，不會讓人以為同名的「全世界」是不同算法
+  function wiNowNote(R, Wo) {
+    const w = W();
+    if (!w || isAnc() || (R.now.y === w.year && R.now.m === w.month)) return '';
+    const ids = U.ids(w);
+    const pop = ids.reduce((s, id) => s + U.popTotal(w.countries[id]), 0), gdp = ids.reduce((s, id) => s + w.countries[id].econ.gdp, 0);
+    const why = R.extended ? `原世界這一欄是從 ${R.extended.fromY} 年 ${R.extended.fromM} 月往後推算到 ${R.now.y} 年 ${R.now.m} 月的數字` : `這是在 ${R.now.y} 年 ${R.now.m} 月做的比較`;
+    return `<p class="dim">${why}。你正在玩的世界現在是 ${w.year} 年 ${w.month} 月，總覽頁的全世界是人口 ${fPop(pop)}、GDP ${fGdp(gdp)}；兩邊算法相同，只是時間點不同（推算時不會重播你之後的決策）。</p>`;
+  }
   function wiExtNote(R, anc) {
     const X = R.extended;
     if (!X) return '';
@@ -1907,16 +1960,17 @@
     }
     const famine = U.clamp((1 - r.fs) * 3, 0, 1), drought = U.clamp((1 - r.clim) * 2.5, 0, 1);
     const items = [];
-    if (shares.wild > 0.005) items.push(['🏹', `${pct(shares.wild)} 的人過著遊獵生活：${feat.bow ? '拿弓箭' : '拿長矛'}打獵、採集野果${r.coast >= 0.35 ? '、捕魚' : ''}`]);
+    const [qw, qf, qc] = pct100([shares.wild, shares.farm, shares.city]);
+    if (shares.wild > 0.005) items.push(['🏹', `${qw}% 的人過著遊獵生活：${feat.bow ? '拿弓箭' : '拿長矛'}打獵、採集野果${r.coast >= 0.35 ? '、捕魚' : ''}`]);
     if (feat.herding) items.push(['🐑', `已經會養家畜：放牧牛羊${feat.horse ? '、騎馬' : ''}`]);
     if (shares.farm > 0.005) {
       const how = [feat.plough ? '用牛拉犁' : '用石鋤翻土', feat.irrigation ? '引河水灌溉' : null, feat.storage ? '收成存進穀倉' : null].filter(Boolean).join('、');
-      items.push(['🌾', `${pct(shares.farm)} 的人在種田：${how}`]);
+      items.push(['🌾', `${qf}% 的人在種田：${how}`]);
     }
     if (shares.city > 0.002) {
       const names = r.cities.slice(0, 3).map((c) => c.name).join('、');
       const life = [feat.currency ? '用貨幣在市集買賣' : '在市集以物易物', feat.writing ? '書吏用文字記帳' : null].filter(Boolean).join('、');
-      items.push(['🏛', r.cities.length === 1 ? `${pct(shares.city)} 的人住在城市（只有一座：${names}）：${life}` : `${pct(shares.city)} 的人住在城市（${r.cities.length} 座${names ? '：' + names : ''}）：${life}`]);
+      items.push(['🏛', r.cities.length === 1 ? `${qc}% 的人住在城市（只有一座：${names}）：${life}` : `${qc}% 的人住在城市（${r.cities.length} 座${names ? '：' + names : ''}）：${life}`]);
     }
     if (metal) items.push(['⚒', `工匠在冶煉${metal}，打造工具與武器`]);
     if (pol) items.push(['👑', `受「${pol.name}」統治（${PT[pol.type] ? PT[pol.type].name : ''}）`]);
@@ -1952,9 +2006,10 @@
     const famine = U.clamp((c.res.shortage || 0) * 2.5, 0, 1);
     const unrest = U.clamp((45 - c.pol.stability) / 45, 0, 1);
     const items = [];
-    items.push(['🌾', `${pct(shares.farm)} 的人在務農${feat.tractor ? '，用農業機械耕作' : '，多半靠人力和牲口'}`]);
-    if (shares.ind > 0.01) items.push(['🏭', `${pct(shares.ind)} 的人在工廠、礦場做工${feat.electric ? '（已用電力）' : ''}`]);
-    if (shares.serv > 0.01) items.push(['🏙', `${pct(shares.serv)} 的人做服務業：商店、辦公室、學校、醫院${feat.computing ? '，開始用電腦' : ''}`]);
+    const [pf, pi, ps] = pct100([shares.farm, shares.ind, shares.serv]);
+    items.push(['🌾', `${pf}% 的人在務農${feat.tractor ? '，用農業機械耕作' : '，多半靠人力和牲口'}`]);
+    if (shares.ind > 0.01) items.push(['🏭', `${pi}% 的人在工廠、礦場做工${feat.electric ? '（已用電力）' : ''}`]);
+    if (shares.serv > 0.01) items.push(['🏙', `${ps}% 的人做服務業：商店、辦公室、學校、醫院${feat.computing ? '，開始用電腦' : ''}`]);
     items.push(['🏠', `城市化 ${pct(c.demo.urban)}`]);
     const move = [feat.railway ? '火車' : null, feat.automobile ? '汽車' : null, feat.aviation ? '飛機' : null].filter(Boolean);
     if (move.length) items.push(['🚆', `出門搭${move.join('、')}`]);
@@ -1976,6 +2031,7 @@
     return `<div class="card life-card"><h3>此刻的生活 <span class="dim" style="font-weight:400;font-size:12px">${esc(d.place)}・${esc(d.when)}</span></h3>
       <div class="wc-wrap life-wrap" id="life-slot"></div>
       <ul class="life-list">${d.items.map(([ic, tx]) => `<li><span class="ic">${ic}</span>${esc(tx)}</li>`).join('')}</ul>
+      ${d.modern ? '<p class="dim" style="margin:4px 0 0;font-size:12px">務農、工廠、服務業的百分比是就業人口的比例；「經濟」裡的農業、工業、服務是產值（GDP）的比例，兩者不同。</p>' : ''}
       <p class="dim" style="margin:4px 0 0;font-size:12px">依模擬數據畫的動畫，不是真實影像：田、城市、獵人的多寡跟著人口比例變，工具跟著已普及的科技變。</p></div>`;
   }
   function mountLife() {
@@ -2123,7 +2179,7 @@
         </div></div>
       <div class="grid g2">
         <div class="card"><h3>生活方式 ${why('population')}</h3>
-          ${meter('狩獵採集', share('F'))}${meter('農民', share('A'))}${meter('城市', share('U'), 'urban', id)}
+          ${(([f, a, u]) => meter('狩獵採集', f) + meter('農民', a) + meter('城市', u, 'urban', id))(pct100([share('F'), share('A'), share('U')]))}
           <p class="dim">約 ${bands.toLocaleString()} 個遊獵群（每群約 ${P.pop.bandSize} 人）・約 ${villages.toLocaleString()} 個村落（每村約 ${P.pop.villageSize} 人）</p>
           <p>城市：${r.cities.length ? r.cities.map((c) => `${esc(c.name)}<span class="dim">（${esc(yl(c.founded))}${c.formerNames && c.formerNames.length ? '・舊稱 ' + esc(c.formerNames.join('、')) : ''}）</span>`).join('、') : '<span class="dim">尚無</span>'}</p>
           ${r.cap ? `<p class="dim">野生食物約可養活 ${fPeople(r.cap.forage)}${r.cap.farm > 0 ? `・農地約可養活 ${fPeople(r.cap.farm)}（農耕經驗加成 +${(A.knowBonus(w, r) * 100).toFixed(0)}%）` : ''}</p>` : '<p class="dim">推進時間後會算出這裡的野生食物與農地可以養活多少人。</p>'}

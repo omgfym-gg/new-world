@@ -14,8 +14,17 @@
     // 文字紀錄用的人口（百萬）與 GDP（十億）寫法，和畫面上的數字一致：4.35 億、2,296 億、3.54 兆
     fmtPop: (p) => (p >= 100 ? (p / 100).toFixed(2) + ' 億' : p.toFixed(1) + ' 百萬'),
     fmtGdp: (g) => (g * 10 >= 10000 ? (g / 1000).toFixed(2) + ' 兆' : Math.round(g * 10).toLocaleString('en-US') + ' 億'),
-    // 有正負號的變化量：小於 10 時多寫一位小數，不會出現「+0」「-0」
-    sgn: (v) => { const d = Math.abs(v) < 10 ? 1 : 0; const s = v.toFixed(d); return /^-?0(\.0)?$/.test(s) ? (d ? '0.0' : '0') : (v > 0 ? '+' : '') + s; },
+    // 有正負號的變化量：一律一位小數（-1.0、-16.0 同一種精度），不會出現「+0.0」「-0.0」
+    sgn: (v) => { const s = v.toFixed(1); return /^-?0\.0$/.test(s) ? '0.0' : (v > 0 ? '+' : '') + s; },
+    // 幾個比例一起顯示時（例如農業／工業／服務），四捨五入成整數後加起來剛好 100（最大餘數法），不會出現 45+24+32=101；只給畫面用
+    pct100(vals) {
+      const tot = vals.reduce((a, b) => a + Math.max(0, b), 0);
+      if (!(tot > 0)) return vals.map(() => 0);
+      const raw = vals.map((v) => (Math.max(0, v) / tot) * 100), out = raw.map(Math.floor);
+      let left = 100 - out.reduce((a, b) => a + b, 0);
+      raw.map((v, i) => [v - out[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } });
+      return out;
+    },
     normalize(obj, min = 0.01) {
       let s = 0;
       for (const k in obj) { obj[k] = Math.max(min, obj[k]); s += obj[k]; }

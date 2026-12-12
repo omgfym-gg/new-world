@@ -3609,6 +3609,19 @@
     "只追蹤一個觀察國家": "Tek bir ülkeyi izle",
     "同時看全世界": "Tüm dünyayı izle",
     "{0}，{1} GDP 由 {2} 變為 {3}（{4}%，變動 {5} 億）。": "{0}, {1} GSYH {2} düzeyinden {3} düzeyine (%{4}, değişim {5}).",
-    "按部門看：{0}。": "Sektörlere göre: {0}."
+    "按部門看：{0}。": "Sektörlere göre: {0}.",
+    "國家模式的年度紀錄寫的是當年的觀察國家；中途換過觀察國家（{0}），所以每一年都標出寫的是哪一國。": "Ülke modunda her yılın kaydı o yıl izlenen ülke hakkındadır. İzlenen ülke değişti ({0}); bu yüzden her yılın hangi ülkeye ait olduğu belirtilir.",
+    "（虛構人物）": " (kurgusal)",
+    "{0} 年起為{1}": "{0} yılından beri {1}",
+    "{0} 年建國": "{0} yılında kuruldu",
+    "世界起點（{0} 年）時已是這個制度": "Dünyanın başlangıcında ({0}) zaten bu sistem",
+    "產值（GDP）占比：農業 {0}%・工業 {1}%・服務 {2}%": "Üretim (GSYH) payı: tarım %{0} · sanayi %{1} · hizmetler %{2}",
+    "個月": "ay",
+    "全世界（模擬範圍內所有國家合計，和總覽頁同一種算法）・{0} 年 {1} 月": "Tüm dünya (simüle edilen tüm ülkelerin toplamı, Genel bakış ile aynı hesap) · {1}/{0}",
+    "原世界這一欄是從 {0} 年 {1} 月往後推算到 {2} 年 {3} 月的數字": "Asıl dünya sütunu {1}/{0} tarihinden {3}/{2} tarihine kadar ileriye doğru tahmin edildi",
+    "這是在 {0} 年 {1} 月做的比較": "Bu karşılaştırma {1}/{0} tarihinde yapıldı",
+    "你正在玩的世界現在是 {0} 年 {1} 月，總覽頁的全世界是人口 {2}、GDP {3}；兩邊算法相同，只是時間點不同（推算時不會重播你之後的決策）。": "Oynadığınız dünya şu anda {1}/{0} tarihinde; Genel bakışta dünya nüfusu {2}, GSYH {3}. Hesap yöntemi aynı, yalnızca zaman farklı (tahminler sonraki kararlarınızı tekrar oynatmaz).",
+    "務農、工廠、服務業的百分比是就業人口的比例；「經濟」裡的農業、工業、服務是產值（GDP）的比例，兩者不同。": "Tarım, fabrika ve hizmet yüzdeleri çalışan nüfusun paylarıdır; Ekonomi'deki tarım, sanayi ve hizmetler üretimin (GSYH) paylarıdır. İkisi farklı ölçülerdir.",
+    "歷史人物名單裡已經沒有適合這個制度的人選，由模擬產生虛構的領導人，以第幾任稱呼": "Tarihî kişiler listesinde bu sisteme uygun kimse kalmadı; simülasyon numarayla anılan kurgusal bir lider oluşturur"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

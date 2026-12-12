@@ -3609,6 +3609,19 @@
     "只追蹤一個觀察國家": "Ein Land beobachten",
     "同時看全世界": "Die ganze Welt sehen",
     "{0}，{1} GDP 由 {2} 變為 {3}（{4}%，變動 {5} 億）。": "{0}: BIP von {1} von {2} auf {3} ({4} %, Veränderung {5}).",
-    "按部門看：{0}。": "Nach Sektoren: {0}."
+    "按部門看：{0}。": "Nach Sektoren: {0}.",
+    "國家模式的年度紀錄寫的是當年的觀察國家；中途換過觀察國家（{0}），所以每一年都標出寫的是哪一國。": "Im Ländermodus beschreibt die Jahreschronik das jeweils beobachtete Land. Das beobachtete Land wurde gewechselt ({0}), daher ist bei jedem Jahr angegeben, um welches Land es geht.",
+    "（虛構人物）": " (fiktiv)",
+    "{0} 年起為{1}": "{1} seit {0}",
+    "{0} 年建國": "Gegründet {0}",
+    "世界起點（{0} 年）時已是這個制度": "Bereits dieses System zu Weltbeginn ({0})",
+    "產值（GDP）占比：農業 {0}%・工業 {1}%・服務 {2}%": "Anteil an der Wirtschaftsleistung (BIP): Landwirtschaft {0} % · Industrie {1} % · Dienstleistungen {2} %",
+    "個月": "Monate",
+    "全世界（模擬範圍內所有國家合計，和總覽頁同一種算法）・{0} 年 {1} 月": "Ganze Welt (Summe aller simulierten Länder, gleiche Berechnung wie in der Übersicht) · {1}/{0}",
+    "原世界這一欄是從 {0} 年 {1} 月往後推算到 {2} 年 {3} 月的數字": "Die Spalte der ursprünglichen Welt ist von {1}/{0} bis {3}/{2} vorausberechnet",
+    "這是在 {0} 年 {1} 月做的比較": "Dieser Vergleich wurde {1}/{0} erstellt",
+    "你正在玩的世界現在是 {0} 年 {1} 月，總覽頁的全世界是人口 {2}、GDP {3}；兩邊算法相同，只是時間點不同（推算時不會重播你之後的決策）。": "Die Welt, die du spielst, ist jetzt bei {1}/{0}; die Übersicht zeigt eine Weltbevölkerung von {2} und ein BIP von {3}. Die Berechnung ist gleich, nur der Zeitpunkt unterscheidet sich (Vorausberechnungen spielen deine späteren Entscheidungen nicht nach).",
+    "務農、工廠、服務業的百分比是就業人口的比例；「經濟」裡的農業、工業、服務是產值（GDP）的比例，兩者不同。": "Die Prozente für Landwirtschaft, Fabriken und Dienstleistungen sind Anteile an den Erwerbstätigen; Landwirtschaft, Industrie und Dienstleistungen unter Wirtschaft sind Anteile an der Wirtschaftsleistung (BIP). Das sind verschiedene Größen.",
+    "歷史人物名單裡已經沒有適合這個制度的人選，由模擬產生虛構的領導人，以第幾任稱呼": "Auf der Liste historischer Personen ist niemand mehr übrig, der zu diesem System passt; die Simulation erzeugt daher eine fiktive Führungsperson mit Nummer"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

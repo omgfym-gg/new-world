@@ -56,6 +56,7 @@
         if (c.regime === 'commune') continue;
         c.flags.formerRegime = c.regime;
         c.regime = 'commune';
+        c.regimeSince = w.year;
         c.name = c.name.endsWith('地區') ? c.name : c.name + '地區';
         c.regimeLabel = c.name + '（地區共治體）';
         c.pol.admin = Math.max(5, c.pol.admin - 10);
@@ -72,6 +73,7 @@
         const c = w.countries[id];
         if (c.regime !== 'commune') continue;
         c.regime = c.flags.formerRegime && c.flags.formerRegime !== 'commune' ? c.flags.formerRegime : 'republic';
+        c.regimeSince = w.year;
         c.name = c.name.replace(/地區$/, '');
         c.regimeLabel = c.name + '（' + U.regime(w, c.regime).name + '）';
         c.pol.legitimacy = 40;
@@ -102,6 +104,7 @@
         const c = w.countries[id];
         if (c.overlord || c.regime === to || c.regime === 'commune') continue;
         c.regime = to;
+        c.regimeSince = w.year;
         c.regimeLabel = c.name + '（' + U.regime(w, to).name + '）';
         U.cause(c, 'legitimacy', '世界規則：各國政體改變', 50 - c.pol.legitimacy, U.regime(w, to).name);
         c.pol.legitimacy = 50;

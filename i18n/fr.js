@@ -3609,6 +3609,19 @@
     "只追蹤一個觀察國家": "Suivre un seul pays",
     "同時看全世界": "Voir le monde entier",
     "{0}，{1} GDP 由 {2} 變為 {3}（{4}%，變動 {5} 億）。": "{0}, le PIB de {1} est passé de {2} à {3} ({4} %, variation {5}).",
-    "按部門看：{0}。": "Par secteur : {0}."
+    "按部門看：{0}。": "Par secteur : {0}.",
+    "國家模式的年度紀錄寫的是當年的觀察國家；中途換過觀察國家（{0}），所以每一年都標出寫的是哪一國。": "En mode pays, la chronique de chaque année porte sur le pays observé cette année-là. Le pays observé a changé ({0}) : chaque année indique donc le pays concerné.",
+    "（虛構人物）": " (fictif)",
+    "{0} 年起為{1}": "{1} depuis {0}",
+    "{0} 年建國": "Fondé en {0}",
+    "世界起點（{0} 年）時已是這個制度": "Déjà ce régime au début du monde ({0})",
+    "產值（GDP）占比：農業 {0}%・工業 {1}%・服務 {2}%": "Part de la production (PIB) : agriculture {0} % · industrie {1} % · services {2} %",
+    "個月": "mois",
+    "全世界（模擬範圍內所有國家合計，和總覽頁同一種算法）・{0} 年 {1} 月": "Monde entier (total de tous les pays simulés, même calcul que l'Aperçu) · {1}/{0}",
+    "原世界這一欄是從 {0} 年 {1} 月往後推算到 {2} 年 {3} 月的數字": "La colonne du monde d'origine est une projection de {1}/{0} à {3}/{2}",
+    "這是在 {0} 年 {1} 月做的比較": "Cette comparaison a été faite en {1}/{0}",
+    "你正在玩的世界現在是 {0} 年 {1} 月，總覽頁的全世界是人口 {2}、GDP {3}；兩邊算法相同，只是時間點不同（推算時不會重播你之後的決策）。": "Le monde que vous jouez est maintenant en {1}/{0} ; l'Aperçu indique une population mondiale de {2} et un PIB de {3}. Le calcul est le même, seule la date diffère (les projections ne rejouent pas vos décisions ultérieures).",
+    "務農、工廠、服務業的百分比是就業人口的比例；「經濟」裡的農業、工業、服務是產值（GDP）的比例，兩者不同。": "Les pourcentages agriculture, usines et services sont des parts de la population active ; dans Économie, agriculture, industrie et services sont des parts de la production (PIB). Ce sont des mesures différentes.",
+    "歷史人物名單裡已經沒有適合這個制度的人選，由模擬產生虛構的領導人，以第幾任稱呼": "Il ne reste plus personne adapté à ce régime dans la liste des figures historiques ; la simulation crée donc un dirigeant fictif, désigné par un numéro"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

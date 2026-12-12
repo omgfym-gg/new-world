@@ -137,10 +137,11 @@
     return v;
   }
   function monthMark(k, v) {
-    const m = k.match(/\{(\d+)\} 年 \{(\d+)\} 月/);
-    if (!m) return v;
-    const y = '{' + m[1] + '}', mo = '{' + m[2] + '}';
-    for (const sep of ['/', '.']) if (v.indexOf(mo + sep + y) >= 0) return v.split(mo + sep + y).join(MON_A + mo + MON_B + y + MON_A);
+    // 一句裡可能有好幾個日期（「從 {0} 年 {1} 月推算到 {2} 年 {3} 月」）：每一個都換
+    for (const m of k.matchAll(/\{(\d+)\} 年 \{(\d+)\} 月/g)) {
+      const y = '{' + m[1] + '}', mo = '{' + m[2] + '}';
+      for (const sep of ['/', '.']) if (v.indexOf(mo + sep + y) >= 0) { v = v.split(mo + sep + y).join(MON_A + mo + MON_B + y + MON_A); break; }
+    }
     return v;
   }
   const MON_RE = /\u0006\s*(\d{1,2})\s*\u0007\s*(\d{1,5})\s*\u0006/g;

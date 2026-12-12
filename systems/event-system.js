@@ -70,13 +70,18 @@
     // 歷史人物名單：標了制度類型（fam）的人物只在相符的制度下接任（社會主義革命後不會由李沃夫接任），其餘照順序
     const famNow = (U().regime(w, c.regime) || {}).family;
     const pick = c.leaderPool.findIndex((x) => !x.fam || x.fam.includes(famNow));
+    // 第幾任：起點的領導人是第 1 任，之後每次更替（歷史人物、神之手候選者、虛構人物）都算一任
+    // （舊版存檔沒有 leaderTerm：從舊的虛構計數接著算）
+    c.flags.leaderTerm = (c.flags.leaderTerm || c.flags.leaderCount || 1) + 1;
+    let fictional = false;
     if (!(contest && contest.won) && !preferred && pick >= 0) { nl = c.leaderPool.splice(pick, 1)[0]; fromPool = true; }
-    else if (!nl) nl = { name: `${c.name}第${(c.flags.leaderCount = (c.flags.leaderCount || 1) + 1)}任領導人`, comp: 0.35 + ctx.rng.next() * 0.4, aggr: 0.2 + ctx.rng.next() * 0.6, reform: 0.2 + ctx.rng.next() * 0.6 };
+    else if (!nl) { nl = { name: `${c.name}第${c.flags.leaderTerm}任領導人`, fictional: true, comp: 0.35 + ctx.rng.next() * 0.4, aggr: 0.2 + ctx.rng.next() * 0.6, reform: 0.2 + ctx.rng.next() * 0.6 }; fictional = true; }
     c.leader = Object.assign({ since: w.tick }, nl);
     const ev = Events.log(w, ctx, {
       type: 'leader', title: `${c.name}領導人更替：${old} → ${c.leader.name}`, countries: [c.id], level: contest && contest.won ? 3 : 2, parent,
       major: c.id === w.focus,
-      causes: [reason].concat(contest ? [contest.note] : []).concat(fromPool ? ['接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符'] : []),
+      causes: [reason].concat(contest ? [contest.note] : []).concat(fromPool ? ['接任者取自起點時的歷史人物名單（依序接任）；上台時間由模擬決定，可能和真實生平（例如在世年代）不符'] : [])
+        .concat(fictional ? ['歷史人物名單裡已經沒有適合這個制度的人選，由模擬產生虛構的領導人，以第幾任稱呼'] : []),
       effects: [`新領導人能力 ${(c.leader.comp * 100).toFixed(0)}、改革傾向 ${(c.leader.reform * 100).toFixed(0)}、侵略傾向 ${(c.leader.aggr * 100).toFixed(0)}` + (c.leader.care != null ? `、重視民生 ${(c.leader.care * 100).toFixed(0)}` : '')]
     });
     // 讓神之手的施展紀錄也連到這次上台（追蹤後續）
@@ -87,6 +92,7 @@
   Events.changeRegime = function (w, c, to, title, causes, ctx, parent, extra) {
     const from = U().regime(w, c.regime).name;
     c.regime = to;
+    c.regimeSince = w.year; // 只給畫面顯示「這個制度從哪一年起」，引擎不讀
     const R = U().regime(w, to);
     c.regimeLabel = c.name + '（' + R.name + '）';
     const ev = Events.log(w, ctx, Object.assign({
