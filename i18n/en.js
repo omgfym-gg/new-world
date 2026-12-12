@@ -3614,6 +3614,19 @@
     "只追蹤一個觀察國家": "Follow one country",
     "同時看全世界": "Watch the whole world",
     "{0}，{1} GDP 由 {2} 變為 {3}（{4}%，變動 {5} 億）。": "{0}, {1} GDP went from {2} to {3} ({4}%, change {5}).",
-    "按部門看：{0}。": "By sector: {0}."
+    "按部門看：{0}。": "By sector: {0}.",
+    "國家模式的年度紀錄寫的是當年的觀察國家；中途換過觀察國家（{0}），所以每一年都標出寫的是哪一國。": "In country mode each year's record is about that year's observed country. The observed country changed along the way ({0}), so each year is labeled with the country it covers.",
+    "（虛構人物）": " (fictional)",
+    "{0} 年起為{1}": "{1} since {0}",
+    "{0} 年建國": "Founded in {0}",
+    "世界起點（{0} 年）時已是這個制度": "Already this system at the world's start ({0})",
+    "產值（GDP）占比：農業 {0}%・工業 {1}%・服務 {2}%": "Share of output (GDP): agriculture {0}% · industry {1}% · services {2}%",
+    "個月": "months",
+    "全世界（模擬範圍內所有國家合計，和總覽頁同一種算法）・{0} 年 {1} 月": "Whole world (all simulated countries combined, same method as the Overview) · {1}/{0}",
+    "原世界這一欄是從 {0} 年 {1} 月往後推算到 {2} 年 {3} 月的數字": "The original-world column is projected forward from {1}/{0} to {3}/{2}",
+    "這是在 {0} 年 {1} 月做的比較": "This comparison was made in {1}/{0}",
+    "你正在玩的世界現在是 {0} 年 {1} 月，總覽頁的全世界是人口 {2}、GDP {3}；兩邊算法相同，只是時間點不同（推算時不會重播你之後的決策）。": "The world you are playing is now at {1}/{0}; the Overview shows a world population of {2} and GDP of {3}. Both use the same method, only the point in time differs (projections don't replay your later decisions).",
+    "務農、工廠、服務業的百分比是就業人口的比例；「經濟」裡的農業、工業、服務是產值（GDP）的比例，兩者不同。": "The farming, factory and services percentages are shares of the workforce; agriculture, industry and services under Economy are shares of output (GDP). They are different measures.",
+    "歷史人物名單裡已經沒有適合這個制度的人選，由模擬產生虛構的領導人，以第幾任稱呼": "No one suited to this system is left on the list of historical figures, so the simulation creates a fictional leader, named by number"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

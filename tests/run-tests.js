@@ -1764,7 +1764,7 @@ test('第四輪試玩：年度紀錄不重複一月事件、GDP 有單位、人�
   // 人口高峰每月更新，不會比目前人口低
   const pop = WS.util.ids(w).reduce((s, id) => s + WS.util.popTotal(w.countries[id]), 0);
   assert.ok(w.future.peak.pop >= pop - 1e-9, `高峰 ${w.future.peak.pop} 不低於目前 ${pop}`);
-  assert.strictEqual(WS.util.sgn(-0.04), '0.0'); assert.strictEqual(WS.util.sgn(-0.4), '-0.4'); assert.strictEqual(WS.util.sgn(12.3), '+12');
+  assert.strictEqual(WS.util.sgn(-0.04), '0.0'); assert.strictEqual(WS.util.sgn(-0.4), '-0.4'); assert.strictEqual(WS.util.sgn(12.3), '+12.3'); assert.strictEqual(WS.util.sgn(-16), '-16.0');
   assert.strictEqual(WS.util.fmtGdp(229.6), '2,296 億'); assert.strictEqual(WS.util.fmtPop(435), '4.35 億');
   assert.strictEqual(WS.WhatIf.pctText(0.08), '+0.1%'); assert.strictEqual(WS.WhatIf.pctText(-2.2), '-2.2%'); assert.strictEqual(WS.WhatIf.pctText(-0.01), '0.0%'); assert.strictEqual(WS.WhatIf.pctText(0.01), '0.0%'); assert.strictEqual(WS.WhatIf.pctText(18.04), '+18.0%');
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
@@ -1810,7 +1810,8 @@ test('第六輪複測：「如果？」百分比用顯示值計算、舊存檔�
   assert.strictEqual(WI.shown.pop(51.234), 51.2, '百萬以下一位小數');
   const H = WS.History;
   const t = H.displayText('中國人口 435 百萬（+0.4%），GDP 230（-3.1%），政治穩定 45（-0）。');
-  assert.strictEqual(t, '中國人口 4.35 億（+0.4%），GDP 2,300 億（-3.1%），政治穩定 45（0）。', t);
+  assert.strictEqual(t, '中國人口 4.35 億（+0.4%），GDP 2,300 億（-3.1%），政治穩定 45（0.0）。', t);
+  assert.strictEqual(H.displayText('俄國人口 1.6 億（+0.4%），GDP 230（-3.1%），政治穩定 30（-15）。').slice(-15), '政治穩定 30（-15.0）。', '舊紀錄的整數變化寫成一位小數');
   const cur = '中國人口 4.35 億（+0.4%），GDP 2,315 億（+1.2%），政治穩定 45（+3.2）。';
   assert.strictEqual(H.displayText(cur), cur, '新寫法不變');
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
@@ -1819,6 +1820,63 @@ test('第六輪複測：「如果？」百分比用顯示值計算、舊存檔�
   assert.ok(/function changeFocus\(id\) \{[^}]*autosave\(\)/.test(app), '換觀察國家立刻存進繼續遊戲');
   assert.ok(/function compareLabel/.test(app) && /\$\{compareLabel\(s\)\}/.test(app), '比較按鈕不重複世界線與年份');
   assert.ok(/e\.key !== 'Tab' \|\| modal\.hidden/.test(app) && /focusin/.test(app), '視窗鎖住 Tab 焦點');
+});
+
+test('第七輪複測：視窗 Tab 全由遊戲處理、「如果？」全世界標時間點、制度年份、虛構領導人、百分比加總 100、就業與產值分開、年度紀錄標國家、精度與單位、重新載入不重跳時代提示', () => {
+  const fs = require('fs'), path = require('path');
+  const U = WS.util;
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  // 5. Tab：每次都 preventDefault，下一個焦點由遊戲決定（Safari 預設 Tab 會跳過按鈕直接跳出 iframe）
+  assert.ok(/e\.key !== 'Tab'[\s\S]{0,400}e\.preventDefault\(\); e\.stopPropagation\(\);\s*const list = modalFocusables\(\)/.test(app), 'Tab 一律由遊戲移動焦點');
+  // A. 「如果？」全世界標出時間點與算法，時間點不同時列出總覽頁現在的數字
+  assert.ok(/全世界（模擬範圍內所有國家合計，和總覽頁同一種算法）・\$\{R\.now\.y\}/.test(app) && /function wiNowNote/.test(app), '「如果？」全世界有時間點與說明');
+  // D. 百分比加總 100
+  for (const v of [[0.454, 0.236, 0.31], [0.395, 0.285, 0.32], [0.635, 0.175, 0.19], [1, 1, 1], [0, 0, 0]]) {
+    const r = U.pct100(v), tot = r.reduce((a, b) => a + b, 0);
+    assert.ok(tot === 100 || (tot === 0 && v.every((x) => !x)), v + ' → ' + r);
+  }
+  assert.deepStrictEqual(U.pct100([0.454, 0.236, 0.31]), [45, 24, 31]);
+  // E. 產值與就業分開標示
+  assert.ok(/產值（GDP）占比：農業/.test(app) && /是就業人口的比例/.test(app), '產值占比與就業比例分開標示');
+  // G. 變化量一律一位小數；「為什麼」視窗的 GDP 用「億」並寫單位
+  assert.strictEqual(U.sgn(-1), '-1.0'); assert.strictEqual(U.sgn(-16), '-16.0'); assert.strictEqual(U.sgn(12.04), '+12.0'); assert.strictEqual(U.sgn(-0.02), '0.0');
+  assert.ok(/money \? ' 億'/.test(app) && /sv\(r\.total\)/.test(app), '「為什麼」視窗寫單位');
+  assert.ok(!/const sv = [^;]*\bsv\(/.test(app), '「為什麼」視窗的數字格式不會呼叫自己');
+  // 重新載入不重跳「世界進入工業時代」
+  assert.ok(/S\.themeWid === wid/.test(app), '只有同一個世界推進時才提示換時代');
+  // B、C、F：實際跑全世界劇本
+  const e = new WS.WorldEngine();
+  e.create({ mode: 'country', focus: 'CHN', seed: 'r7', scenario: '1911w' });
+  let switched = false;
+  while (e.w.year < 1932) {
+    e.step(); e.w.pendingDecision = null;
+    if (!switched && e.w.year >= 1918) { e.setFocus('RUS'); switched = true; }
+  }
+  const w = e.w;
+  const reg = w.events.filter((x) => x.type === 'regime');
+  assert.ok(reg.length, '有制度轉變');
+  for (const ev of reg) {
+    const c = w.countries[ev.countries[0]];
+    const last = reg.filter((x) => x.countries[0] === c.id).pop();
+    if (last === ev) assert.strictEqual(c.regimeSince, ev.y, c.name + ' 制度年份');
+  }
+  const stay = U.ids(w).find((id) => !reg.some((x) => x.countries[0] === id) && w.countries[id].founded === w.startYear);
+  assert.strictEqual(w.countries[stay].regimeSince, undefined, '沒改過制度的國家沒有制度年份');
+  assert.ok(/function regimeTag/.test(app) && !/成立 \$\{c\.founded\}/.test(app), '國家頁不再把世界起點寫成成立年份');
+  // C. 虛構領導人依任數編號並標明虛構
+  const lead = w.events.filter((x) => x.type === 'leader' && /第\d+任領導人$/.test(x.title));
+  for (const ev of lead) {
+    const n = +/第(\d+)任領導人$/.exec(ev.title)[1];
+    const c = w.countries[ev.countries[0]];
+    const before = w.events.filter((x) => x.type === 'leader' && x.countries[0] === c.id && w.events.indexOf(x) <= w.events.indexOf(ev)).length;
+    assert.ok(n >= before + 1, ev.title + '：起點領導人是第 1 任，之後每次更替都算');
+    assert.ok(ev.causes.some((t) => /虛構的領導人/.test(t)), '說明是虛構人物');
+  }
+  // F. 年度紀錄記下寫的是哪一國
+  const ch = w.chronicle.filter((c) => c.year >= 1912);
+  assert.ok(ch.some((c) => c.focus === 'CHN') && ch.some((c) => c.focus === 'RUS'), '換觀察國前後的紀錄分別標出中國與俄國');
+  assert.ok(ch.every((c) => (c.focus === 'RUS') === (c.year >= 1918)), '1918 年起寫俄國');
+  assert.ok(/function chronicleHtml/.test(app), '畫面上每年標國家');
 });
 
 // ---------- 輸出 ----------

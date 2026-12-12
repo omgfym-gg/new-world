@@ -3609,6 +3609,19 @@
     "只追蹤一個觀察國家": "Theo dõi một quốc gia",
     "同時看全世界": "Xem toàn thế giới",
     "{0}，{1} GDP 由 {2} 變為 {3}（{4}%，變動 {5} 億）。": "{0}, GDP của {1} từ {2} thành {3} ({4}%, thay đổi {5}).",
-    "按部門看：{0}。": "Theo ngành: {0}."
+    "按部門看：{0}。": "Theo ngành: {0}.",
+    "國家模式的年度紀錄寫的是當年的觀察國家；中途換過觀察國家（{0}），所以每一年都標出寫的是哪一國。": "Ở chế độ quốc gia, ghi chép mỗi năm viết về quốc gia đang quan sát năm đó. Quốc gia quan sát đã thay đổi ({0}), nên mỗi năm đều ghi rõ là của nước nào.",
+    "（虛構人物）": " (nhân vật hư cấu)",
+    "{0} 年起為{1}": "{1} từ năm {0}",
+    "{0} 年建國": "Thành lập năm {0}",
+    "世界起點（{0} 年）時已是這個制度": "Đã là chế độ này từ khi thế giới bắt đầu ({0})",
+    "產值（GDP）占比：農業 {0}%・工業 {1}%・服務 {2}%": "Tỷ trọng sản lượng (GDP): nông nghiệp {0}% · công nghiệp {1}% · dịch vụ {2}%",
+    "個月": "tháng",
+    "全世界（模擬範圍內所有國家合計，和總覽頁同一種算法）・{0} 年 {1} 月": "Toàn thế giới (tổng mọi quốc gia được mô phỏng, cùng cách tính với trang Tổng quan) · {1}/{0}",
+    "原世界這一欄是從 {0} 年 {1} 月往後推算到 {2} 年 {3} 月的數字": "Cột thế giới gốc là số dự tính từ {1}/{0} đến {3}/{2}",
+    "這是在 {0} 年 {1} 月做的比較": "So sánh này được thực hiện vào {1}/{0}",
+    "你正在玩的世界現在是 {0} 年 {1} 月，總覽頁的全世界是人口 {2}、GDP {3}；兩邊算法相同，只是時間點不同（推算時不會重播你之後的決策）。": "Thế giới bạn đang chơi hiện ở {1}/{0}; trang Tổng quan ghi dân số thế giới {2}, GDP {3}. Cách tính giống nhau, chỉ khác thời điểm (phần dự tính không lặp lại các quyết định sau này của bạn).",
+    "務農、工廠、服務業的百分比是就業人口的比例；「經濟」裡的農業、工業、服務是產值（GDP）的比例，兩者不同。": "Tỷ lệ làm nông, nhà máy và dịch vụ là tỷ lệ lao động; nông nghiệp, công nghiệp và dịch vụ trong mục Kinh tế là tỷ trọng sản lượng (GDP). Hai con số khác nhau.",
+    "歷史人物名單裡已經沒有適合這個制度的人選，由模擬產生虛構的領導人，以第幾任稱呼": "Danh sách nhân vật lịch sử không còn ai phù hợp với chế độ này, nên mô phỏng tạo một lãnh đạo hư cấu, gọi theo thứ tự nhiệm kỳ"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3609,6 +3609,19 @@
     "只追蹤一個觀察國家": "Ikuti satu negara",
     "同時看全世界": "Lihat seluruh dunia",
     "{0}，{1} GDP 由 {2} 變為 {3}（{4}%，變動 {5} 億）。": "{0}, PDB {1} dari {2} menjadi {3} ({4}%, perubahan {5}).",
-    "按部門看：{0}。": "Per sektor: {0}."
+    "按部門看：{0}。": "Per sektor: {0}.",
+    "國家模式的年度紀錄寫的是當年的觀察國家；中途換過觀察國家（{0}），所以每一年都標出寫的是哪一國。": "Dalam mode negara, catatan tiap tahun membahas negara yang diamati pada tahun itu. Negara yang diamati pernah berganti ({0}), jadi tiap tahun diberi label negaranya.",
+    "（虛構人物）": " (fiktif)",
+    "{0} 年起為{1}": "{1} sejak {0}",
+    "{0} 年建國": "Berdiri tahun {0}",
+    "世界起點（{0} 年）時已是這個制度": "Sudah sistem ini sejak awal dunia ({0})",
+    "產值（GDP）占比：農業 {0}%・工業 {1}%・服務 {2}%": "Pangsa output (PDB): pertanian {0}% · industri {1}% · jasa {2}%",
+    "個月": "bulan",
+    "全世界（模擬範圍內所有國家合計，和總覽頁同一種算法）・{0} 年 {1} 月": "Seluruh dunia (jumlah semua negara yang disimulasikan, cara hitung sama dengan Ringkasan) · {1}/{0}",
+    "原世界這一欄是從 {0} 年 {1} 月往後推算到 {2} 年 {3} 月的數字": "Kolom dunia asli diproyeksikan dari {1}/{0} hingga {3}/{2}",
+    "這是在 {0} 年 {1} 月做的比較": "Perbandingan ini dibuat pada {1}/{0}",
+    "你正在玩的世界現在是 {0} 年 {1} 月，總覽頁的全世界是人口 {2}、GDP {3}；兩邊算法相同，只是時間點不同（推算時不會重播你之後的決策）。": "Dunia yang Anda mainkan kini di {1}/{0}; Ringkasan menunjukkan penduduk dunia {2} dan PDB {3}. Cara hitungnya sama, hanya waktunya berbeda (proyeksi tidak mengulang keputusan Anda berikutnya).",
+    "務農、工廠、服務業的百分比是就業人口的比例；「經濟」裡的農業、工業、服務是產值（GDP）的比例，兩者不同。": "Persentase bertani, pabrik, dan jasa adalah pangsa tenaga kerja; pertanian, industri, dan jasa di Ekonomi adalah pangsa output (PDB). Keduanya ukuran yang berbeda.",
+    "歷史人物名單裡已經沒有適合這個制度的人選，由模擬產生虛構的領導人，以第幾任稱呼": "Tidak ada lagi tokoh dalam daftar sejarah yang cocok dengan sistem ini, jadi simulasi membuat pemimpin fiktif yang disebut dengan nomor urut"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

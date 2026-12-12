@@ -54,8 +54,8 @@
     if (WS.Headlines) WS.Headlines.build(w);
   };
 
-  // 舊版存檔的年度紀錄（2026-12 以前）寫的是「人口 435 百萬」「GDP 230」（十億，沒有單位）與「（-0）」：
-  // 顯示時換成現在的寫法（4.35 億、2,300 億、0），只改顯示，不改存檔內容
+  // 舊版存檔的年度紀錄（2026-12 以前）寫的是「人口 435 百萬」「GDP 230」（十億，沒有單位）與「（-0）」「（-15）」：
+  // 顯示時換成現在的寫法（4.35 億、2,300 億、0.0、-15.0），只改顯示，不改存檔內容
   History.displayText = function (text) {
     const U = WS.util;
     const num = (s) => parseFloat(String(s).replace(/,/g, ''));
@@ -63,7 +63,7 @@
     return String(text || '')
       .replace(/(人口 )(-?[\d,.]+) 百萬(（)([-+]?[\d.]+)%(）)/g, (m, a, p, l, c, r) => a + U.fmtPop(num(p)) + l + sg(c) + '%' + r)
       .replace(/GDP (-?[\d,.]+)（([-+]?[\d.]+)%）/g, (m, g, c) => `GDP ${U.fmtGdp(num(g))}（${sg(c)}%）`)
-      .replace(/政治穩定 (\d+)（([-+]?\d+)）/g, (m, v, c) => `政治穩定 ${v}（${/^[-+]?0$/.test(c) ? '0' : c}）`);
+      .replace(/政治穩定 (\d+)（([-+]?\d+)）/g, (m, v, c) => `政治穩定 ${v}（${sg(c)}）`);
   };
 
   History.narrate = function (w) {
@@ -98,7 +98,8 @@
     for (const e of big.slice(0, 5)) lines.push(`• ${e.title}`);
     const wars = w.wars.filter((x) => !x.ended).map((x) => x.name);
     if (wars.length) lines.push('進行中的戰爭：' + wars.join('、') + '。');
-    w.chronicle.push({ year: y, text: lines.join('\n') });
+    // 記下這一年寫的是哪一國（國家模式的觀察國；換觀察國後，畫面上可以分清楚每一年寫的是誰）
+    w.chronicle.push(Object.assign({ year: y, text: lines.join('\n') }, show[0] ? { focus: show[0] } : {}));
     if (w.chronicle.length > 400) w.chronicle.shift();
   };
 
