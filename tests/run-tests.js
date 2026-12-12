@@ -1800,6 +1800,27 @@ test('第五輪複測：俄國社會主義革命由列寧接任、為什麼頁�
   assert.ok(/'國家模式'\], \['global', '全球模式'\]/.test(app), '模式按鈕寫清楚是模式');
 });
 
+test('第六輪複測：「如果？」百分比用顯示值計算、舊存檔年度紀錄換成新寫法、觀察國家同步並存檔、比較按鈕不重複、視窗鎖定焦點', () => {
+  const fs = require('fs'), path = require('path');
+  const WI = WS.WhatIf;
+  // 中國革命失敗的例子：5.14 → 5.19 億＝+1.0%；2,982 → 3,251 億＝+9.0%（用畫面上的數字重算）
+  assert.strictEqual(WI.pctText(WI.pctShown(514.4, 518.6, 'pop')), '+1.0%');
+  assert.strictEqual(WI.pctText(WI.pctShown(298.24, 325.06, 'gdp')), '+9.0%');
+  assert.strictEqual(WI.shown.gdp(2965), 2970, '兆以上四捨五入到 0.01 兆');
+  assert.strictEqual(WI.shown.pop(51.234), 51.2, '百萬以下一位小數');
+  const H = WS.History;
+  const t = H.displayText('中國人口 435 百萬（+0.4%），GDP 230（-3.1%），政治穩定 45（-0）。');
+  assert.strictEqual(t, '中國人口 4.35 億（+0.4%），GDP 2,300 億（-3.1%），政治穩定 45（0）。', t);
+  const cur = '中國人口 4.35 億（+0.4%），GDP 2,315 億（+1.2%），政治穩定 45（+3.2）。';
+  assert.strictEqual(H.displayText(cur), cur, '新寫法不變');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  assert.ok(/WS\.History\.displayText\(c\.text\)/.test(app), '年度紀錄顯示前換寫法');
+  assert.ok(/\$\{countryPicker\(w, ids, id\)\}\s*\$\{viewNote\(w, id\)\}\s*<div class="card"><h3>世界解釋系統/.test(app), '為什麼頁說明觀察國家沒換');
+  assert.ok(/function changeFocus\(id\) \{[^}]*autosave\(\)/.test(app), '換觀察國家立刻存進繼續遊戲');
+  assert.ok(/function compareLabel/.test(app) && /\$\{compareLabel\(s\)\}/.test(app), '比較按鈕不重複世界線與年份');
+  assert.ok(/e\.key !== 'Tab' \|\| modal\.hidden/.test(app) && /focusin/.test(app), '視窗鎖住 Tab 焦點');
+});
+
 // ---------- 輸出 ----------
 Promise.all(pending).then(() => {
   let fail = 0;
