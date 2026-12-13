@@ -5,7 +5,7 @@
 
   History.METRICS = ['pop', 'gdp', 'gdppc', 'stability', 'legitimacy', 'edu', 'power', 'tech', 'urban', 'debtRatio', 'health'];
   History.LABELS = {
-    pop: '人口（百萬）', gdp: 'GDP（十億國際元）', gdppc: '人均 GDP', stability: '政治穩定', legitimacy: '政府合法性',
+    pop: '人口', gdp: 'GDP（億美元）', gdppc: '人均 GDP（美元）', stability: '政治穩定', legitimacy: '政府合法性',
     edu: '教育水準', power: '軍事能力', tech: '科技累積', urban: '城市化率（%）', debtRatio: '國債／GDP（%）', health: '醫療水準'
   };
 

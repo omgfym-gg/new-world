@@ -995,7 +995,7 @@ test('遠古「如果？」：同樣的設定重跑兩次結果相同', () => {
 test('遠古神之手：經指令紀錄、寫入因果帳，「如果？」重跑時會重播', () => {
   const e = makeA('dv'); e.advanceYears(3000);
   const w = e.world, en = w.divine.energy;
-  const r1 = e.divine('drought', 'FER'), r2 = e.divine('inspire', 'EUR');
+  const r1 = e.divine('drought', 'FER'), r2 = e.divine('inspire', 'YEL');
   assert.ok(r1.ok && r2.ok);
   assert.ok(w.divine.energy < en);
   assert.strictEqual(w.commandLog.filter((c) => c.cmd === 'divine').length, 2);
@@ -1074,8 +1074,8 @@ test('未來：相同種子 → 同樣的結局與年份；結局後世界停止
   assert.ok(ev && ev.type === 'ending' && ev.causes.length, '結局寫成事件並附原因');
 });
 test('未來：災難的死亡寫進因果帳；「如果？」可以阻止災難，原世界不變', () => {
-  // 種子 h26：2021 年德法核子交火（2026-12 第九輪加入國際危機與金融恐慌後世界線改變，原本的 h4 不再有早期核危機）
-  const e = runTo(makeG('h26'), 2025);
+  // 種子 h3：2001 年日美核子交火（世界線隨機制調整而改變：第九輪 h4 → h26，第十輪國際危機可升級成戰爭後 → h3）
+  const e = runTo(makeG('h3'), 2025);
   const w = e.world;
   const cat = w.events.find((x) => x.type === 'catastrophe');
   assert.ok(cat, '2025 年前發生一場災難（核危機）');
@@ -2000,6 +2000,64 @@ test('第九輪試玩：歷史分歧後仍有替代衝突（國際危機、盟�
   const agri = aw.events.filter((x) => /農業|作物馴化/.test(x.title) && /開始/.test(x.title));
   const agriKey = agri.map((x) => x.title);
   assert.strictEqual(new Set(agriKey).size, agriKey.length, '同一則農業起源不重複');
+});
+test('第十輪試玩：國際危機可升級成戰爭（1913 年後仍有戰爭）、金融恐慌有間隔、紀錄每句一行、圖表單位一致、更多事件有「如果？」、遠古冶金需要定居與城市數量', () => {
+  const fs = require('fs'), path = require('path');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const P = WS.DEFAULT_PARAMS;
+  // 1. 戰爭：三條世界線在 1913 年後都有戰爭（不照史實年份），國際危機不再上「大事」
+  for (const seed of ['p0', 'p3', 'p7']) {
+    const e = new WS.WorldEngine(); e.create({ mode: 'country', focus: 'CHN', scenario: '1911w', seed });
+    while (e.world.year < 1938) e.advance(12, { stopOnMajor: false });
+    const w = e.world;
+    const later = w.events.filter((x) => x.type === 'war' && x.warPair && x.y >= 1913);
+    assert.ok(later.length >= 1, seed + '：1913 年後至少一場戰爭');
+    assert.ok(w.events.filter((x) => x.defId === 'crisis').every((x) => x.level === 2), '國際危機是一般事件');
+    // 金融恐慌：兩次之間至少隔 panicWorldGap 個月
+    const pk = w.events.filter((x) => x.defId === 'panic').map((x) => x.y * 12 + x.m).sort((a, b) => a - b);
+    for (let i = 1; i < pk.length; i++) assert.ok(pk[i] - pk[i - 1] >= P.events.panicWorldGap, '金融恐慌間隔');
+    // 「如果？」：戰爭結束、制度轉變、國際組織成立都有
+    for (const x of w.events.filter((x) => x.level >= 3 && (x.type === 'organization' && x.orgFound || x.type === 'regime' || (x.type === 'war' && /結束/.test(x.title))))) {
+      assert.ok(WS.WhatIf.options(w, x).length > 0, '有「如果？」：' + x.title);
+    }
+  }
+  assert.ok(P.agents.crisisWarMonths > 0 && P.agents.crisisWarRelax > 0, '危機升級的係數在 params');
+  // 2. 「如果？」改寫國際組織與政治改革：平行世界真的不同，原世界不變
+  {
+    const e = new WS.WorldEngine(); e.create({ mode: 'global', scenario: '1911w', seed: 'p1' });
+    while (e.world.year < 1930) e.advance(12, { stopOnMajor: false });
+    const w = e.world, before = e.serialize();
+    const org = w.events.find((x) => x.orgFound);
+    if (org) {
+      const r = e.whatIf(org.id, WS.WhatIf.options(w, org)[0].key);
+      assert.ok(r.ok, r.reason);
+      assert.ok(!r.world.events.some((x) => x.orgFound && x.title === org.title && x.y === org.y), '平行世界這一年沒有成立');
+      assert.strictEqual(e.serialize(), before, '原世界不變');
+    }
+    const ref = w.events.find((x) => x.type === 'regime' && x.reformTo);
+    assert.ok(ref, '有政治改革完成的事件');
+    const r2 = e.whatIf(ref.id, WS.WhatIf.options(w, ref)[0].key);
+    assert.ok(r2.ok, r2.reason);
+    assert.ok(r2.world.events.some((x) => x.type === 'whatif' && /政治改革沒有完成/.test(x.title)), '分岔點');
+    assert.ok(!r2.world.events.some((x) => x.type === 'regime' && x.title === ref.title && x.y === ref.y && x.m === ref.m), '平行世界沒有完成這次改革');
+  }
+  // 3. 頭條：句子不會出現「。；」；年度紀錄每一句各自一行；決策原因每項一行
+  assert.ok(/\.replace\(\/\[。；\\s\]\+\$\/, ''\)/.test(fs.readFileSync(path.join(__dirname, '..', 'systems', 'headline-system.js'), 'utf8')), '頭條去掉句尾句號再接');
+  assert.ok(/chronLines\(/.test(app) && /class="why-lines"/.test(app), '紀錄與決策原因分行');
+  // 4. 圖表單位：人口萬／億、GDP 億／兆、人均 GDP 美元，不用 k、百萬、十億國際元
+  assert.ok(!/'k'/.test(app.slice(app.indexOf('function axisTick'), app.indexOf('function chart('))), '刻度不用 k');
+  assert.ok(!/十億國際元|人口（百萬）/.test(JSON.stringify(WS.History.LABELS)), '圖表標題不用百萬、十億國際元');
+  assert.ok(/unit: METRIC_UNIT\[metric\]/.test(app));
+  // 5. 遠古：務農不到一成的地區不會有金屬；城市數量依城市人口估算（不是剛好 12）
+  const a = new WS.WorldEngine(); a.create({ mode: 'global', scenario: 'bc10000', seed: 'a1' });
+  while (a.world.year < 1) a.advanceYears(500, { stopOnMajor: false });
+  const A = WS.Ancient;
+  for (const r of Object.values(a.world.ancient.regions)) {
+    if (A.farmShare(r) < A.FARM_START) assert.ok(!['copper', 'bronze', 'iron'].some((t) => A.invented(r, t)), r.name + '：採集社會沒有冶金');
+    assert.ok(A.cityCount(a.world, r) >= r.cities.length);
+  }
+  assert.ok(Object.values(a.world.ancient.regions).some((r) => A.cityCount(a.world, r) > 12), '大地區的城市數量超過列出的 12 座');
+  assert.ok(!a.world.events.some((x) => /^[^世]*出現第一座城市/.test(x.title)), '地區的第一座城市寫明是這個地區的');
 });
 
 // ---------- 輸出 ----------

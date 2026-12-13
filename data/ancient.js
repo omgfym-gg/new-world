@@ -95,6 +95,8 @@
   // ---- 遠古科技樹（三個分支）----
   // cost：研究點數；req：前置科技（全部都要）；reqAny：至少一項；cond：地區條件（不成立就不會自行發明，但仍可能經交流引進）；
   // scale：自行發明時成本依地理條件縮放（成本 ÷ 條件²，例如可馴化植物越少越難）；effects：見引擎；ref：考古參考年代（區間與可信度，只供對照，引擎不讀）。
+  // 第十輪：冶金需要定居的村落（窯爐、礦場、專業工匠）：務農人口不到一成的採集社會不會自行發明、也不會引進（澳洲曾在務農 0% 時引進青銅）
+  const METAL_OK = (r) => WS.Ancient.farmShare(r) >= WS.Ancient.FARM_START;
   const T = (id, name, field, cost, o) => Object.assign({ id, name, field, cost, req: [], effects: {} }, o);
   WS.Data.ancientTechs = {
     // 材料與生存
@@ -104,9 +106,9 @@
     stone_tools: T('stone_tools', '打製石器', 'material', 0, { start: true, ref: '約 330 萬年前（可信度 B）' }),
     microliths: T('microliths', '細石器與弓箭', 'material', 80, { req: ['stone_tools'], ref: '約西元前 4 萬–1 萬年（可信度 C）', effects: { forage: 0.15, military: 0.05 } }),
     pottery: T('pottery', '陶器', 'material', 260, { req: ['fire_making'], ref: '東亞約西元前 1.8 萬年；西亞約西元前 7000 年（可信度 B）', effects: { storage: 0.08, forage: 0.04 } }),
-    copper: T('copper', '冶銅', 'material', 5000, { req: ['pottery'], cond: (r) => r.copper >= 0.2, scale: (r) => r.copper, ref: '西亞約西元前 5000 年（可信度 B）', effects: { farmY: 0.05, military: 0.2, urbanMax: 0.005 } }),
-    bronze: T('bronze', '青銅', 'material', 7000, { req: ['copper'], cond: (r, w) => r.tin >= 0.2 || WS.Ancient.neighborHas(w, r, 'tin'), ref: '西亞約西元前 3300 年；中國約西元前 2000 年（可信度 B）', effects: { farmY: 0.05, military: 0.5, urbanMax: 0.01 } }),
-    iron: T('iron', '冶鐵', 'material', 14000, { req: ['bronze'], cond: (r) => r.iron >= 0.3, ref: '安那托利亞約西元前 1200 年普及（可信度 B）', effects: { farmY: 0.15, land: 1.5, military: 0.8 } }),
+    copper: T('copper', '冶銅', 'material', 5000, { req: ['pottery'], cond: (r) => r.copper >= 0.2 && METAL_OK(r), adoptOnly: METAL_OK, scale: (r) => r.copper, ref: '西亞約西元前 5000 年（可信度 B）', effects: { farmY: 0.05, military: 0.2, urbanMax: 0.005 } }),
+    bronze: T('bronze', '青銅', 'material', 7000, { req: ['copper'], cond: (r, w) => (r.tin >= 0.2 || WS.Ancient.neighborHas(w, r, 'tin')) && METAL_OK(r), adoptOnly: METAL_OK, ref: '西亞約西元前 3300 年；中國約西元前 2000 年（可信度 B）', effects: { farmY: 0.05, military: 0.5, urbanMax: 0.01 } }),
+    iron: T('iron', '冶鐵', 'material', 14000, { req: ['bronze'], cond: (r) => r.iron >= 0.3 && METAL_OK(r), adoptOnly: METAL_OK, ref: '安那托利亞約西元前 1200 年普及（可信度 B）', effects: { farmY: 0.15, land: 1.5, military: 0.8 } }),
     // 食物生產
     plant_management: T('plant_management', '植物管理', 'food', 150, { req: ['stone_tools'], cond: (r) => r.plants >= 0.2, scale: (r) => r.plants, ref: '西亞約西元前 1.2 萬年（可信度 C）', effects: { forage: 0.1 } }),
     seed_selection: T('seed_selection', '種子選擇', 'food', 220, { req: ['plant_management'], cond: (r) => r.plants >= 0.25, scale: (r) => r.plants, ref: '西亞約西元前 1 萬年（可信度 C）', effects: { forage: 0.05 } }),
