@@ -121,7 +121,7 @@
       for (const k of GEO) r[k] = d[k];
       Object.assign(r, {
         links: u.clone(d.links), climate: d.climate ? u.clone(d.climate) : null, places: u.clone(d.places), placeIdx: 0,
-        pop: { F: d.start.pop, A: 0, U: 0 }, stock: 0, know: 0, fs: 1, clim: 1, harvest: 1, exchange: 10, tech: {}, polity: null, cities: [],
+        pop: { F: d.start.pop * (1 + (w.params.ancient.pop.startVary || 0) * (2 * ((WS.hashSeed(seedStr + '|start|' + d.id) >>> 0) / 4294967296) - 1)), A: 0, U: 0 }, stock: 0, know: 0, fs: 1, clim: 1, harvest: 1, exchange: 10, tech: {}, polity: null, cities: [],
         prod: { forage: 0, farm: 0, need: 0, aid: 0 }, caps: {}, era: '', cool: {}, flags: {}, causes: { cur: {}, years: [] }
       });
       for (const t in TECH()) if (TECH()[t].start) r.tech[t] = { p: TECH()[t].cost, done: true, a: t === 'fire_making' && d.id === 'AUS' ? 0.6 : 0.95 };
@@ -135,7 +135,7 @@
     A.record(w);
     WS.Events.log(w, null, {
       type: 'system', title: '世界建立', countries: [],
-      text: `${sc.name}：${A.ids(w).length} 個地區，世界人口約 ${u.fmt(A.worldPop(w), 1)} 百萬人，全部以狩獵採集為生。種子「${seedStr}」。`,
+      text: `${sc.name}：${A.ids(w).length} 個地區，世界人口約 ${u.fmtPop(A.worldPop(w))}，全部以狩獵採集為生。種子「${seedStr}」。`,
       causes: ['玩家設定：遠古時代・全球觀察']
     });
     return w;
@@ -454,6 +454,8 @@
   A.cities = function (w, r, ctx) {
     const pp = w.params.ancient.pop;
     const n = Math.floor(r.pop.U / pp.cityPop);
+    const keep = Math.floor(r.pop.U / (pp.cityPop * (pp.cityKeep || 1)));   // 降到這個數以下才廢棄
+    const maxC = pp.maxCities || 12;
     // 城市延續到地名的年代之後（例如上山文化結束了，城市還在）：改用當時合適的地名，舊名留在 formerNames（只改名稱）；
     // 「某地第 n 城」這種暫用名稱，等到有合適的當地地名時改成那個名字（例如後來的長安）
     for (const c of r.cities) {
@@ -464,7 +466,7 @@
       if (p) (c.formerNames || (c.formerNames = [])).push(c.name);
       c.name = nm; c.namedAt = w.year;
     }
-    while (r.cities.length < Math.min(n, 12)) {
+    while (r.cities.length < Math.min(n, maxC)) {
       w.counters.city++;
       const name = A.placeName(w, r);
       r.placeIdx++;
@@ -472,15 +474,18 @@
       r.cities.push(city);
       const first = !w.ancient.firsts.city;
       if (first) w.ancient.firsts.city = { region: r.id, year: w.year };
+      // 「第一座城市」只寫一次；城市全部廢棄後再出現，寫「重新出現城市」（第九輪：耶利哥建城、廢棄、重建都稱第一座）
+      const again = !first && r.cities.length === 1 && r.flags.hadCity;
       if (first || r.cities.length === 1) {
+        r.flags.hadCity = true;
         WS.Events.log(w, ctx, {
-          type: 'city', title: first ? `世界第一座城市：${r.name}的「${name}」` : `${r.name}出現第一座城市「${name}」`, countries: [r.id], level: first ? 3 : 2,
+          type: 'city', title: first ? `世界第一座城市：${r.name}的「${name}」` : again ? `${r.name}重新出現城市「${name}」` : `${r.name}出現第一座城市「${name}」`, countries: [r.id], level: first ? 3 : again ? 1 : 2,
           causes: [`城市人口約 ${Math.round(r.pop.U * 1e6).toLocaleString()} 人（剩餘糧食養活不耕作的人）`, `農業人口比例 ${(A.farmShare(r) * 100).toFixed(0)}%`].concat(r.polity ? [`政體：${w.ancient.polities[r.polity].name}`] : []),
           effects: ['工匠、祭司、商人集中，研究與交流加快']
         });
       }
     }
-    while (r.cities.length > n) {
+    while (r.cities.length > Math.min(keep, maxC)) {
       const c = r.cities.pop();
       r.placeIdx = Math.max(0, r.placeIdx - 1);
       WS.Events.log(w, ctx, { type: 'city', title: `${r.name}的城市「${c.name}」衰落廢棄`, countries: [r.id], level: 2, causes: [`城市人口降到約 ${Math.round(r.pop.U * 1e6).toLocaleString()} 人`, r.fs < 0.97 ? '糧食不足' : '組織瓦解或剩餘減少'] });
@@ -536,17 +541,21 @@
       if (r.polity) continue;
       const dens = r.pop.A / r.area;
       if (!(A.knows(w, r, 'crop_domestication') && A.farmShare(r) >= 0.5 && dens >= pp.chiefdomDensity && A.knows(w, r, 'storage') && A.knows(w, r, 'counting'))) continue;
-      if (!ctx.rng.chance(1 - Math.pow(1 - pp.formChance, dt))) continue;
+      // 已經有城市的地區（例如王國瓦解後）較快重新形成政體，而且直接是城邦或王國（後繼政權；第九輪：鐵器、文字、12 城卻沒有政體）
+      const succ = r.cities.length > 0;
+      if (!ctx.rng.chance(1 - Math.pow(1 - pp.formChance * (succ ? pp.successorMult || 1 : 1), dt))) continue;
       if (A.blocked(w, ctx, 'polity', (o) => o.region === r.id)) continue;
       w.counters.polity++;
       const id = 'P' + String(w.counters.polity).padStart(3, '0');
-      const pol = { id, name: A.nameFor(w, r, 'chiefdom'), type: 'chiefdom', capital: r.id, regions: [r.id], cohesion: 60, founded: w.year, color: r.color };
+      const type0 = succ && r.cities.length >= 3 && A.knows(w, r, 'writing') ? 'kingdom' : succ && A.knows(w, r, 'accounting') ? 'citystate' : 'chiefdom';
+      const pol = { id, name: A.nameFor(w, r, type0), type: type0, capital: r.id, regions: [r.id], cohesion: 60, founded: w.year, color: r.color };
       w.ancient.polities[id] = pol; r.polity = id;
       const first = !w.ancient.firsts.polity;
       if (first) w.ancient.firsts.polity = { region: r.id, year: w.year };
+      if (type0 !== 'chiefdom' && !w.ancient.firsts[type0]) w.ancient.firsts[type0] = { region: r.id, year: w.year };
       WS.Events.log(w, ctx, { type: 'polity', title: `${first ? '世界第一個' : ''}新政體形成：${pol.name}`, countries: [r.id], level: first ? 3 : 2, polity: id,
-        causes: [`農民密度 ${(dens * 1000).toFixed(0)}（門檻 ${(pp.chiefdomDensity * 1000).toFixed(0)}）`, `定居比例 ${(A.farmShare(r) * 100).toFixed(0)}%`, '有儲糧能力，可累積剩餘與分配'],
-        effects: ['親族與村落結成酋邦，首領負責分配剩餘與防衛', '可支持更多城市人口'] });
+        causes: [`農民密度 ${(dens * 1000).toFixed(0)}（門檻 ${(pp.chiefdomDensity * 1000).toFixed(0)}）`, `定居比例 ${(A.farmShare(r) * 100).toFixed(0)}%`, '有儲糧能力，可累積剩餘與分配'].concat(succ ? [`已有 ${r.cities.length} 座城市${A.knows(w, r, 'writing') ? '與文字' : ''}：舊政權瓦解後，城市菁英較快重建政權`] : []),
+        effects: type0 === 'chiefdom' ? ['親族與村落結成酋邦，首領負責分配剩餘與防衛', '可支持更多城市人口'] : [`以既有城市為基礎，直接形成「${T[type0].name}」`] });
     }
     for (const pid of Object.keys(w.ancient.polities).sort()) {
       const pol = w.ancient.polities[pid];
@@ -578,6 +587,7 @@
         for (const rid of pol.regions) for (const [id, kind] of w.ancient.regions[rid].links) {
           if (pol.regions.includes(id) || cands.some((c) => c.id === id)) continue;
           if (kind === 'far' || (kind === 'sea' && !sail)) continue;
+          if (pp.conquerFarmOnly && !A.isFarming(w.ancient.regions[id])) continue;   // 狩獵採集社會無法徵收貢賦，不會被征服
           cands.push(w.ancient.regions[id]);
         }
         let best = null;
@@ -667,7 +677,9 @@
     const farming = A.isFarming(r);
     const pastoral = !farming && k('animal_domestication') && r.arable < 0.15;
     let base;
-    if (k('iron')) base = '鐵器時代';
+    // 金屬時代只用在務農或游牧社會（第九輪：澳洲務農 0%、沒有城市卻標「青銅時代」）；狩獵採集社會從外地取得金屬，仍算狩獵採集
+    if (!farming && !pastoral && share < A.FARM_START) base = k('pottery') || k('plant_management') ? '中石器時代（狩獵採集）' : '舊石器晚期（狩獵採集）';
+    else if (k('iron')) base = '鐵器時代';
     else if (k('bronze')) base = '青銅時代';
     else if (k('copper')) base = '銅石並用時代';
     else if (farming) base = '新石器時代（農業村落）';
@@ -694,13 +706,18 @@
       currency: k('currency')
     };
     const NAMES = { agriculture: '農業', settled: '定居社會', cities: '城市', state: '國家（城邦以上）', tax: '稅收（貢賦）', writing: '文字', metal: '金屬', currency: '貨幣' };
-    if (!silent) for (const c in caps) if (caps[c] && !r.caps[c]) {
+    r.flags.capSeen = r.flags.capSeen || {};
+    if (!silent) for (const c in caps) if (caps[c] && !r.caps[c] && !r.flags.capSeen[c]) {
       // 能力開關第一次打開時記一筆（系統紀錄；重大的另有專屬事件）
       if (['state', 'tax', 'currency', 'agriculture'].includes(c)) WS.Events.log(w, ctx, { type: 'era', title: `${r.name}出現「${NAMES[c]}」`, countries: [r.id], level: c === 'agriculture' || c === 'state' ? 2 : 1, causes: A.capWhy(w, r, c) });
     }
+    for (const c in caps) if (caps[c]) r.flags.capSeen[c] = true;   // 只在第一次出現時記一筆（務農比例在 30% 上下擺盪時不重複；第九輪：尼羅河農業出現三次）
     r.caps = caps;
     const era = A.eraName(w, r);
-    if (r.era && era !== r.era && !silent) WS.Events.log(w, ctx, { type: 'era', title: `${r.name}進入「${era}」`, countries: [r.id], level: 1, causes: [`原本：${r.era}`] });
+    r.flags.eraSeen = r.flags.eraSeen || {};
+    const seen = r.flags.eraSeen[era];
+    r.flags.eraSeen[era] = true;
+    if (r.era && era !== r.era && !silent && !seen) WS.Events.log(w, ctx, { type: 'era', title: `${r.name}進入「${era}」`, countries: [r.id], level: 1, causes: [`原本：${r.era}`] });
     r.era = era;
     r.exchangeMode = caps.currency ? '貨幣交易' : caps.state ? '貢賦與再分配' : caps.settled ? '以物易物' : '互惠與贈與';
   };

@@ -93,6 +93,13 @@
     const L = Events.life(w, c, c.leader);
     return !!L && (w.year > L.died || (w.year === L.died && w.month >= L.diedM));
   };
+  // 退休年齡：依種子在 leaderRetire 範圍內決定（不用亂數）；一月才判斷
+  Events.retires = function (w, c) {
+    const L = Events.life(w, c, c.leader);
+    if (!L || w.month !== 1) return false;
+    const [a, b] = EP(w, 'leaderRetire'), h = WS.hashSeed(String(w.seed) + '|retire|' + c.id + '|' + L.name) >>> 0;
+    return w.year - L.born >= a + (h % (b + 1));
+  };
   // 歷史人物名單裡的人物這時候還在世、而且年紀夠嗎？（不在生卒年表裡的人物不檢查）
   Events.poolOk = function (w, x) {
     const R = Events.realLife(w, x.name);
@@ -104,7 +111,18 @@
     const N = WS.Names;
     if (c.overlord && c.regime === 'colonial' && w.countries[c.overlord]) return N.governor(N.culture(w, w.countries[c.overlord]), key);
     if (c.regime === 'monarchy') return N.monarch(N.culture(w, c), key, c.leader && c.leader.name);
-    return N.person(N.culture(w, c), key);
+    // 同一國不重複用過的名字（第九輪：虛構繼任者同名重複）；換幾次種子還是重複就照用
+    const used = new Set(c.flags.usedNames || []);
+    if (c.leader) used.add(c.leader.name);
+    let name = N.person(N.culture(w, c), key);
+    for (let i = 1; i < 12 && used.has(name); i++) name = N.person(N.culture(w, c), key + '|' + i);
+    return name;
+  };
+  // 用過的領導人名字（虛構人物避免重名，只給 fictionalName 用）
+  Events.noteName = function (c, name) {
+    const a = c.flags.usedNames || (c.flags.usedNames = []);
+    if (!a.includes(name)) a.push(name);
+    if (a.length > 60) a.shift();
   };
 
   Events.changeLeader = function (w, c, reason, ctx, parent, preferred) {
@@ -125,6 +143,7 @@
     let fictional = false;
     if (!(contest && contest.won) && !preferred && pick >= 0) { nl = c.leaderPool.splice(pick, 1)[0]; fromPool = true; }
     else if (!nl) { nl = { name: Events.fictionalName(w, c), fictional: true, comp: 0.35 + ctx.rng.next() * 0.4, aggr: 0.2 + ctx.rng.next() * 0.6, reform: 0.2 + ctx.rng.next() * 0.6 }; fictional = true; }
+    if (c.leader) Events.noteName(c, c.leader.name);
     c.leader = Object.assign({ since: w.tick }, nl);
     delete c.leader.born; delete c.leader.died; delete c.leader.diedM; delete c.leader.lifeSrc;
     Events.life(w, c, c.leader);
@@ -142,15 +161,21 @@
 
   Events.changeRegime = function (w, c, to, title, causes, ctx, parent, extra) {
     const from = U().regime(w, c.regime).name;
+    const oldName = c.name;
     c.regime = to;
     c.regimeSince = w.year; // 只給畫面顯示「這個制度從哪一年起」，引擎不讀
     const R = U().regime(w, to);
+    // 國名就是王朝名稱的國家（鄂圖曼）：君主制結束後改用新國名（只改名稱，不影響任何數值）
+    const rn = (WS.Data.republicNames || {})[c.id];
+    if (rn && !['monarchy', 'constitutional'].includes(to) && c.name !== rn) { c.formerName = c.name; c.name = rn; }
     c.regimeLabel = c.name + '（' + R.name + '）';
     const ev = Events.log(w, ctx, Object.assign({
-      type: 'regime', title: `${c.name}制度轉變：${title}`, countries: [c.id], level: 3, parent, major: c.id === w.focus,
+      // 標題寫出從什麼制度改成什麼（第九輪：俄國兩次「政治改革完成」看起來像重複觸發）
+      type: 'regime', title: from === R.name ? `${oldName}政權更替：${title}（仍是${R.name}）` : `${oldName}制度轉變：${title}（${from} → ${R.name}）`, countries: [c.id], level: 3, parent, major: c.id === w.focus,
       text: `政治制度由「${from}」轉為「${R.name}」。`, causes
     }, extra || {}));
     if (R.planned && w.rules.capitalism !== false) ev.effects.push('改採計畫經濟，投資由國家分配');
+    if (c.name !== oldName) ev.effects.push(`國名由「${oldName}」改為「${c.name}」`);
     return ev;
   };
 
@@ -329,8 +354,127 @@
         if (U().regime(w, c.regime).elections && ctx.rng.chance(0.5)) Events.changeLeader(w, c, '示威迫使政府下台', ctx, ev.id);
         return ['穩定度 −4', '社會衝突 +3'];
       }
+    },
+    // ===== 國際危機（第九輪試玩：塞拉耶佛事件被跳過後，世界就再也沒有戰爭）=====
+    // 有擴張野心或軍事優勢的國家，會和鄰近的對手發生邊界、殖民地、勢力範圍的危機。危機只留下「歷史記憶」讓關係惡化，
+    // 盟國也會跟著選邊；要不要開戰仍由各國 AI 依關係與軍力自己判斷（政策「發動戰爭」），不強制、不照史實年份。
+    {
+      id: 'crisis', type: 'conditional', name: '國際危機', cooldown: 24, ownRng: true,
+      target(w, c) { return Events.crisisTarget(w, c); },
+      check: (w, c) => {
+        const t = Events.crisisTarget(w, c);
+        const T = t && w.countries[t.id];
+        return cond([
+          [w.rules.war !== false && w.rules.states !== false, '世界允許國家間的衝突'],
+          [!c.overlord, '有自主的外交（不是殖民地或保護國）'],
+          [!c.flags.atWar, '目前沒有在打仗'],
+          [!!t, t ? `鄰近的對手：${T.name}（關係 ${t.r.rel.toFixed(0)}，首都相距約 ${(Math.round(WS.Diplomacy.distance(c, T) / 100) * 100).toLocaleString('en-US')} 公里）` : '附近沒有關係緊張的對手'],
+          [!!t && (c.goal === 'expand' || c.mil.power > T.mil.power * EP(w, 'crisisPowerRatio')), t ? (c.goal === 'expand' ? '國家目標是擴張' : `軍事能力是對方的 ${(c.mil.power / Math.max(1e-6, T.mil.power)).toFixed(1)} 倍`) : '有擴張野心或軍事優勢']
+        ]);
+      },
+      prob: (w, c) => {
+        const t = Events.crisisTarget(w, c);
+        if (!t) return 0;
+        return EP(w, 'crisisBase') * Math.min(2, 1 + Math.max(0, -t.r.rel - 10) / 30) * (0.5 + c.leader.aggr) * (0.5 + t.near);
+      },
+      apply(w, c, ctx, ev) {
+        const t = Events.crisisTarget(w, c), T = w.countries[t.id];
+        // 關係已經很差時，新的危機加深的敵意較少（避免危機一再疊加，敵意無限擴大）
+        const fl = EP(w, 'crisisFloor'), room = U().clamp((t.r.rel - fl) / (EP(w, 'crisisRelation') - fl), 0.2, 1);
+        const m = Math.round(EP(w, 'crisisMemory') * room), side = Math.round(EP(w, 'crisisAllyMemory') * room);
+        WS.Diplomacy.remember(w, c.id, T.id, -m, `${c.name}與${T.name}的國際危機`);
+        ev.title = `${c.name}與${T.name}爆發國際危機`;
+        ev.countries = [c.id, T.id];
+        const out = [`${c.name}與${T.name}的關係惡化（留下 −${m} 的歷史記憶，每年淡化 ${Math.round((1 - w.params.diplomacy.memoryDecay) * 100)}%）`];
+        const allies = [];
+        for (const x of U().ids(w)) {
+          if (x === c.id || x === T.id) continue;
+          if (!side) break;
+          if (U().relation(w, x, T.id).alliance && !U().relation(w, x, c.id).alliance) { WS.Diplomacy.remember(w, x, c.id, -side, `支持盟國${T.name}`); allies.push(w.countries[x].name); }
+          else if (U().relation(w, x, c.id).alliance && !U().relation(w, x, T.id).alliance) { WS.Diplomacy.remember(w, x, T.id, -side, `支持盟國${c.name}`); allies.push(w.countries[x].name); }
+        }
+        if (allies.length) out.push(`盟國跟著選邊：${allies.slice(0, 4).join('、')}${allies.length > 4 ? ` 等 ${allies.length} 國` : ''}`);
+        c.pol.support = U().clamp(c.pol.support + 2, 0, 100); U().cause(c, 'support', '國際危機中的民族情緒', 2);
+        out.push('會不會演變成戰爭，由各國依關係與軍力自行判斷（不強制）');
+        return out;
+      }
+    },
+    // ===== 金融恐慌（第九輪試玩：1929 年前後的經濟大恐慌完全沒有對應）=====
+    // 市場經濟連續幾年景氣過熱（GDP 年成長超過門檻）後，可能發生金融恐慌：資本毀損、投資信心崩落幾年；
+    // 經濟規模越大，越會經由貿易蔓延到往來密切的國家。不照史實年份，什麼時候、在哪裡發生由模擬決定。
+    {
+      id: 'panic', type: 'conditional', name: '金融恐慌', cooldown: 96, ownRng: true,
+      check: (w, c) => cond([
+        [w.rules.currency !== false, '存在貨幣與金融市場'],
+        [!WS.Economy.isPlanned(c, w), '市場經濟（計畫經濟沒有股市與民間信用）'],
+        [(c.econ.market ?? 0.6) >= EP(w, 'panicMinMarket'), `市場化程度 ${((c.econ.market ?? 0.6) * 100).toFixed(0)}%`],
+        [(c.econ.boomYears || 0) >= EP(w, 'panicMinBoom'), `景氣連續 ${c.econ.boomYears || 0} 年過熱（GDP 年成長超過 ${(EP(w, 'panicBoomGrowth') * 100).toFixed(0)}%）`]
+      ]),
+      prob: (w, c) => EP(w, 'panicBase') * (1 + ((c.econ.boomYears || 0) - EP(w, 'panicMinBoom'))) * (0.5 + c.econ.openness),
+      apply(w, c, ctx, ev) { return Events.panic(w, c, ctx, ev); }
     }
   ];
+
+  // 國際危機的對象：鄰近、關係緊張、沒有同盟、沒有在打仗、不是同一個帝國（宗主國與屬地）
+  Events.crisisTarget = function (w, c) {
+    const near0 = EP(w, 'crisisNear');
+    let best = null;
+    for (const id of U().ids(w)) {
+      if (id === c.id) continue;
+      const T = w.countries[id], r = U().relation(w, c.id, id);
+      if (!r || r.war || r.alliance || WS.Diplomacy.sameEmpire(c, T) || (r.truceUntil || 0) > w.tick) continue;
+      if (r.rel >= EP(w, 'crisisRelation')) continue;
+      const near = WS.Diplomacy.proximity(w, c, T);
+      if (near < near0) continue;
+      const score = -r.rel + 40 * near;
+      if (!best || score > best.score || (score === best.score && id < best.id)) best = { id, r, near, score };
+    }
+    return best;
+  };
+
+  // 金融恐慌：發生國的工業與服務業資本毀損、投資信心崩落；經由貿易蔓延（大經濟體影響大）
+  Events.panic = function (w, c, ctx, ev) {
+    const u = U(), ids = u.ids(w);
+    const worldGdp = ids.reduce((s, id) => s + Math.max(0, w.countries[id].econ.gdp), 0);
+    const share = c.econ.gdp / Math.max(1e-6, worldGdp);
+    const boom = c.econ.boomYears || 0;
+    const shock = Math.min(EP(w, 'panicShockMax'), EP(w, 'panicShock') * (1 + 0.15 * (boom - EP(w, 'panicMinBoom'))));
+    const hit = (X, s, why) => {
+      for (const k of ['ind', 'serv']) X.econ.sec[k].K *= 1 - s;
+      X.flags.capShock = why;
+      X.econ.slump = Math.max(X.econ.slump || 0, Math.min(1, s / EP(w, 'panicShock')));
+      X.econ.boomYears = 0;
+      const ds = Math.round(s * EP(w, 'panicStability') * 10) / 10;
+      X.pol.stability = u.clamp(X.pol.stability - ds, 0, 100); u.cause(X, 'stability', why, -ds);
+      X.pol.support = u.clamp(X.pol.support - ds, 0, 100); u.cause(X, 'support', why, -ds);
+    };
+    hit(c, shock, '金融恐慌');
+    const out = [`工業與服務業資本毀損 ${(shock * 100).toFixed(1)}%`, `投資信心崩落，之後幾年投資減少（每年恢復約 ${Math.round(EP(w, 'panicRecover') * 100)}%）`, '經濟衰退會推高失業'];
+    ev.causes.push(`${c.name}經濟占世界 ${(share * 100).toFixed(1)}%：規模越大，越會經由貿易蔓延`);
+    const spread = [];
+    for (const id of ids) {
+      if (id === c.id) continue;
+      const X = w.countries[id], r = u.relation(w, c.id, id);
+      if (!r || r.war || WS.Economy.isPlanned(X, w)) continue;
+      const s = shock * u.clamp((r.trade - EP(w, 'panicTradeFloor')) * EP(w, 'panicContagion'), 0, EP(w, 'panicContagionMax')) * Math.min(1, share * EP(w, 'panicSizeScale'));
+      if (s < EP(w, 'panicMinSpread')) continue;
+      hit(X, s, `${c.name}金融恐慌蔓延`);
+      spread.push([X.name, s, id]);
+    }
+    spread.sort((a, b) => b[1] - a[1]);
+    if (spread.length) {
+      out.push(`經由貿易蔓延到 ${spread.length} 國：${spread.slice(0, 5).map(([n, s]) => `${n}（資本 −${(s * 100).toFixed(1)}%）`).join('、')}${spread.length > 5 ? `；其餘 ${spread.length - 5} 國影響較小` : ''}`);
+      const big = spread.length >= EP(w, 'panicGlobalCount') && share >= EP(w, 'panicGlobalShare'); // 大經濟體的恐慌、蔓延很廣，才稱為世界經濟危機
+      const e2 = Events.log(w, ctx, {
+        type: 'conditional', title: big ? `${c.name}金融恐慌演變成世界經濟危機` : `${c.name}金融恐慌蔓延到 ${spread.length} 國`, countries: [c.id].concat(spread.map((x) => x[2])), level: big ? 3 : 2,
+        major: spread.some((x) => x[2] === w.focus) && big, parent: ev.id,
+        causes: [`${c.name}經濟占世界 ${(share * 100).toFixed(1)}%`, '和它貿易往來越密切的國家，受到的衝擊越大'],
+        effects: spread.slice(0, 8).map(([n, s]) => `${n}：工業與服務業資本 −${(s * 100).toFixed(1)}%，投資信心下降`)
+      });
+      if (e2) e2.panicSpread = true;
+    }
+    return out;
+  };
 
   // ---- 原子彈（2026-11-25）----
   // 戰時、有足夠科研能力的國家可能推動原子彈計畫（另外撥出的研究，不影響一般科技研究、不用亂數）；
@@ -507,7 +651,8 @@
         const chk = def.check(w, c);
         if (!chk.ok) continue;
         const p = typeof def.prob === 'function' ? def.prob(w, c) : def.prob;
-        if (!ctx.rng.chance(p)) continue;
+        // 後來加入的事件（國際危機、金融恐慌）用獨立的種子雜湊判定，不打亂原本亂數的順序（可重現，不用 Math.random）
+        if (def.ownRng ? !(((WS.hashSeed(String(w.seed) + '|' + def.id + '|' + id + '|' + w.tick) >>> 0) / 4294967296) < p) : !ctx.rng.chance(p)) continue;
         c.cool[def.id] = w.tick + (def.cooldown || 12);
         const ov = WS.WhatIf ? WS.WhatIf.take(w, (o) => o.kind === 'event' && o.defId === def.id && o.country === id) : null;
         if (ov && ov.action === 'block') {
@@ -544,6 +689,10 @@
           c.pol.legitimacy = u.clamp(c.pol.legitimacy - 3, 0, 100);
           Events.changeLeader(w, c, why + '，由繼承人即位', ctx, null, { name: Events.fictionalName(w, c), fictional: true, comp: 0.3 + ctx.rng.next() * 0.4, aggr: 0.3 + ctx.rng.next() * 0.4, reform: 0.2 + ctx.rng.next() * 0.5 });
         } else Events.changeLeader(w, c, why, ctx);
+      } else if (c.regime !== 'monarchy' && c.regime !== 'colonial' && Events.retires(w, c)) {
+        // 年事已高的領導人退休（第九輪：徐世昌 82 歲仍在任）；君主在位到過世，殖民地總督依任期改派
+        const L = c.leader;
+        Events.changeLeader(w, c, `${L.name}年事已高（${w.year - L.born} 歲），退休交出權力`, ctx);
       } else if (c.regime === 'colonial' && c.overlord && w.tick - c.leader.since >= EP(w, 'governorTerm')) {
         // 殖民地總督任期屆滿，由宗主國改派
         Events.changeLeader(w, c, `總督任期屆滿（${Math.round((w.tick - c.leader.since) / 12)} 年），由${w.countries[c.overlord] ? w.countries[c.overlord].name : '宗主國'}改派`, ctx);

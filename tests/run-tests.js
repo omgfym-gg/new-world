@@ -1074,8 +1074,8 @@ test('未來：相同種子 → 同樣的結局與年份；結局後世界停止
   assert.ok(ev && ev.type === 'ending' && ev.causes.length, '結局寫成事件並附原因');
 });
 test('未來：災難的死亡寫進因果帳；「如果？」可以阻止災難，原世界不變', () => {
-  // 種子 h4：2024 年核危機升級（2026-12 領導人改依壽命更替後，原本的 h7 在 2038 年前不再有核危機）
-  const e = runTo(makeG('h4'), 2025);
+  // 種子 h26：2021 年德法核子交火（2026-12 第九輪加入國際危機與金融恐慌後世界線改變，原本的 h4 不再有早期核危機）
+  const e = runTo(makeG('h26'), 2025);
   const w = e.world;
   const cat = w.events.find((x) => x.type === 'catastrophe');
   assert.ok(cat, '2025 年前發生一場災難（核危機）');
@@ -1797,7 +1797,7 @@ test('第五輪複測：俄國社會主義革命由列寧接任、為什麼頁�
   assert.ok(/classList\.toggle\('top'/.test(app) && /\.toast\.top \{/.test(css), '提示條避開剛按的地方');
   assert.ok(/\.modal \{ padding-top: var\(--topbar-h/.test(css), '視窗不蓋住頂部列');
   assert.ok(/cmpSaves/.test(app) && /\(s\.era \|\| 'modern'\) === \(w\.era \|\| 'modern'\)/.test(app), '比較存檔只列同時代、不重複');
-  assert.ok(/年淨遷移 \$\{fix2\(/.test(app), '遷移不寫 -0.00');
+  assert.ok(/年淨遷移 \$\{U\.sgnPop\(/.test(app) && WS.util.sgnPop(-0.00001) === "0 萬", "遷移不寫 -0.00");
   assert.ok(/'國家模式'\], \['global', '全球模式'\]/.test(app), '模式按鈕寫清楚是模式');
 });
 
@@ -1808,7 +1808,7 @@ test('第六輪複測：「如果？」百分比用顯示值計算、舊存檔�
   assert.strictEqual(WI.pctText(WI.pctShown(514.4, 518.6, 'pop')), '+1.0%');
   assert.strictEqual(WI.pctText(WI.pctShown(298.24, 325.06, 'gdp')), '+9.0%');
   assert.strictEqual(WI.shown.gdp(2965), 2970, '兆以上四捨五入到 0.01 兆');
-  assert.strictEqual(WI.shown.pop(51.234), 51.2, '百萬以下一位小數');
+  assert.strictEqual(WI.shown.pop(51.234), 51.23, '一億以下寫「萬」：5,123 萬＝51.23 百萬');
   const H = WS.History;
   const t = H.displayText('中國人口 435 百萬（+0.4%），GDP 230（-3.1%），政治穩定 45（-0）。');
   assert.strictEqual(t, '中國人口 4.35 億（+0.4%），GDP 2,300 億（-3.1%），政治穩定 45（0.0）。', t);
@@ -1934,6 +1934,72 @@ test('第八輪複測：「影響最大」和比較表同一個數字、舊事�
   const sg = eval('(' + /const sg = (\(v, d = 1\) => \{[^\n]*\});/.exec(app)[1] + ')');
   assert.strictEqual(sg(-0.004), '0.0'); assert.strictEqual(sg(-0.2, 0), '0'); assert.strictEqual(sg(-0.001, 2), '0.00'); assert.strictEqual(sg(0.26), '+0.3'); assert.strictEqual(sg(-1.26), '-1.3');
   assert.ok(!/sg\(dS, 0\)/.test(app), '穩定度年變化也是一位小數');
+});
+
+test('第九輪試玩：歷史分歧後仍有替代衝突（國際危機、盟國參戰、金融恐慌）、領導人退休、改制後國名、虛構人物不重名、換國家的歷史紀錄、人口單位、遠古修正', () => {
+  const fs = require('fs'), path = require('path');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const U = WS.util, E = WS.Events;
+  // 1. 新的條件事件：國際危機與金融恐慌（用自己的種子雜湊，不打亂主亂數）
+  const crisis = E.defs.find((d) => d.id === 'crisis'), panic = E.defs.find((d) => d.id === 'panic');
+  assert.ok(crisis && crisis.ownRng && panic && panic.ownRng, '國際危機、金融恐慌是條件事件且不用主亂數');
+  const e = new WS.WorldEngine(); e.create({ mode: 'country', focus: 'CHN', scenario: '1911w', seed: 'b' });
+  e.advance(12 * 27, { stopOnMajor: false });
+  const w = e.world;
+  const wars = w.events.filter((x) => x.type === 'war' && x.warPair);
+  assert.ok(wars.length >= 2, '1911–1938 不只一場戰爭：' + wars.map((x) => x.y + x.title).join('、'));
+  assert.ok(w.events.some((x) => x.defId === 'crisis'), '有國際危機');
+  for (const x of w.events.filter((x) => x.defId === 'crisis')) assert.ok(x.countries.length === 2 && x.countries.every((id) => w.countries[id]), '國際危機記下兩國');
+  // 制度轉變事件完整（第九輪修正前曾漏掉 countries）並寫出從什麼制度改成什麼
+  const reg = w.events.filter((x) => x.type === 'regime');
+  assert.ok(reg.length && reg.every((x) => x.countries && x.countries[0] && x.level === 3), '制度轉變事件有國家與等級');
+  assert.ok(reg.every((x) => /（.+ → .+）$|（仍是.+）$/.test(x.title)), '標題寫出制度前後');
+  // 2. 金融恐慌：資本毀損、經濟蔓延寫進因果帳
+  const p = new WS.WorldEngine(); p.create({ mode: 'global', scenario: '1911w', seed: 'p9' });
+  const pw = p.world, us = pw.countries.USA;
+  us.econ.boomYears = 6;
+  const k0 = us.econ.sec.ind.K, ev = { causes: [], effects: [] };
+  const out = E.panic(pw, us, { rng: new WS.RNG(1), major: [] }, ev);
+  assert.ok(us.econ.sec.ind.K < k0 && us.econ.slump > 0 && us.econ.boomYears === 0, '恐慌毀損資本、投資信心下降');
+  assert.ok(out.some((t) => /經由貿易蔓延/.test(t)), '美國的恐慌經由貿易蔓延：' + out.join('；'));
+  // 3. 領導人年事已高退休（非君主、非殖民地）
+  const r = new WS.WorldEngine(); r.create({ mode: 'global', scenario: '1911w', seed: 'r9' });
+  const rw = r.world, chn = rw.countries.CHN;
+  chn.regime = 'republic'; chn.leader = { name: '測試人物', since: 0, born: rw.year - 90, died: rw.year + 5, diedM: 6 };
+  rw.month = 1;
+  const L = E.life(rw, chn, chn.leader);
+  assert.ok(L && E.retires(rw, chn), '90 歲的總統會退休');
+  chn.leader.born = rw.year - 60; assert.ok(!E.retires(rw, chn), '60 歲不退休');
+  // 4. 改制後國名：鄂圖曼成為共和國改稱土耳其
+  const ott = rw.countries.OTT;
+  const ev2 = E.changeRegime(rw, ott, 'republic', '測試', [], { rng: new WS.RNG(2), major: [] });
+  assert.strictEqual(ott.name, '土耳其'); assert.strictEqual(ott.formerName, '鄂圖曼');
+  assert.ok(ev2.effects.some((t) => /國名由「鄂圖曼」改為「土耳其」/.test(t)), '寫出國名改變');
+  // 5. 虛構人物不重名
+  const bra = rw.countries.BRA || rw.countries[U.ids(rw).find((id) => rw.countries[id].regime !== 'monarchy' && rw.countries[id].regime !== 'colonial')];
+  const seen = new Set();
+  for (let i = 0; i < 6; i++) { const n = E.fictionalName(rw, bra); assert.ok(!seen.has(n), '虛構人物不重名：' + n); seen.add(n); E.noteName(bra, n); bra.flags.leaderTerm = (bra.flags.leaderTerm || 0) + 1; }
+  // 6. 換觀察國後的歷史紀錄依觀察的國家重寫
+  const yt = WS.History.yearText(w, 'JPN', 1920);
+  assert.ok(yt && yt.startsWith(w.countries.JPN.name + '人口'), '可以替別國寫年度紀錄');
+  assert.ok(/History\.yearText\(/.test(app), '畫面用 yearText 重寫');
+  // 7. 人口單位：億與萬，不混用百萬
+  assert.strictEqual(U.fmtPop(430.4), '4.30 億'); assert.strictEqual(U.fmtPop(2.5), '250 萬'); assert.strictEqual(U.fmtPop(0.4), '40.0 萬');
+  assert.ok(/人均 GDP<small class="sub">美元<\/small>/.test(app), '人均 GDP 寫單位');
+  // 8. 遠古：起始人口依種子不同、城市不再反覆「第一座」、農業只記一次、不征服採集地區
+  const a1 = new WS.WorldEngine(); a1.create({ mode: 'global', scenario: 'bc10000', seed: 'x1' });
+  const a2 = new WS.WorldEngine(); a2.create({ mode: 'global', scenario: 'bc10000', seed: 'x2' });
+  const R1 = a1.world.ancient.regions, R2 = a2.world.ancient.regions;
+  assert.ok(Object.keys(R1).some((id) => Math.abs(R1[id].pop.F - R2[id].pop.F) > 1e-6), '不同種子的起始人口不同');
+  while (a1.world.year < 600) a1.advanceYears(200, { stopOnMajor: false });
+  const aw = a1.world;
+  const firstCity = aw.events.filter((x) => /第一座城市/.test(x.title));
+  const byRegion = {};
+  for (const x of firstCity) { const k = x.title; byRegion[k] = (byRegion[k] || 0) + 1; }
+  assert.ok(Object.values(byRegion).every((n) => n === 1), '同一地區的「第一座城市」只記一次');
+  const agri = aw.events.filter((x) => /農業|作物馴化/.test(x.title) && /開始/.test(x.title));
+  const agriKey = agri.map((x) => x.title);
+  assert.strictEqual(new Set(agriKey).size, agriKey.length, '同一則農業起源不重複');
 });
 
 // ---------- 輸出 ----------

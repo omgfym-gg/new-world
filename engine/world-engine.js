@@ -24,11 +24,13 @@
       const conf = WS.Rules.conflicts(Object.assign({}, WS.util.clone(Object.fromEntries(Object.entries(WS.Data.rules).map(([k, d]) => [k, d.default]))), setup.rules || {}));
       if (conf.length) throw new Error('世界規則互相衝突：' + conf.map((c) => c.text).join(' '));
       this.w = WS.State.createWorld(setup);
+      WS.Diplomacy.noteAllAbbr(this.w);
       this.snapshots = [{ year: this.w.year, month: this.w.month, tick: this.w.tick, json: JSON.stringify(this.w) }];
       return this.w;
     }
     load(obj) {
       this.w = WS.Save.migrate(obj);
+      if (WS.Diplomacy && WS.Diplomacy.noteAllAbbr) WS.Diplomacy.noteAllAbbr(this.w);
       this.snapshots = [{ year: this.w.year, month: this.w.month, tick: this.w.tick, json: JSON.stringify(this.w) }];
       return this.w;
     }

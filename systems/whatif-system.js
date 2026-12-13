@@ -51,8 +51,13 @@
         add(won ? 'fail' : 'success', won ? `如果${cn}革命失敗` : `如果${cn}革命成功`, { kind: 'event', defId: e.defId, country: cid });
         if (won) add('block', `如果${cn}沒有爆發革命`, { kind: 'event', defId: e.defId, country: cid });
       } else {
-        add('block', e.defId === 'atomicbomb' ? `如果${cn}沒有投下原子彈` : `如果${cn}沒有發生${d.name}`, { kind: 'event', defId: e.defId, country: cid });
+        add('block', e.defId === 'atomicbomb' ? `如果${cn}沒有投下原子彈` : e.defId === 'crisis' && e.countries[1] ? `如果${cn}沒有和${nameOf(w, e.countries[1])}爆發國際危機` : `如果${cn}沒有發生${d.name}`, { kind: 'event', defId: e.defId, country: cid });
       }
+    }
+    // 由可改寫的事件直接造成的後續（例如示威迫使政府下台的領導人更替、金融恐慌的蔓延）：改寫它的源頭事件（第九輪：示威事件沒有「如果？」）
+    if (!out.length && e.parent && !e._wiParent) {
+      const p = w.events.find((x) => x.id === e.parent);
+      if (p && p.type === 'conditional' && p.defId) return WhatIf.options(w, Object.assign({}, p, { _wiParent: true }));
     }
     return out;
   };
@@ -254,7 +259,7 @@
       const mag = both ? Math.max(pg, pp) : null;
       const score = !both ? 1000 : mag / 100 + (a.regime !== b.regime ? 1e-4 : 0) + Math.abs(a.stability - b.stability) / 1e7;
       return { id, name: (a || b).name, orig: a, alt: b, score, mag, regimeChanged: !!both && a.regime !== b.regime };
-    }).filter(Boolean).sort((x, y) => y.score - x.score);
+    }).filter(Boolean).sort((x, y) => (x.mag == null) !== (y.mag == null) ? (x.mag == null ? -1 : 1) : x.mag !== y.mag && x.mag != null ? y.mag - x.mag : y.score - x.score); // 先比幅度，相同才看制度與穩定度
 
     const sum = (w, f) => u.ids(w).reduce((s, id) => s + f(w.countries[id]), 0);
     const world = {
@@ -340,10 +345,10 @@
     if (/^-?0\.0$/.test(s)) return '0.0%';
     return (x > 0 ? '+' : '') + s + '%';
   };
-  // 畫面上顯示的（四捨五入後的）數值：人口 5.19 億＝519 百萬、GDP 3,251 億＝325.1 十億、2.97 兆＝2,970 十億。
+  // 畫面上顯示的（四捨五入後的）數值：人口 5.19 億＝519 百萬、5,123 萬＝51.23 百萬、GDP 3,251 億＝325.1 十億、2.97 兆＝2,970 十億。
   // 百分比用這兩個顯示值計算，玩家拿畫面上的兩個數字自己算會得到同樣的結果
   WhatIf.shown = {
-    pop: (p) => (p >= 100 ? Math.round(p) : Math.round(p * 10) / 10),
+    pop: (p) => (p >= 100 ? Math.round(p) : p >= 1 ? Math.round(p * 100) / 100 : Math.round(p * 1000) / 1000),
     gdp: (g) => (g * 10 >= 10000 ? Math.round(g / 10) * 10 : Math.round(g * 10) / 10)
   };
   WhatIf.pctShown = function (a, b, kind) {

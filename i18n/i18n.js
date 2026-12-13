@@ -274,6 +274,8 @@
   }
   // 由國名第一個字組成的簡稱（例如國際組織「法英俄合作組織」）：逐字找出對應的國名再翻譯
   function abbrChars(raw) {
+    const known = root.WS && root.WS.orgAbbr && root.WS.orgAbbr[raw];
+    if (known) return known.map((n) => I.tx(n)).join('–');
     const D = root.WS && root.WS.Data && root.WS.Data.scenarios;
     if (!D) return null;
     const names = [];
@@ -283,6 +285,8 @@
     return parts.join('–');
   }
   function abbr(raw) {
+    const known = root.WS && root.WS.orgAbbr && root.WS.orgAbbr[raw];
+    if (known) return known.map((n) => I.tx(n)).join('–');
     const names = [];
     const D = root.WS && root.WS.Data && root.WS.Data.scenarios;
     if (D) for (const sc of Object.values(D)) for (const c of sc.countries || []) names.push(c.name);
@@ -395,6 +399,7 @@
     const [sh, nums] = shape(s);
     const out = trShape(sh, 0);
     let r = gdpWord(fmtMonth(out.replace(tokRe, (m, i) => { const n = nums[+i]; return n ? fmtNum(n[0], n[1], I.lang) : m; }), I.lang));
+    if (I.lang === 'en') r = r.replace(/(^|[^\d.,])1 (region|countr|cit|polit|war|event)(ies|s)\b/g, (m, a, b) => a + '1 ' + b + (b === 'countr' || b === 'cit' || b === 'polit' ? 'y' : '')); // 英文單數：1 regions → 1 region
     if (I.misses && I.lang === 'en' && HAN.test(r)) I.misses.add(s); // 檢查工具用：記下沒翻完的句子
     return r;
   };

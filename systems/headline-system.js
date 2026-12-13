@@ -24,7 +24,7 @@
     const share = WS.Events.share(w, { countries });
     return q.headlineSmallMult + (1 - q.headlineSmallMult) * Math.min(1, share / q.headlineBigShare);
   }
-  const CONDITIONAL = { revolution: 3, coup: 2.8, secession: 3, independence: 3, warlordism: 2.6, reunification: 2.6, democratization: 2.6, famine: 2.2, debt_crisis: 2, protest: 1.2 };
+  const CONDITIONAL = { crisis: 2.2, panic: 2.6, revolution: 3, coup: 2.8, secession: 3, independence: 3, warlordism: 2.6, reunification: 2.6, democratization: 2.6, famine: 2.2, debt_crisis: 2, protest: 1.2 };
 
   const pct = (a, b) => (b ? (a / b - 1) * 100 : 0);
   const sg = (v, d = 1) => { const t = v.toFixed(d); return /^-?0(\.0+)?$/.test(t) ? t.replace('-', '') : (v > 0 ? '+' : '') + t; };
@@ -86,10 +86,10 @@
       if (Math.abs(dp) >= p.headlinePopPct) {
         const why = Headlines.topCauses(c, 'population', y, 2, Math.sign(dp));
         out.push({
-          kind: 'metric', kicker: '人口', countries: [id], why: why.map((r) => `${r.name}${r.sub ? '（' + r.sub + '）' : ''} ${sg(r.v, 2)} 百萬`),
+          kind: 'metric', kicker: '人口', countries: [id], why: why.filter((r) => Math.abs(r.v) >= 0.005).map((r) => `${r.name}${r.sub ? '（' + r.sub + '）' : ''} ${sg(r.v * 100, 0)} 萬`),
           metric: 'population', cid: id, score: 1 + Math.abs(dp) / p.headlinePopPct,
           title: `${c.name}人口一年${dp < 0 ? '減少' : '增加'} ${Math.abs(dp).toFixed(1)}%`,
-          lead: `由 ${WS.util.fmt(v('pop', 1))} 百萬變為 ${WS.util.fmt(v('pop', 0))} 百萬。`
+          lead: `由 ${WS.util.fmtPop(v('pop', 1))} 變為 ${WS.util.fmtPop(v('pop', 0))}。`
         });
       }
       const dg = pct(v('gdp', 0), v('gdp', 1));
@@ -104,8 +104,9 @@
         out.push({
           kind: 'metric', kicker: '經濟', countries: [id], metric: 'gdp', cid: id, score: 1 + Math.abs(dg) / p.headlineGdpPct,
           title: `${c.name}經濟一年${dg < 0 ? '萎縮' : '成長'} ${Math.abs(dg).toFixed(1)}%`,
-          lead: `GDP 由 ${WS.util.fmt(v('gdp', 1))} 變為 ${WS.util.fmt(v('gdp', 0))}（十億國際元）。`,
-          why: (top.length ? top.map(([k, x]) => `${k} ${sg(x, 1)}`) : why.slice(0, 2).map((r) => `${r.name} ${sg(r.v, 1)}`))
+          lead: `GDP 由 ${WS.util.fmtGdp(v('gdp', 1))} 變為 ${WS.util.fmtGdp(v('gdp', 0))}。`,
+          // GDP 因果帳的單位是十億：寫成「億」（和畫面其他地方一致），四捨五入是 0 的原因不列
+          why: (top.length ? top.map(([k, x]) => [k, x]) : why.slice(0, 2).map((r) => [r.name, r.v])).filter(([, x]) => Math.round(x * 10) !== 0).map(([k, x]) => `${k} ${sg(x * 10, 0)} 億`)
         });
       }
       const ds = v('stability', 0) - v('stability', 1);
@@ -159,12 +160,12 @@
   const CD = (e, ids) => e.type === 'conditional' && ids.includes(e.defId);
   Headlines.GROUPS = [
     { k: 'crisis', name: '災難與危機', icon: '⚠', test: (e) => e.type === 'catastrophe' || e.type === 'ending' || (e.type === 'future' && e.crisis) },
-    { k: 'war', name: '戰爭與和平', icon: '⚔', test: (e) => e.type === 'war' },
+    { k: 'war', name: '戰爭與和平', icon: '⚔', test: (e) => e.type === 'war' || CD(e, ['crisis']) },
     { k: 'unrest', name: '革命、政變與動盪', icon: '✊', test: (e) => CD(e, ['revolution', 'coup', 'warlordism', 'protest', 'secession']) },
     { k: 'nation', name: '新國家、獨立與統一', icon: '⚑', test: (e) => e.type === 'newcountry' || CD(e, ['independence', 'reunification']) || (e.type === 'system' && /不再存在/.test(e.title)) },
     { k: 'regime', name: '制度改革', icon: '⚖', test: (e) => e.type === 'regime' || e.type === 'newregime' || CD(e, ['democratization']) },
     { k: 'leader', name: '領導人更替', icon: '♟', test: (e) => e.type === 'leader' },
-    { k: 'food', name: '饑荒、旱災與經濟危機', icon: '❀', test: (e) => e.type === 'conditional' && (CD(e, ['famine', 'debt_crisis']) || !e.defId) },
+    { k: 'food', name: '饑荒、旱災與經濟危機', icon: '❀', test: (e) => e.type === 'conditional' && (CD(e, ['famine', 'debt_crisis', 'panic']) || !e.defId) },
     { k: 'world', name: '國際與歷史', icon: '◎', test: (e) => ['organization', 'historical', 'historical-missed', 'diplomacy'].includes(e.type) },
     { k: 'future', name: '未來', icon: '✧', test: (e) => e.type === 'future' },
     { k: 'tech', name: '率先發明', icon: '✦', test: (e) => e.type === 'tech' && e.level >= 2 },
