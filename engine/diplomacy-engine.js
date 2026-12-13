@@ -3,6 +3,15 @@
 (function (root) {
   const WS = (root.WS = root.WS || {});
   const Dip = (WS.Diplomacy = {});
+  // 組織名稱用成員國名的第一個字組成（「法英俄合作組織」）。翻譯時要知道每個字是哪一國，
+  // 這裡把簡稱與成員國全名記在 WS.orgAbbr（只給 i18n 顯示用，不寫進世界狀態、不影響模擬）
+  Dip.noteAbbr = (w, org) => {
+    const m = /^(.+?)(安全同盟|合作組織)$/.exec(org.name || '');
+    if (!m) return;
+    const names = (org.members || []).map((id) => w.countries[id]).filter(Boolean).map((c) => (c.name[0] === m[1][(org.members.indexOf(c.id))] ? c.name : c.formerName || c.name));
+    if (names.length === m[1].length) (WS.orgAbbr = WS.orgAbbr || {})[m[1]] = names;
+  };
+  Dip.noteAllAbbr = (w) => { for (const o of Object.values((w && w.organizations) || {})) Dip.noteAbbr(w, o); };
 
   Dip.regimeSimilarity = function (w, A, B) {
     const U = WS.util, dp = w.params.diplomacy;
@@ -153,6 +162,7 @@
       const threat = ids.some((x) => !group.includes(x) && group.filter((g) => U.relation(w, g, x).rel < -30).length >= 2);
       const name = group.map((g) => w.countries[g].name[0]).join('') + (threat ? '安全同盟' : '合作組織');
       const org = WS.State.createOrganization(w, name, group, threat ? 'security' : 'economic');
+      Dip.noteAbbr(w, org);
       if (threat) for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) U.relation(w, group[i], group[j]).alliance = true;
       WS.Events.log(w, ctx, {
         type: 'organization', title: `新的國際組織成立：「${org.name}」`, countries: group, level: 3,

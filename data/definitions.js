@@ -63,6 +63,9 @@
     colonial: { name: '殖民統治', family: 'autocracy', elections: false, repression: true }
   };
 
+  // 國名就是王朝或帝國名稱的國家：君主制結束（革命、改制為共和等）後改用的國名。只改名稱，引擎不讀（第九輪：鄂圖曼 1923 年革命後仍稱鄂圖曼）
+  WS.Data.republicNames = { OTT: '土耳其', AUT: '奧匈' };
+
   WS.Data.goals = {
     stabilize: '恢復國內穩定', expand: '擴張勢力', prosper: '經濟繁榮',
     security: '國家安全', industrialize: '工業化', tech: '科技優先', peace: '和平合作', sharing: '資源共享'

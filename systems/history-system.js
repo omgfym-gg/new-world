@@ -66,43 +66,58 @@
       .replace(/政治穩定 (\d+)（([-+]?\d+)）/g, (m, v, c) => `政治穩定 ${v}（${sg(c)}）`);
   };
 
+  // 某一國某一年的年度敘述（只讀年度數列、因果帳與事件紀錄，可以替任何國家、任何保存範圍內的年份產生）
+  // 第九輪：換觀察國之後，歷史紀錄仍然只寫原本的國家 → 畫面改用這個函式，依目前觀察的國家重新寫
+  History.yearText = function (w, id, y) {
+    const U = WS.util;
+    const s = w.series, i = s.labels.indexOf(y + 1), j = s.labels.indexOf(y);
+    const c = w.countries[id], ser = s.c[id];
+    if (!c || !ser || i < 0 || j < 0 || ser.pop[i] == null || ser.pop[j] == null) return null;
+    const lines = [];
+    const d = (k) => ser[k][i] - ser[k][j];
+    const pct = (k) => (ser[k][j] ? (d(k) / ser[k][j]) * 100 : 0);
+    lines.push(`${c.name}人口 ${U.fmtPop(ser.pop[i])}（${U.sgn(pct('pop'))}%），GDP ${U.fmtGdp(ser.gdp[i])}（${U.sgn(pct('gdp'))}%），政治穩定 ${ser.stability[i].toFixed(0)}（${U.sgn(d('stability'))}）。`);
+    const yearCauses = c.causes.years.find((x) => x.year === y);
+    const st = yearCauses && yearCauses.data.stability;
+    if (st) {
+      const worst = Object.entries(st).sort((a, b) => a[1].v - b[1].v)[0];
+      const best = Object.entries(st).sort((a, b) => b[1].v - a[1].v)[0];
+      if (worst && worst[1].v < -1) lines.push(`穩定度最大的壓力來自「${worst[0]}」。`);
+      if (best && best[1].v > 1) lines.push(`主要支撐來自「${best[0]}」。`);
+    }
+    History.eventLines(w, y, id, lines);
+    return lines.join('\n');
+  };
+  // 這一年的大事與年底還在打的戰爭（國家模式裡和這一國無關的事標「國際消息」）
+  History.eventLines = function (w, y, id, lines) {
+    const big = w.events.filter((e) => e.y === y && e.level >= 3 && (!id || e.countries.includes(id) || e.type === 'war' || e.type === 'organization'));
+    // 只寫這一年發生的事：一月初的事件記在新的一年，不會同時出現在兩年
+    if (big.length) lines.push('這一年的大事：');
+    for (const e of big.slice(0, 5)) lines.push(`• ${e.y} 年 ${e.m} 月：${e.title}${id && !e.countries.includes(id) ? '（國際消息）' : ''}`);
+    if (big.length > 5) lines.push(`（另有 ${big.length - 5} 件，見事件紀錄）`);
+    const wars = w.wars.filter((x) => (x.start.y < y || (x.start.y === y)) && (!x.ended || (x.end && x.end.y > y))).map((x) => x.name);
+    if (wars.length) lines.push('進行中的戰爭：' + wars.join('、') + '。');
+  };
+
   History.narrate = function (w) {
     const U = WS.util;
     const s = w.series, n = s.labels.length;
     if (n < 2) return;
     const y = w.year - 1;
-    const lines = [];
-    const show = w.mode === 'country' ? [w.focus] : [];
-    for (const id of show) {
-      const c = w.countries[id];
-      if (!c || !c.alive) continue;
-      const ser = s.c[id];
-      const d = (k) => (ser[k][n - 1] != null && ser[k][n - 2] != null ? ser[k][n - 1] - ser[k][n - 2] : 0);
-      const pct = (k) => (ser[k][n - 2] ? (d(k) / ser[k][n - 2]) * 100 : 0);
-      lines.push(`${c.name}人口 ${U.fmtPop(ser.pop[n - 1])}（${U.sgn(pct('pop'))}%），GDP ${U.fmtGdp(ser.gdp[n - 1])}（${U.sgn(pct('gdp'))}%），政治穩定 ${ser.stability[n - 1].toFixed(0)}（${U.sgn(d('stability'))}）。`);
-      const yearCauses = c.causes.years[c.causes.years.length - 1];
-      const st = yearCauses && yearCauses.data.stability;
-      if (st) {
-        const worst = Object.entries(st).sort((a, b) => a[1].v - b[1].v)[0];
-        const best = Object.entries(st).sort((a, b) => b[1].v - a[1].v)[0];
-        if (worst && worst[1].v < -1) lines.push(`穩定度最大的壓力來自「${worst[0]}」。`);
-        if (best && best[1].v > 1) lines.push(`主要支撐來自「${best[0]}」。`);
+    const focus = w.mode === 'country' && w.countries[w.focus] && w.countries[w.focus].alive ? w.focus : null;
+    let text;
+    if (focus) text = History.yearText(w, focus, y);
+    else {
+      const lines = [];
+      if (w.mode === 'global') {
+        const wp = s.world.pop, wg = s.world.gdp;
+        lines.push(`世界人口 ${U.fmtPop(wp[n - 1])}（${U.sgn(((wp[n - 1] - wp[n - 2]) / wp[n - 2]) * 100)}%），世界 GDP ${U.fmtGdp(wg[n - 1])}（${U.sgn(((wg[n - 1] - wg[n - 2]) / wg[n - 2]) * 100)}%）。`);
       }
+      History.eventLines(w, y, null, lines);
+      text = lines.join('\n');
     }
-    if (w.mode === 'global') {
-      const wp = s.world.pop, wg = s.world.gdp;
-      lines.push(`世界人口 ${U.fmtPop(wp[n - 1])}（${U.sgn(((wp[n - 1] - wp[n - 2]) / wp[n - 2]) * 100)}%），世界 GDP ${U.fmtGdp(wg[n - 1])}（${U.sgn(((wg[n - 1] - wg[n - 2]) / wg[n - 2]) * 100)}%）。`);
-    }
-    const big = w.events.filter((e) => e.y === y && e.level >= 3 && (w.mode === 'global' || e.countries.includes(w.focus) || e.type === 'war' || e.type === 'organization'));
-    // 只寫這一年發生的事：一月初的事件記在新的一年，不會同時出現在兩年
-    // 每一則寫上月份；國家模式裡和觀察國無關的事（例如別國之間的戰爭）標「國際消息」，不會看起來像觀察國自己的事
-    if (big.length) lines.push('這一年的大事：');
-    for (const e of big.slice(0, 5)) lines.push(`• ${e.y} 年 ${e.m} 月：${e.title}${w.mode === 'country' && !e.countries.includes(w.focus) ? '（國際消息）' : ''}`);
-    if (big.length > 5) lines.push(`（另有 ${big.length - 5} 件，見事件紀錄）`);
-    const wars = w.wars.filter((x) => !x.ended).map((x) => x.name);
-    if (wars.length) lines.push('進行中的戰爭：' + wars.join('、') + '。');
     // 記下這一年寫的是哪一國（國家模式的觀察國；換觀察國後，畫面上可以分清楚每一年寫的是誰）
-    w.chronicle.push(Object.assign({ year: y, text: lines.join('\n') }, show[0] ? { focus: show[0] } : {}));
+    w.chronicle.push(Object.assign({ year: y, text: text || '' }, focus ? { focus } : {}));
     if (w.chronicle.length > 400) w.chronicle.shift();
   };
 

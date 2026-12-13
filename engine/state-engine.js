@@ -12,7 +12,10 @@
     ids: (w) => Object.keys(w.countries).filter((id) => w.countries[id].alive).sort(),
     fmt: (n, d = 1) => (Math.abs(n) >= 100 ? n.toFixed(0) : n.toFixed(d)),
     // 文字紀錄用的人口（百萬）與 GDP（十億）寫法，和畫面上的數字一致：4.35 億、2,296 億、3.54 兆
-    fmtPop: (p) => (p >= 100 ? (p / 100).toFixed(2) + ' 億' : p.toFixed(1) + ' 百萬'),
+    // 人口：1 億以上寫「億」，以下寫「萬」（第九輪：億與百萬混用；中文習慣是萬、億）
+    fmtPop: (p) => (p >= 100 ? (p / 100).toFixed(2) + ' 億' : p >= 1 ? Math.round(p * 100).toLocaleString('en-US') + ' 萬' : (p * 100).toFixed(1) + ' 萬'),
+    // 人口的變化量（引擎單位是百萬）：一律寫「萬」，帶正負號
+    sgnPop: (v) => { const x = Math.round(v * 100); return Math.abs(v * 100) < 0.5 ? (Math.abs(v * 100) < 0.05 ? '0 萬' : (v > 0 ? '+' : '') + (v * 100).toFixed(1) + ' 萬') : (x > 0 ? '+' : '') + x.toLocaleString('en-US') + ' 萬'; },
     fmtGdp: (g) => (g * 10 >= 10000 ? (g / 1000).toFixed(2) + ' 兆' : Math.round(g * 10).toLocaleString('en-US') + ' 億'),
     // 有正負號的變化量：一律一位小數（-1.0、-16.0 同一種精度），不會出現「+0.0」「-0.0」
     sgn: (v) => { const s = v.toFixed(1); return /^-?0\.0$/.test(s) ? '0.0' : (v > 0 ? '+' : '') + s; },

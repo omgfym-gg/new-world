@@ -491,7 +491,7 @@
     if (!t) return [];
     return Object.entries(t).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `最近 40 年${(Future.KINDS[k] || { name: k }).name}造成死亡約 ${fmtPeople(v)}`);
   }
-  function fmtPeople(m) { return m >= 100 ? (m / 100).toFixed(2) + ' 億人' : m >= 1 ? m.toFixed(1) + ' 百萬人' : Math.round(m * 1e6).toLocaleString() + ' 人'; }
+  function fmtPeople(m) { return m >= 100 ? (m / 100).toFixed(2) + ' 億人' : m >= 0.01 ? Math.round(m * 100).toLocaleString('en-US') + ' 萬人' : Math.round(m * 1e6).toLocaleString('en-US') + ' 人'; }
   Future.fmtPeople = fmtPeople;
   function pctTxt(h) { return (h * 100).toFixed(0) + '%'; }
 

@@ -241,7 +241,7 @@
         const dY = o.Y - sec.Y;
         const terms = {
           [ec.workMult != null && ec.workMult !== 1 ? `勞動力（${(o.M ? ['機器代替人力'] : []).concat(ec.workWhy.split('、')).join('、')}）` : '勞動力']: sp.alpha * Math.log(o.L / sec.L),
-          [sec.K < (sec.Kprev || sec.K) && c.flags.warDamage ? '戰爭破壞' : '資本投資']: sp.beta * Math.log(sec.K / (sec.Kprev || sec.K)),
+          [sec.K < (sec.Kprev || sec.K) && c.flags.warDamage ? '戰爭破壞' : sec.K < (sec.Kprev || sec.K) && c.flags.capShock ? c.flags.capShock : '資本投資']: sp.beta * Math.log(sec.K / (sec.Kprev || sec.K)),
           '技術進步': Math.log(o.T / sec.T),
           [s === 'agri' ? (WS.Divine && WS.Divine.harvestMult(c, w) < 1 ? '收成與氣候（含神之手旱災）' : '收成與氣候') : '能源供應']: Math.log(o.R / sec.R),
           '政治穩定與制度': Math.log(o.I / sec.I)
@@ -258,18 +258,30 @@
         gdp += o.Y;
       }
       c.flags.warDamage = false;
+      if (c.flags.capShock) delete c.flags.capShock;
       ec.gdp = gdp;
       ec.gdppc = (gdp / P) * 1000;
       ec.gdpHist.push(gdp);
       if (ec.gdpHist.length > 13) ec.gdpHist.shift();
       ec.growth = gdp / ec.gdpHist[0] - 1;
+      // 景氣過熱的年數（金融恐慌的條件，見 systems/event-system.js 的 panic）：每年一月看過去一年的成長
+      if (w.month === 1) {
+        const bg = w.params.events.panicBoomGrowth;
+        if (bg != null) ec.boomYears = ec.growth > bg ? (ec.boomYears || 0) + 1 : ec.growth < bg / 2 ? 0 : (ec.boomYears || 0);
+      }
 
       // 財政
       Econ.fiscal(c, w, true);
       const f = c.fiscal;
 
       // 投資與資本累積
-      const savings = (planned ? e.plannedSavings : ec.savings) * (w.rules.work === 'ubi' ? w.params.rules.ubiSavings : 1);
+      let savings = (planned ? e.plannedSavings : ec.savings) * (w.rules.work === 'ubi' ? w.params.rules.ubiSavings : 1);
+      // 金融恐慌之後投資信心崩落：投資減少，幾年內逐漸恢復
+      if (ec.slump) {
+        savings *= 1 - w.params.events.panicSlumpDepth * ec.slump;
+        ec.slump = Math.max(0, ec.slump - w.params.events.panicRecover * dt);
+        if (ec.slump < 1e-3) delete ec.slump;
+      }
       const inv = gdp * savings + (f.amounts.infrastructure || 0);
       const Kind0 = ec.sec.ind.K;
       for (const s of SECTORS) {

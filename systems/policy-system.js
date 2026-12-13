@@ -159,7 +159,7 @@
       effects: { war: 0 }, costs: { growth: 0.3 },
       target(c, w) {
         const mp = w.params.agents;
-        const my = c.mil.power;
+        const myOwn = c.mil.power;
         // 不會對自己的殖民地／自治領宣戰
         const rs = rivals(c, w).filter((x) => x.r.rel < mp.warRelation && !x.r.war && !x.r.alliance && (x.r.truceUntil || 0) <= w.tick && w.countries[x.id].overlord !== c.id);
         for (const x of rs) {
@@ -168,7 +168,11 @@
           for (const y of U().ids(w)) if (y !== x.id && y !== c.id && U().relation(w, y, x.id).alliance) theirs += w.countries[y].mil.power * 0.7;
           // 目標若是殖民地，宗主國會出兵保護
           if (o.overlord && o.overlord !== c.id && w.countries[o.overlord] && w.countries[o.overlord].alive) theirs += w.countries[o.overlord].mil.power * 0.7;
+          // 我方盟國：和對方關係也差（< −20）的盟國會依同盟一起參戰（同 Military.declareWar 的規則），算進我方力量
+          let my = myOwn;
+          for (const y of U().ids(w)) if (y !== x.id && y !== c.id && U().relation(w, y, c.id).alliance && !U().relation(w, y, x.id).alliance && U().relation(w, y, x.id).rel < -20) my += w.countries[y].mil.power * 0.7;
           const need = mp.warPowerRatio - (c.leader.aggr - 0.5) * 0.4;
+          if (myOwn < o.mil.power * mp.warOwnPowerMin) continue;   // 小國不會只靠盟國撐腰就主動開戰
           if (my / Math.max(1e-6, theirs) > need) return { id: x.id, ratio: my / theirs, rel: x.r.rel };
         }
         return null;
@@ -191,7 +195,7 @@
         const o = w.countries[t.id];
         const reasons = [
           `雙邊關係 ${t.rel.toFixed(0)}（${U().relation(w, c.id, t.id).baseWhy || '長期敵對'}）`,
-          `軍事力量比 ${t.ratio.toFixed(2)} : 1`,
+          `軍事力量比（含會一起參戰的盟國） ${t.ratio.toFixed(2)} : 1`,
           `國家目標：${WS.Data.goals[c.goal]}`,
           `領導人 ${c.leader.name} 的侵略傾向 ${(c.leader.aggr * 100).toFixed(0)}`
         ];
