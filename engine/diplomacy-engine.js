@@ -150,6 +150,7 @@
         WS.Events.log(w, ctx, { type: 'organization', title: `「${o.name}」解散`, countries: o.members, level: 2, causes: ['成員之間平均關係降到 ' + (n ? (s / n).toFixed(0) : '—')] });
       }
     }
+    const blockedOrgs = new Set();
     for (const a of ids) {
       const friends = ids.filter((b) => b !== a && U.relation(w, a, b).rel > dp.orgFormRelation && !U.relation(w, a, b).war);
       if (friends.length < dp.orgFormMembers - 1) continue;
@@ -159,6 +160,16 @@
       group.sort();
       const covered = Object.values(w.organizations).some((o) => o.active && group.every((g) => o.members.includes(g)));
       if (covered) continue;
+      // 「如果？」：這個組織沒有成立（只在平行世界；之後的年份仍可能依關係再成立）
+      const gk = group.join(',');
+      if (blockedOrgs.has(gk)) continue;
+      const ov = WS.WhatIf ? WS.WhatIf.take(w, (o) => o.kind === 'org' && o.members === gk) : null;
+      if (ov) {
+        blockedOrgs.add(gk);
+        const ev = WS.WhatIf.logDivergence(w, ctx, ov, group, ['原世界線中：成員國關係密切，成立國際組織']);
+        ev.effects = ['這一年沒有成立這個組織', '之後是否成立，仍由各國關係決定'];
+        continue;
+      }
       const threat = ids.some((x) => !group.includes(x) && group.filter((g) => U.relation(w, g, x).rel < -30).length >= 2);
       const name = group.map((g) => w.countries[g].name[0]).join('') + (threat ? '安全同盟' : '合作組織');
       const org = WS.State.createOrganization(w, name, group, threat ? 'security' : 'economic');
@@ -166,7 +177,7 @@
       if (threat) for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) U.relation(w, group[i], group[j]).alliance = true;
       WS.Events.log(w, ctx, {
         type: 'organization', title: `新的國際組織成立：「${org.name}」`, countries: group, level: 3,
-        major: group.includes(w.focus),
+        major: group.includes(w.focus), orgFound: true, orgName: org.name,
         text: threat ? '成員國面對共同威脅，結成安全同盟。' : '成員國關係密切，建立經濟與外交合作機制。',
         causes: group.slice(1).map((g) => `${w.countries[group[0]].name}與${w.countries[g].name}關係 ${U.relation(w, group[0], g).rel.toFixed(0)}`)
           .concat(threat ? ['存在共同敵對國家'] : [])

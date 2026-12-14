@@ -451,6 +451,9 @@
     while (used.has(`${r.short}第 ${k} 城`)) k++;
     return `${r.short}第 ${k} 城`;
   };
+  // 這個地區大約有幾座城市（每座約 cityPop 人；只列出 maxCities 座有名字的代表性城市，其餘的城鎮人口算在裡面）
+  // 第十輪：很多地區剛好都是 12 座，看起來像被截頂 → 畫面上的城市數改用城市人口估算的實際數量
+  A.cityCount = (w, r) => Math.max(r.cities.length, Math.floor(r.pop.U / w.params.ancient.pop.cityPop));
   A.cities = function (w, r, ctx) {
     const pp = w.params.ancient.pop;
     const n = Math.floor(r.pop.U / pp.cityPop);
@@ -479,7 +482,7 @@
       if (first || r.cities.length === 1) {
         r.flags.hadCity = true;
         WS.Events.log(w, ctx, {
-          type: 'city', title: first ? `世界第一座城市：${r.name}的「${name}」` : again ? `${r.name}重新出現城市「${name}」` : `${r.name}出現第一座城市「${name}」`, countries: [r.id], level: first ? 3 : again ? 1 : 2,
+          type: 'city', title: first ? `世界第一座城市：${r.name}的「${name}」` : again ? `${r.name}重新出現城市「${name}」` : `${r.name}出現這個地區的第一座城市「${name}」`, countries: [r.id], level: first ? 3 : again ? 1 : 2,
           causes: [`城市人口約 ${Math.round(r.pop.U * 1e6).toLocaleString()} 人（剩餘糧食養活不耕作的人）`, `農業人口比例 ${(A.farmShare(r) * 100).toFixed(0)}%`].concat(r.polity ? [`政體：${w.ancient.polities[r.polity].name}`] : []),
           effects: ['工匠、祭司、商人集中，研究與交流加快']
         });
@@ -755,7 +758,7 @@
       pop: A.worldPop(w), regions: R.length,
       farming: R.filter((r) => r.caps.agriculture).length,
       farmingStart: R.filter((r) => !r.caps.agriculture && A.farmShare(r) >= A.FARM_START).length,
-      cities: R.reduce((s, r) => s + r.cities.length, 0),
+      cities: R.reduce((s, r) => s + A.cityCount(w, r), 0),
       polities: pols.length, states: pols.filter((p) => PTYPE()[p.type].rank >= 2).length,
       writing: R.filter((r) => r.caps.writing).length
     };

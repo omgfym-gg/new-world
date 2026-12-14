@@ -42,6 +42,11 @@
         if (w.rules[k] === v) continue;
         add('rule-' + k + '-' + v, label, { kind: 'rule', key: k, value: v });
       }
+    } else if (e.type === 'regime' && e.reformTo && !e.parent) {
+      // 國家 AI 推動的政治改革完成（第十輪：制度轉變事件沒有「如果？」）
+      add('block', `如果${nameOf(w, cid)}的政治改革沒有完成（維持原本的制度）`, { kind: 'reform', country: cid });
+    } else if (e.type === 'organization' && e.orgFound) {
+      add('block', `如果「${e.orgName}」沒有成立`, { kind: 'org', members: e.countries.slice().sort().join(',') });
     } else if (e.type === 'catastrophe' && e.fk) {
       add('block', `如果沒有發生「${e.title}」`, { kind: 'future', fk: e.fk });
     } else if (e.type === 'conditional' && e.defId && defOf(e.defId)) {
@@ -54,10 +59,11 @@
         add('block', e.defId === 'atomicbomb' ? `如果${cn}沒有投下原子彈` : e.defId === 'crisis' && e.countries[1] ? `如果${cn}沒有和${nameOf(w, e.countries[1])}爆發國際危機` : `如果${cn}沒有發生${d.name}`, { kind: 'event', defId: e.defId, country: cid });
       }
     }
-    // 由可改寫的事件直接造成的後續（例如示威迫使政府下台的領導人更替、金融恐慌的蔓延）：改寫它的源頭事件（第九輪：示威事件沒有「如果？」）
+    // 由可改寫的事件直接造成的後續（例如示威迫使政府下台的領導人更替、金融恐慌的蔓延、戰爭結束、革命造成的制度轉變）：
+    // 改寫它的源頭事件（第九輪：示威事件沒有「如果？」；第十輪：戰爭結束、制度轉變也沒有）
     if (!out.length && e.parent && !e._wiParent) {
       const p = w.events.find((x) => x.id === e.parent);
-      if (p && p.type === 'conditional' && p.defId) return WhatIf.options(w, Object.assign({}, p, { _wiParent: true }));
+      if (p) return WhatIf.options(w, Object.assign({}, p, { _wiParent: true }));
     }
     return out;
   };

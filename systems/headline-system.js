@@ -24,7 +24,7 @@
     const share = WS.Events.share(w, { countries });
     return q.headlineSmallMult + (1 - q.headlineSmallMult) * Math.min(1, share / q.headlineBigShare);
   }
-  const CONDITIONAL = { crisis: 2.2, panic: 2.6, revolution: 3, coup: 2.8, secession: 3, independence: 3, warlordism: 2.6, reunification: 2.6, democratization: 2.6, famine: 2.2, debt_crisis: 2, protest: 1.2 };
+  const CONDITIONAL = { crisis: 1.4, panic: 2.6, revolution: 3, coup: 2.8, secession: 3, independence: 3, warlordism: 2.6, reunification: 2.6, democratization: 2.6, famine: 2.2, debt_crisis: 2, protest: 1.2 };
 
   const pct = (a, b) => (b ? (a / b - 1) * 100 : 0);
   const sg = (v, d = 1) => { const t = v.toFixed(d); return /^-?0(\.0+)?$/.test(t) ? t.replace('-', '') : (v > 0 ? '+' : '') + t; };
@@ -53,13 +53,16 @@
       else if (e.type === 'future' && e.level >= 3) { base = e.crisis ? 3.5 : 2.6; kicker = '未來'; }
       else if (EVENT_SCORE[e.type]) [base, kicker] = EVENT_SCORE[e.type];
       if (base == null) continue;
+      // 和平完成的政治改革沒有革命、政變那麼震撼：小國的改革收進年度摘要，大國的改革仍可能上頭條
+      if (e.type === 'regime' && e.reformTo) base = Math.min(base, 1.6);
       base *= sizeMult(w, e.countries);
       if (e.type === 'tech' && e.level < 2) continue;           // 只有「率先完成」才上頭條
       if (e.type === 'divine' && e.level < 3) continue;           // 干預結束的追蹤紀錄只留在神之手面板
       if (e.type === 'leader' && e.level >= 3) base = 2 * sizeMult(w, e.countries);   // 神之手的候選者上台
       // 同一串因果（例如革命 → 制度轉變 → 領導人更替）只留源頭，分數合併
       if (e.parent && ids.has(e.parent)) { const p = out.find((x) => x.eventId === e.parent); if (p) { p.score += 0.3; continue; } }
-      const lead = (e.text ? [e.text] : []).concat((e.effects || []).slice(0, 2)).join('；');
+      // 句尾已經有「。」的句子去掉句號再用「；」接（不寫成「。；」）
+      const lead = (e.text ? [e.text] : []).concat((e.effects || []).slice(0, 2)).map((x) => String(x).replace(/[。；\s]+$/, '')).filter(Boolean).join('；');
       out.push({
         kind: 'event', kicker, eventId: e.id, countries: e.countries.slice(0, 3), score: base,
         title: e.title, lead: lead || null,

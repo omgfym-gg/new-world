@@ -152,6 +152,8 @@ tr.click { cursor: pointer; } tr.click:hover td { background: rgba(56, 189, 248,
 .events .when { font-size: 12px; color: var(--muted); }
 
 .chron { white-space: pre-line; font-size: 14px; overflow-wrap: anywhere; }
+.chron .cl, .why-lines .cl { display: block; white-space: normal; }
+.why-lines .cl::before { content: "・"; }
 .chron b { color: var(--gold); }
 
 .map { width: 100%; height: auto; display: block; border-radius: 12px; background: radial-gradient(ellipse at center, #0b1a36, #050a16); }

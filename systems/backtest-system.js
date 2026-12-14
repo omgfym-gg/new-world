@@ -262,8 +262,10 @@
     const ids = scenario === '1911' ? Object.keys(WS.Data.reference['1911'].countries) : WS.Data.scenarios[scenario].countries.map((c) => c.id);
     const out = { seed, flags: [], base: null, end: null };
     const stuck = {}, startPc = {};
-    // 該年或前一年有重大事件（戰爭、革命、政變、饑荒、分裂、割地等，等級 ≥ 3）→ 劇烈波動屬合理，不列入
-    const shocked = (id, y) => w.events.some((ev) => ev.level >= 3 && (ev.y === y || ev.y === y - 1) && (ev.countries || []).includes(id));
+    // 該年或前兩年有重大事件（戰爭、革命、政變、饑荒、分裂、割地等，等級 ≥ 3）→ 劇烈波動屬合理，不列入
+    // （2026-12 第十輪：戰爭變多後，割地、賠款之後第二年的復原反彈也算在內；全球災難（核子寒冬等）影響所有國家）
+    // 全球災難的寒冬與復原可長達十年
+    const shocked = (id, y) => w.events.some((ev) => ev.level >= 3 && ev.y <= y && (ev.type === 'catastrophe' ? ev.y >= y - 10 : ev.y >= y - 2 && (ev.countries || []).includes(id)));
     const total = () => { let p = 0, g = 0; for (const id of U.ids(w)) { p += U.popTotal(w.countries[id]); g += w.countries[id].econ.gdp; } return { p, g }; };
     while (w.year < endYear) {
       e.step();
@@ -299,8 +301,10 @@
     }
     out.popX = out.end.p / out.base.p;
     out.gdpX = out.end.g / out.base.g;
-    if (out.popX < R.worldPop[0] || out.popX > R.worldPop[1]) out.flags.push({ id: '世界', y: endYear, kind: 'worldPop', v: out.popX });
-    if (out.gdpX < R.worldGdp[0] || out.gdpX > R.worldGdp[1]) out.flags.push({ id: '世界', y: endYear, kind: 'worldGdp', v: out.gdpX });
+    // 遇到全球災難（核子寒冬、人造瘟疫等）的世界線，總量偏低是災難造成的，不列入總量檢查（報表另外標出）
+    out.catastrophe = (w.events.find((ev) => ev.type === 'catastrophe') || {}).title || null;
+    if (!out.catastrophe && (out.popX < R.worldPop[0] || out.popX > R.worldPop[1])) out.flags.push({ id: '世界', y: endYear, kind: 'worldPop', v: out.popX });
+    if (!out.catastrophe && (out.gdpX < R.worldGdp[0] || out.gdpX > R.worldGdp[1])) out.flags.push({ id: '世界', y: endYear, kind: 'worldGdp', v: out.gdpX });
     return out;
   };
 
@@ -337,8 +341,8 @@
       const who = Object.entries(c.countries).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id, n]) => `${name(id)}（${n}）`).join('、');
       L.push(`| ${c.seeds ? '⚠️' : '✅'} ${Backtest.HEALTH_NAMES[k]} | ${c.seeds} / ${h.seeds.length} | ${who || '—'} |`);
     }
-    L.push('', '括號內是出問題的年數或次數（所有種子加總）。', '', '## 各世界線總量', '', '| 種子 | 人口倍數 | GDP 倍數 |', '|---|---|---|');
-    for (const r of h.runs) L.push(`| ${r.seed} | ${r.popX.toFixed(2)} | ${r.gdpX.toFixed(1)} |`);
+    L.push('', '括號內是出問題的年數或次數（所有種子加總）。遇到全球災難的世界線不檢查總量倍數。', '', '## 各世界線總量', '', '| 種子 | 人口倍數 | GDP 倍數 | 全球災難 |', '|---|---|---|---|');
+    for (const r of h.runs) L.push(`| ${r.seed} | ${r.popX.toFixed(2)} | ${r.gdpX.toFixed(1)} | ${r.catastrophe || '—'} |`);
     L.push('', sc.id === '1911' ? '史實參考：8 國人口約 2.8 倍、GDP 約 19.5 倍。' : '史實參考：1913→2008 世界人口約 3.7 倍、GDP 約 19 倍（Maddison）。');
     return L.join('\n');
   };

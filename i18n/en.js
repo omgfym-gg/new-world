@@ -3991,6 +3991,24 @@
     "{0}政權更替：{1}（仍是{2}）": "{0} change of government: {1} (still {2})",
     "政策": "Policy",
     "還沒有記帳，只能支持小型城鎮，政體「{0}」的貢賦也支持城市": "No bookkeeping yet, so only small towns can be supported; tribute to the polity \"{0}\" also supports the cities",
-    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "Bookkeeping can manage large surpluses; tribute to the polity \"{0}\" also supports the cities"
+    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "Bookkeeping can manage large surpluses; tribute to the polity \"{0}\" also supports the cities",
+    "{0}% 的人住在城市（約 {1} 座，例如{2}）：{3}": "{0}% of people live in cities (about {1}, e.g. {2}): {3}",
+    "城市人口約 {0}，以每座約 {1} 估算約有 {2} 座城市；這裡只列出 {3} 座有名字的代表性城市。": "Urban population is about {0}; at about {1} per city that is roughly {2} cities. Only {3} named representative cities are listed here.",
+    "原世界線中：成員國關係密切，成立國際組織": "In the original timeline: the members were close and founded an international organization",
+    "這一年沒有成立這個組織": "The organization was not founded this year",
+    "之後是否成立，仍由各國關係決定": "Whether it forms later still depends on relations between the countries",
+    "{0}出現這個地區的第一座城市「{1}」": "{0}: the region's first city, \"{1}\"",
+    "{0} 年 {1} 月兩國爆發國際危機，至今未解": "The two countries' international crisis of {1}/{0} is still unresolved",
+    "之後 {0} 年內，{1}考慮對{2}開戰的門檻較低；會不會演變成戰爭，仍由各國依關係與軍力自行判斷（不強制）": "For the next {0} years, {1} has a lower threshold for going to war with {2}; whether it becomes a war is still decided by each country based on relations and military strength (not forced)",
+    "世界上最近 {0} 年沒有發生金融恐慌（剛經歷恐慌後各地信用緊縮，不容易再次過熱）": "No financial panic anywhere in the world in the last {0} years (after a panic, credit tightens everywhere and economies rarely overheat again soon)",
+    "原世界線中：半年前推動的政治改革生效，改為{0}": "In the original timeline: the political reform launched six months earlier took effect, becoming {0}",
+    "{0}維持{1}": "{0} remains a {1}",
+    "之後是否再推動改革，仍由國家依自身情況決定": "Whether to attempt reform again is still up to the country",
+    "GDP（億美元）": "GDP (USD)",
+    "人均 GDP（美元）": "GDP per capita (USD)",
+    "城市人口約 {0} 人（約 {1} 座，代表性城市：{2}）。": "Urban population is about {0} (about {1} cities; representative cities: {2}).",
+    "如果{0}的政治改革沒有完成（維持原本的制度）": "What if {0}'s political reform had not been completed (keeping the old system)",
+    "如果「{0}」沒有成立": "What if \"{0}\" had never been founded",
+    "為什麼沒有行動：": "Why no action:"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

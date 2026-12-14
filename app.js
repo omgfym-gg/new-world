@@ -313,6 +313,8 @@
     const id = Object.keys(w.countries).find((k) => w.countries[k].name === m[1] || (w.countries[k].regimeLabel || '').startsWith(m[1] + '（'));
     return id || null;
   }
+  // 年度紀錄每一句各自一行（一個元素），整段不會因為太長被當成一大塊文字讀取或截斷
+  const chronLines = (text) => String(text || '').split('\n').filter((l) => l.trim()).map((l) => `<span class="cl">${esc(l)}</span>`).join('');
   function chronicleHtml(w) {
     // 國家模式：依目前在看的國家（國家頁選的國家，沒有就是觀察國家）重新整理每一年的紀錄（只讀年度數列、因果帳、事件紀錄）
     // 第九輪：換成鄂圖曼之後，歷史紀錄仍然只寫中國
@@ -323,7 +325,7 @@
       if (list.length) {
         const nm = (x) => esc(w.countries[x].name);
         const note = id !== w.focus ? `<p class="dim">正在看${nm(id)}：這裡依${nm(id)}的實際模擬數據整理每一年的紀錄（觀察國家仍是${nm(w.focus)}，可以在國家頁切換）。</p>` : '';
-        return note + list.map((c) => `<p class="chron"><b>${c.year} 年</b>\n${esc(c.text)}</p>`).join('');
+        return note + list.map((c) => `<p class="chron"><b>${c.year} 年</b>${chronLines(c.text)}</p>`).join('');
       }
     }
     const list = w.chronicle.slice().reverse().slice(0, 40);
@@ -332,7 +334,7 @@
     const names = [...new Set(who.filter(Boolean))];
     const nm = (id) => (w.countries[id] ? w.countries[id].name : id);
     const note = names.length > 1 ? `<p class="dim">國家模式的年度紀錄寫的是當年的觀察國家；中途換過觀察國家（${names.slice().reverse().map((id) => esc(nm(id))).join('、')}），所以每一年都標出寫的是哪一國。</p>` : '';
-    return note + list.map((c, i) => `<p class="chron"><b>${c.year} 年</b>${names.length > 1 && who[i] ? ` <span class="tag">${esc(nm(who[i]))}</span>` : ''}\n${esc(WS.History.displayText(c.text))}</p>`).join('');
+    return note + list.map((c, i) => `<p class="chron"><b>${c.year} 年</b>${names.length > 1 && who[i] ? ` <span class="tag">${esc(nm(who[i]))}</span>` : ''}${chronLines(WS.History.displayText(c.text))}</p>`).join('');
   }
   // 模擬產生的虛構領導人（歷史人物名單用完或沒有適合制度的人選）：標明是虛構的
   function leaderNote(c) {
@@ -945,8 +947,25 @@
     const k = 0.45 / lum; // 拉到中等亮度（白色→灰色），色相不變
     return '#' + [r, g, b].map((v) => Math.round(v * k).toString(16).padStart(2, '0')).join('');
   }
+  // 圖表刻度：和畫面其他地方同一種單位（人口「萬／億」、GDP「億／兆」、人均 GDP 美元），不用 k、百萬、十億
+  // 人口數列的單位是百萬人、GDP 是十億（引擎內部）；span 是整張圖的數值範圍，決定小數位數
+  function axisTick(v, unit, span) {
+    const comma = (x) => Math.round(x).toLocaleString('en-US');
+    if (unit === 'pop') {
+      if (Math.abs(v) >= 100) { const y = v / 100; return (span >= 1000 ? Math.round(y) : y.toFixed(1)) + ' 億'; }
+      return comma(v * 100) + ' 萬';
+    }
+    if (unit === 'gdp') {
+      // 和畫面上的 GDP 同一種寫法：一兆以上寫「兆」，以下寫「億」
+      if (Math.abs(v) * 10 >= 10000) return (v / 1000).toFixed(span >= 4000 ? 0 : 1) + ' 兆';
+      return comma(v * 10) + ' 億';
+    }
+    if (unit === 'usd') return comma(v);
+    return Math.abs(v) >= 1000 ? comma(v) : v.toFixed(v < 10 ? 1 : 0);
+  }
+  const METRIC_UNIT = { pop: 'pop', gdp: 'gdp', gdppc: 'usd' };
   function chart(labels, series, opts = {}) {
-    const Wd = 640, H = opts.h || 220, pl = 44, pr = 10, pt = 10, pb = 24;
+    const Wd = 640, H = opts.h || 220, pl = opts.unit ? 62 : 44, pr = 10, pt = 10, pb = 24;
     const all = series.flatMap((s) => s.data.filter((v) => v != null));
     if (!all.length || labels.length < 2) return '<p class="dim">推進至少一年後才會有歷史數據。</p>';
     let mn = Math.min(...all), mx = Math.max(...all);
@@ -957,7 +976,7 @@
     let g = '';
     for (let i = 0; i <= 4; i++) {
       const v = mn + ((mx - mn) * i) / 4;
-      g += `<line x1="${pl}" x2="${Wd - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#1e3463" stroke-width="1"/><text x="${pl - 6}" y="${y(v) + 4}" font-size="11" fill="#8fa3cc" text-anchor="end">${v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(v < 10 ? 1 : 0)}</text>`;
+      g += `<line x1="${pl}" x2="${Wd - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#1e3463" stroke-width="1"/><text x="${pl - 6}" y="${y(v) + 4}" font-size="11" fill="#8fa3cc" text-anchor="end">${axisTick(v, opts.unit, mx - mn)}</text>`;
     }
     const step = Math.max(1, Math.ceil(labels.length / 8));
     // 最右邊的年份靠右對齊（置中會被切掉一半）；太靠近最後一個的刻度不畫，免得重疊
@@ -1023,7 +1042,7 @@
       ${futureCard()}
       <div class="grid g2">
         <div class="card"><h3>最新事件 <button class="link" data-act="tab" data-v="history">全部</button></h3>${evs.some((e) => WS.WhatIf.options(w, e).length) ? '<p class="dim wi-hint">按事件旁的 <b class="gold">如果？</b>，看看改寫這件事後，世界會變成怎樣。</p>' : ''}<ul class="events">${evs.map(eventItem).join('') || '<li class="dim">尚無事件，推進時間開始模擬。</li>'}</ul></div>
-        <div class="card"><h3>歷史紀錄</h3>${chron.length ? chron.map((c) => `<p class="chron"><b>${c.year} 年</b>\n${esc(WS.History.displayText(c.text))}</p>`).join('') : '<p class="dim">每推進一年，模擬器會根據實際模擬數據寫下一段歷史摘要。</p>'}</div>
+        <div class="card"><h3>歷史紀錄</h3>${chron.length ? chron.map((c) => `<p class="chron"><b>${c.year} 年</b>${chronLines(WS.History.displayText(c.text))}</p>`).join('') : '<p class="dim">每推進一年，模擬器會根據實際模擬數據寫下一段歷史摘要。</p>'}</div>
       </div>`;
   }
 
@@ -1097,7 +1116,7 @@
         <p class="dim">每三個月決策一次。右邊的數字是選中方案的評分（問題越嚴重、政策越對症，分數越高；低於 ${w.params.agents.minScore} 就不採取行動）。</p>
         ${decisionGroups(c.decisions).slice(-6).reverse().map((g) => { const d = g.last; return `<div class="policy"><div><b>${g.n > 1 ? `${g.first.y}.${g.first.m}–${d.y}.${d.m}` : `${d.y}.${d.m}`}　${esc(d.name)}${g.n > 1 ? `<span class="dim" style="margin-inline-start:4px">（連續 ${g.n} 次）</span>` : ''}</b>
           <small>問題：${d.problems.map((p) => esc(p[0]) + ' ' + f2(p[1])).join('、') || '無明顯問題'}${d.alternatives.length ? '｜其他候選：' + d.alternatives.map((a) => esc(a[0]) + ' ' + f2(a[1])).join('、') : ''}</small>
-          ${d.policy === null ? `<small>為什麼沒有行動：${d.why ? d.why.map(esc).join('；') : (d.rejected && d.rejected.length ? d.rejected.map((r) => `「${esc(r[0])}」無法執行：${esc(r[1])}`).join('；') : `評分最高的方案未達門檻 ${w.params.agents.minScore}`)}</small>` : ''}</div><span class="num dim">${typeof d.score === 'number' ? f2(d.score) : d.score}</span></div>`; }).join('')}
+          ${d.policy === null ? `<small class="why-lines">為什麼沒有行動：${(d.why ? d.why : (d.rejected && d.rejected.length ? d.rejected.map((r) => `「${r[0]}」無法執行：${r[1]}`) : [`評分最高的方案未達門檻 ${w.params.agents.minScore}`])).map((x) => `<span class="cl">${esc(x)}</span>`).join('')}</small>` : ''}</div><span class="num dim">${typeof d.score === 'number' ? f2(d.score) : d.score}</span></div>`; }).join('')}
       </div>
       ${canAct ? `<div class="card"><h3>${c.controller === 'player' ? '你的政策（完全控制）' : '玩家介入'}</h3>
         <p class="dim">系統依目前問題對每個政策評分。政策仍須通過引擎檢查（制度、財政、世界規則、冷卻時間）。</p>
@@ -1176,7 +1195,7 @@
     return `
       <div class="card"><h3>歷史數據</h3>
         <select data-act="chart-metric" style="margin-bottom:8px">${WS.History.METRICS.map((m) => `<option value="${m}" ${m === metric ? 'selected' : ''}>${WS.History.LABELS[m]}</option>`).join('')}</select>
-        ${chart(w.series.labels, series, { label: WS.History.LABELS[metric] })}
+        ${chart(w.series.labels, series, { label: WS.History.LABELS[metric], unit: METRIC_UNIT[metric] })}
         ${S.compare ? `<p class="dim">虛線＝比較世界線「${esc(S.compare.name)}」<button class="link" data-act="compare-clear">取消比較</button></p>` : ''}
       </div>
       <div class="card"><h3>平行世界</h3>
@@ -1364,7 +1383,7 @@
     const chartHtml = cid && w.series.c[cid] && alt.series.c[cid] ? chart(w.series.labels, [
       { name: '原世界', color: w.countries[cid].color, bold: true, data: w.series.c[cid][metric] },
       { name: '平行世界', color: '#fbbf24', dash: true, bold: true, data: alignSeries(w.series.labels, alt.series.labels, alt.series.c[cid][metric]) }
-    ], { h: 180, label: WS.History.LABELS[metric] }) : '';
+    ], { h: 180, label: WS.History.LABELS[metric], unit: METRIC_UNIT[metric] }) : '';
     // 和重點摘要同一種排序：GDP 或人口百分比差距大的在前（制度改變的國家也列出）
     const others = R.rows.filter((r) => r.id !== R.focus && (r.mag == null || r.mag >= 1 || r.regimeChanged)).slice(0, 6);
     const reason = R.reasons[cid];
@@ -1824,7 +1843,7 @@
         ${kpi('擁核國', R.nukes + ' 個', null)}
       </div>
       ${R.chain && R.chain.length ? `<h3 class="dv-h">結局是怎麼發生的</h3><ul class="end-chain">${R.chain.map((x, i) => `<li class="${x.k === 'end' ? 'end' : ''}">${esc(x.t)}</li>${i < R.chain.length - 1 ? '<li class="arrow" aria-hidden="true">↓</li>' : ''}`).join('')}</ul><p class="dim" style="margin:4px 0 0">每一步都來自模擬紀錄（累計排放、臨界點、收成、各原因的死亡），死亡都寫在各國因果帳裡。</p>` : ''}
-      <h3 class="dv-h">世界人口（百萬）</h3>${chart(labels, [{ name: '地球人口', color: '#38bdf8', data: pick(ser.pop), bold: true }], { label: '世界人口', zero: true, h: 170 })}
+      <h3 class="dv-h">世界人口</h3>${chart(labels, [{ name: '地球人口', color: '#38bdf8', data: pick(ser.pop), bold: true }], { label: '世界人口', zero: true, h: 170, unit: 'pop' })}
       ${ser.harvest && ser.harvest.some((x) => x != null && x < 99.5) ? `<h3 class="dv-h">全球平均收成（%，100＝沒有受暖化或寒冬影響）</h3>${chart(labels, [{ name: '全球收成 %', color: '#4ade80', data: pick(ser.harvest), bold: true }], { label: '全球收成', zero: true, h: 150 })}` : ''}
       <h3 class="dv-h">暖化（°C）與每年災難機率（%）</h3>${chart(labels, [{ name: '暖化 °C', color: '#fb923c', data: pick(ser.warming), bold: true }, { name: '災難機率 %', color: '#f87171', data: pick(ser.risk) }, { name: 'AI 能力−安全差距', color: '#a78bfa', data: pick(ser.gap) }], { label: '暖化與風險', zero: true, h: 170 })}
       <h3 class="dv-h">關鍵轉折點</h3>
@@ -2011,7 +2030,8 @@
     if (shares.city > 0.002) {
       const names = r.cities.slice(0, 3).map((c) => c.name).join('、');
       const life = [feat.currency ? '用貨幣在市集買賣' : '在市集以物易物', feat.writing ? '書吏用文字記帳' : null].filter(Boolean).join('、');
-      items.push(['🏛', r.cities.length === 1 ? `${qc}% 的人住在城市（只有一座：${names}）：${life}` : `${qc}% 的人住在城市（${r.cities.length} 座${names ? '：' + names : ''}）：${life}`]);
+      const nc = A.cityCount(w, r);
+      items.push(['🏛', nc === 1 ? `${qc}% 的人住在城市（只有一座：${names}）：${life}` : nc > r.cities.length ? `${qc}% 的人住在城市（約 ${nc} 座，例如${names}）：${life}` : `${qc}% 的人住在城市（${nc} 座${names ? '：' + names : ''}）：${life}`]);
     }
     if (metal) items.push(['⚒', `工匠在冶煉${metal}，打造工具與武器`]);
     if (pol) items.push(['👑', `受「${pol.name}」統治（${PT[pol.type] ? PT[pol.type].name : ''}）`]);
@@ -2194,7 +2214,7 @@
       </div>
       <div class="card"><h3>各地區</h3><div class="table-wrap"><table>
         <tr><th>地區</th><th>人口</th><th>務農</th><th>城市</th><th>時代</th></tr>
-        ${rows.map((r) => `<tr data-act="open-country" data-id="${r.id}" style="cursor:pointer"><td>${esc(r.name)}</td><td class="num">${fPeople(A.popOf(r))}</td><td class="num">${Math.floor(A.farmShare(r) * 100)}%</td><td class="num">${r.cities.length}</td><td class="dim">${esc(r.era)}${r.polity ? '・' + esc(w.ancient.polities[r.polity].name) : ''}</td></tr>`).join('')}
+        ${rows.map((r) => `<tr data-act="open-country" data-id="${r.id}" style="cursor:pointer"><td>${esc(r.name)}</td><td class="num">${fPeople(A.popOf(r))}</td><td class="num">${Math.floor(A.farmShare(r) * 100)}%</td><td class="num">${A.cityCount(w, r)}</td><td class="dim">${esc(r.era)}${r.polity ? '・' + esc(w.ancient.polities[r.polity].name) : ''}</td></tr>`).join('')}
       </table></div></div>`;
   }
   function geoMeter(label, v) { return `<div class="meter"><span>${label}</span><div class="bar"><i style="width:${U.clamp(v * 100, 0, 100)}%"></i></div><span class="num">${v.toFixed(2)}</span><span></span></div>`; }
@@ -2224,7 +2244,7 @@
           ${(([f, a, u]) => meter('狩獵採集', f) + meter('農民', a) + meter('城市', u, 'urban', id))(pct100([share('F'), share('A'), share('U')]))}
           <p class="dim">約 ${bands.toLocaleString()} 個遊獵群（每群約 ${P.pop.bandSize} 人）・約 ${villages.toLocaleString()} 個村落（每村約 ${P.pop.villageSize} 人）</p>
           <p>城市：${r.cities.length ? r.cities.map((c) => `${esc(c.name)}<span class="dim">（${esc(yl(c.founded))}${c.formerNames && c.formerNames.length ? '・舊稱 ' + esc(c.formerNames.join('、')) : ''}）</span>`).join('、') : '<span class="dim">尚無</span>'}</p>
-          ${r.cities.length >= (P.pop.maxCities || 12) ? `<p class="dim">每個地區最多列出 ${P.pop.maxCities || 12} 座代表性城市；城市人口約 ${fPeople(r.pop.U)}，更多的城鎮人口算在這些城市裡。</p>` : ''}
+          ${A.cityCount(w, r) > r.cities.length ? `<p class="dim">城市人口約 ${fPeople(r.pop.U)}，以每座約 ${fPeople(P.pop.cityPop)} 估算約有 ${A.cityCount(w, r)} 座城市；這裡只列出 ${r.cities.length} 座有名字的代表性城市。</p>` : ''}
           ${r.cap ? `<p class="dim">野生食物約可養活 ${fPeople(r.cap.forage)}${r.cap.farm > 0 ? `・農地約可養活 ${fPeople(r.cap.farm)}（農耕經驗加成 +${(A.knowBonus(w, r) * 100).toFixed(0)}%）` : ''}</p>` : '<p class="dim">推進時間後會算出這裡的野生食物與農地可以養活多少人。</p>'}
         </div>
         <div class="card"><h3>地理條件</h3>
@@ -2256,7 +2276,7 @@
   }
   function ancientHistoryTab() {
     const w = W(), A = AN(), ids = A.ids(w);
-    const M = { pop: '人口（百萬）', farm: '務農比例（%）', urban: '城市人口比例（%）', exchange: '交流程度', techs: '科技數' };
+    const M = { pop: '人口', farm: '務農比例（%）', urban: '城市人口比例（%）', exchange: '交流程度', techs: '科技數' };
     const metric = M[S.aMetric] ? S.aMetric : 'pop';
     const labels = w.series.labels.map(yShort);
     const top = ids.slice().sort((a, b) => A.popOf(w.ancient.regions[b]) - A.popOf(w.ancient.regions[a])).slice(0, 8);
@@ -2267,7 +2287,7 @@
     else if (S.histFilter === 'focus') evs = evs.filter((e) => e.level >= 2);
     return `<div class="card"><h3>歷史數據</h3>
         <select data-act="a-metric" style="margin-bottom:8px">${Object.entries(M).map(([k, l]) => `<option value="${k}" ${k === metric ? 'selected' : ''}>${l}</option>`).join('')}</select>
-        ${chart(labels, series, { label: M[metric], zero: metric !== 'pop' })}<p class="dim">只畫人口前 8 大的地區。</p></div>
+        ${chart(labels, series, { label: M[metric], zero: metric !== 'pop', unit: metric === 'pop' ? 'pop' : null })}<p class="dim">只畫人口前 8 大的地區。</p></div>
       <div class="card"><h3>歷史回溯</h3><p class="dim">回到過去的快照建立新世界線，原本的歷史保留不變（每 500 年一次，存在本次開啟期間）。</p>
         <div class="row">${engine.snapshots.map((s, i) => `<button class="btn small" data-act="rewind" data-i="${i}">${esc(yShort(s.year))}</button>`).join('')}</div></div>
       <div class="card"><h3>事件時間線</h3>${seg2('hist-filter', S.histFilter, [['major', '世界大事'], ['focus', '重要'], ['all', '全部']])}

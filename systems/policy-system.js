@@ -11,6 +11,11 @@
     return U().ids(w).filter((o) => o !== c.id).map((o) => ({ id: o, r: U().relation(w, c.id, o) }))
       .sort((a, b) => a.r.rel - b.r.rel || (a.id < b.id ? -1 : 1));
   }
+  // 最近挑起的國際危機對象（還在有效期間內）；沒有時回傳 null
+  function Policies_crisisWith(c, w) {
+    const f = c.flags && c.flags.crisisWith;
+    return f && f.until > w.tick && w.countries[f.id] && w.countries[f.id].alive ? f.id : null;
+  }
   function myWar(c, w) {
     return w.wars.find((x) => !x.ended && (x.attackers.includes(c.id) || x.defenders.includes(c.id)));
   }
@@ -161,7 +166,9 @@
         const mp = w.params.agents;
         const myOwn = c.mil.power;
         // 不會對自己的殖民地／自治領宣戰
-        const rs = rivals(c, w).filter((x) => x.r.rel < mp.warRelation && !x.r.war && !x.r.alliance && (x.r.truceUntil || 0) <= w.tick && w.countries[x.id].overlord !== c.id);
+        // 國際危機之後一段時間內，挑起危機的一方對危機對象的開戰門檻放寬（危機成了開戰的理由；開不開戰仍看軍力與評分）
+        const cr = Policies_crisisWith(c, w);
+        const rs = rivals(c, w).filter((x) => x.r.rel < (x.id === cr ? mp.warRelation + (mp.crisisWarRelax || 0) : mp.warRelation) && !x.r.war && !x.r.alliance && (x.r.truceUntil || 0) <= w.tick && w.countries[x.id].overlord !== c.id);
         for (const x of rs) {
           const o = w.countries[x.id];
           let theirs = o.mil.power;
@@ -173,7 +180,7 @@
           for (const y of U().ids(w)) if (y !== x.id && y !== c.id && U().relation(w, y, c.id).alliance && !U().relation(w, y, x.id).alliance && U().relation(w, y, x.id).rel < -20) my += w.countries[y].mil.power * 0.7;
           const need = mp.warPowerRatio - (c.leader.aggr - 0.5) * 0.4;
           if (myOwn < o.mil.power * mp.warOwnPowerMin) continue;   // 小國不會只靠盟國撐腰就主動開戰
-          if (my / Math.max(1e-6, theirs) > need) return { id: x.id, ratio: my / theirs, rel: x.r.rel };
+          if (my / Math.max(1e-6, theirs) > need) return { id: x.id, ratio: my / theirs, rel: x.r.rel, crisis: x.id === cr };
         }
         return null;
       },
@@ -181,14 +188,14 @@
         if (w.rules.war === false || w.rules.states === false) return '世界規則禁止戰爭';
         if (c.overlord) return '外交與宣戰由宗主國決定';
         if (c.flags.atWar) return '已在戰爭中';
-        if (c.pol.stability < 35) return '國內不穩，無力發動戰爭';
+        if (c.pol.stability < (w.params.agents.warMinStability ?? 35)) return '國內不穩，無力發動戰爭';
         return this.target(c, w) ? true : '沒有具優勢的目標';
       },
       opportunity(c, w) {
         const t = this.target(c, w);
         if (!t) return 0;
         const bias = { expand: 1, security: 0.4, stabilize: 0.2, peace: 0, sharing: 0 }[c.goal] ?? 0.3;
-        return Math.min(1, (t.ratio - 1) * 0.6) * bias + (c.leader.aggr - 0.5) * 0.5 + (-t.rel - 40) / 100;
+        return Math.min(1, (t.ratio - 1) * 0.6) * bias + (c.leader.aggr - 0.5) * 0.5 + (-t.rel - 40) / 100 + (t.crisis ? (w.params.agents.crisisWarBonus || 0) : 0);
       },
       apply(c, w, ctx) {
         const t = this.target(c, w);
@@ -199,6 +206,7 @@
           `國家目標：${WS.Data.goals[c.goal]}`,
           `領導人 ${c.leader.name} 的侵略傾向 ${(c.leader.aggr * 100).toFixed(0)}`
         ];
+        if (t.crisis) reasons.splice(1, 0, `${c.flags.crisisWith.y} 年 ${c.flags.crisisWith.m} 月兩國爆發國際危機，至今未解`);
         const war = WS.Military.declareWar(w, c.id, t.id, ctx, reasons);
         return war ? [`對${o.name}宣戰`] : [`最後沒有對${o.name}開戰`];
       }

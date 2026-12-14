@@ -383,6 +383,8 @@
         const fl = EP(w, 'crisisFloor'), room = U().clamp((t.r.rel - fl) / (EP(w, 'crisisRelation') - fl), 0.2, 1);
         const m = Math.round(EP(w, 'crisisMemory') * room), side = Math.round(EP(w, 'crisisAllyMemory') * room);
         WS.Diplomacy.remember(w, c.id, T.id, -m, `${c.name}與${T.name}的國際危機`);
+        // 危機未解的這段期間，挑起危機的一方考慮開戰時門檻放寬（見政策「發動戰爭」）；仍由國家 AI 依軍力與評分決定
+        c.flags.crisisWith = { id: T.id, until: w.tick + w.params.agents.crisisWarMonths, y: w.year, m: w.month };
         ev.title = `${c.name}與${T.name}爆發國際危機`;
         ev.countries = [c.id, T.id];
         const out = [`${c.name}與${T.name}的關係惡化（留下 −${m} 的歷史記憶，每年淡化 ${Math.round((1 - w.params.diplomacy.memoryDecay) * 100)}%）`];
@@ -395,7 +397,7 @@
         }
         if (allies.length) out.push(`盟國跟著選邊：${allies.slice(0, 4).join('、')}${allies.length > 4 ? ` 等 ${allies.length} 國` : ''}`);
         c.pol.support = U().clamp(c.pol.support + 2, 0, 100); U().cause(c, 'support', '國際危機中的民族情緒', 2);
-        out.push('會不會演變成戰爭，由各國依關係與軍力自行判斷（不強制）');
+        out.push(`之後 ${Math.round(w.params.agents.crisisWarMonths / 12)} 年內，${c.name}考慮對${T.name}開戰的門檻較低；會不會演變成戰爭，仍由各國依關係與軍力自行判斷（不強制）`);
         return out;
       }
     },
@@ -408,7 +410,8 @@
         [w.rules.currency !== false, '存在貨幣與金融市場'],
         [!WS.Economy.isPlanned(c, w), '市場經濟（計畫經濟沒有股市與民間信用）'],
         [(c.econ.market ?? 0.6) >= EP(w, 'panicMinMarket'), `市場化程度 ${((c.econ.market ?? 0.6) * 100).toFixed(0)}%`],
-        [(c.econ.boomYears || 0) >= EP(w, 'panicMinBoom'), `景氣連續 ${c.econ.boomYears || 0} 年過熱（GDP 年成長超過 ${(EP(w, 'panicBoomGrowth') * 100).toFixed(0)}%）`]
+        [(c.econ.boomYears || 0) >= EP(w, 'panicMinBoom'), `景氣連續 ${c.econ.boomYears || 0} 年過熱（GDP 年成長超過 ${(EP(w, 'panicBoomGrowth') * 100).toFixed(0)}%）`],
+        [!(w.lastPanicTick != null && w.tick - w.lastPanicTick < EP(w, 'panicWorldGap')), `世界上最近 ${Math.round(EP(w, 'panicWorldGap') / 12)} 年沒有發生金融恐慌（剛經歷恐慌後各地信用緊縮，不容易再次過熱）`]
       ]),
       prob: (w, c) => EP(w, 'panicBase') * (1 + ((c.econ.boomYears || 0) - EP(w, 'panicMinBoom'))) * (0.5 + c.econ.openness),
       apply(w, c, ctx, ev) { return Events.panic(w, c, ctx, ev); }
@@ -448,6 +451,7 @@
       X.pol.stability = u.clamp(X.pol.stability - ds, 0, 100); u.cause(X, 'stability', why, -ds);
       X.pol.support = u.clamp(X.pol.support - ds, 0, 100); u.cause(X, 'support', why, -ds);
     };
+    w.lastPanicTick = w.tick;
     hit(c, shock, '金融恐慌');
     const out = [`工業與服務業資本毀損 ${(shock * 100).toFixed(1)}%`, `投資信心崩落，之後幾年投資減少（每年恢復約 ${Math.round(EP(w, 'panicRecover') * 100)}%）`, '經濟衰退會推高失業'];
     ev.causes.push(`${c.name}經濟占世界 ${(share * 100).toFixed(1)}%：規模越大，越會經由貿易蔓延`);
@@ -621,7 +625,14 @@
         if (p.due > w.tick) continue;
         c.pending.splice(c.pending.indexOf(p), 1);
         if (p.type === 'reform' && u.regime(w, p.to)) {
-          const e = Events.changeRegime(w, c, p.to, '政治改革完成', ['半年前推動的政治改革生效'], ctx);
+          // 「如果？」：這次改革沒有完成（只在平行世界；之後要不要再推動改革，仍由國家 AI 判斷）
+          const ov = WS.WhatIf ? WS.WhatIf.take(w, (o) => o.kind === 'reform' && o.country === id) : null;
+          if (ov) {
+            const ev = WS.WhatIf.logDivergence(w, ctx, ov, [id], [`原世界線中：半年前推動的政治改革生效，改為${u.regime(w, p.to).name}`]);
+            ev.effects = [`${c.name}維持${u.regime(w, c.regime).name}`, '之後是否再推動改革，仍由國家依自身情況決定'];
+            continue;
+          }
+          const e = Events.changeRegime(w, c, p.to, '政治改革完成', ['半年前推動的政治改革生效'], ctx, undefined, { reformTo: p.to });
           if (u.regime(w, p.to).elections) Events.changeLeader(w, c, '改革後組成新政府', ctx, e.id);
         }
       }
@@ -662,7 +673,7 @@
         }
         if (ov) WS.WhatIf.logDivergence(w, ctx, ov, [id], [`原世界線中的條件：本月觸發機率 ${(p * 100).toFixed(1)}%`]);
         const ev = Events.log(w, ctx, {
-          type: 'conditional', defId: def.id, title: `${c.name}：${def.name}`, countries: [id], level: ['famine', 'protest'].includes(def.id) ? 2 : 3,
+          type: 'conditional', defId: def.id, title: `${c.name}：${def.name}`, countries: [id], level: ['famine', 'protest', 'crisis'].includes(def.id) ? 2 : 3, // 第十輪：國際危機很常見，演變成戰爭才是大事
           major: id === w.focus, causes: chk.reasons, trigger: `條件成立，本月觸發機率 ${(p * 100).toFixed(1)}%`, parent: ov ? ov.eventId : undefined
         });
         ctx.forced = ov ? ov.action : null;
