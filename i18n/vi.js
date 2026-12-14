@@ -3986,6 +3986,17 @@
     "{0}政權更替：{1}（仍是{2}）": "{0} thay đổi chính quyền: {1} (vẫn là {2})",
     "政策": "Chính sách",
     "還沒有記帳，只能支持小型城鎮，政體「{0}」的貢賦也支持城市": "Chưa có ghi chép sổ sách nên chỉ nuôi được thị trấn nhỏ; cống nạp cho chính thể \"{0}\" cũng nuôi các thành phố",
-    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "Sổ sách giúp quản lý lượng dư thừa lớn; cống nạp cho chính thể \"{0}\" cũng nuôi các thành phố"
+    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "Sổ sách giúp quản lý lượng dư thừa lớn; cống nạp cho chính thể \"{0}\" cũng nuôi các thành phố",
+    "{0}（今{1}）": "{0} (nay là {1})",
+    "這裡只列最近 {0} 件（共 {1} 件）；更早的事件在「歷史」頁的時間線。": "Ở đây chỉ hiện {0} sự kiện gần nhất (tổng cộng {1}); các sự kiện cũ hơn nằm trong dòng thời gian ở thẻ Lịch sử.",
+    "這裡只列最近 {0} 年；全部 {1} 年的紀錄在「歷史」頁。": "Ở đây chỉ hiện {0} năm gần nhất; toàn bộ {1} năm nằm ở thẻ Lịch sử.",
+    "顯示更早的 {0} 列紀錄（只保留最近 40 次決策）": "Hiện {0} dòng cũ hơn (chỉ lưu 40 quyết định gần nhất)",
+    "「城市」一欄是不務農、聚居在較大聚落（祭祀中心、交易點）的人，約 {0}，還不到一座城市（約 {1}）的規模，所以城市數是 0。": "Phần \"thành phố\" là những người không làm nông và sống trong các khu định cư lớn hơn (trung tâm tế lễ, điểm buôn bán): khoảng {0}, chưa đủ quy mô một thành phố (khoảng {1}), nên số thành phố là 0.",
+    "原世界線中：年度氣候波動造成旱災（收成 ×{0}）": "Trong dòng thời gian gốc: biến động thời tiết hằng năm gây hạn hán (thu hoạch ×{0})",
+    "{0}這一年收成正常": "{0} có vụ mùa bình thường trong năm này",
+    "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "Quan hệ giữa {0} và {1} xấu đi (ngay lập tức −{2}, cùng ký ức lịch sử −{3}, mờ dần {4}% mỗi năm)",
+    "如果{0}這一年沒有發生旱災": "Nếu {0} không bị hạn hán năm này thì sao?",
+    "如果{0}這時沒有發展為{1}": "Nếu {0} không phát triển thành {1} vào lúc này thì sao?",
+    "今{0}": "nay là {0}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

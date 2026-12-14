@@ -171,14 +171,18 @@
         const rs = rivals(c, w).filter((x) => x.r.rel < (x.id === cr ? mp.warRelation + (mp.crisisWarRelax || 0) : mp.warRelation) && !x.r.war && !x.r.alliance && (x.r.truceUntil || 0) <= w.tick && w.countries[x.id].overlord !== c.id);
         for (const x of rs) {
           const o = w.countries[x.id];
+          const inCrisis = x.id === cr;
+          // 對方的盟國：只算真的會依同盟參戰的（和我方關係 < 30，同 Military.declareWar 的規則）。
+          // 危機升溫時，領導人容易低估對方盟國真的會出兵（危機中的誤判，params.agents.crisisAllyDoubt）
+          const allyW = inCrisis ? (mp.crisisAllyDoubt ?? 0.7) : 0.7;
           let theirs = o.mil.power;
-          for (const y of U().ids(w)) if (y !== x.id && y !== c.id && U().relation(w, y, x.id).alliance) theirs += w.countries[y].mil.power * 0.7;
+          for (const y of U().ids(w)) if (y !== x.id && y !== c.id && U().relation(w, y, x.id).alliance && !U().relation(w, y, c.id).alliance && U().relation(w, y, c.id).rel < 30) theirs += w.countries[y].mil.power * allyW;
           // 目標若是殖民地，宗主國會出兵保護
           if (o.overlord && o.overlord !== c.id && w.countries[o.overlord] && w.countries[o.overlord].alive) theirs += w.countries[o.overlord].mil.power * 0.7;
           // 我方盟國：和對方關係也差（< −20）的盟國會依同盟一起參戰（同 Military.declareWar 的規則），算進我方力量
           let my = myOwn;
           for (const y of U().ids(w)) if (y !== x.id && y !== c.id && U().relation(w, y, c.id).alliance && !U().relation(w, y, x.id).alliance && U().relation(w, y, x.id).rel < -20) my += w.countries[y].mil.power * 0.7;
-          const need = mp.warPowerRatio - (c.leader.aggr - 0.5) * 0.4;
+          const need = (inCrisis ? (mp.crisisWarRatio ?? mp.warPowerRatio) : mp.warPowerRatio) - (c.leader.aggr - 0.5) * 0.4;
           if (myOwn < o.mil.power * mp.warOwnPowerMin) continue;   // 小國不會只靠盟國撐腰就主動開戰
           if (my / Math.max(1e-6, theirs) > need) return { id: x.id, ratio: my / theirs, rel: x.r.rel, crisis: x.id === cr };
         }

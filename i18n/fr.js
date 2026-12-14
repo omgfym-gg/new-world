@@ -3986,6 +3986,17 @@
     "{0}政權更替：{1}（仍是{2}）": "{0}, changement de pouvoir : {1} (toujours {2})",
     "政策": "Politique",
     "還沒有記帳，只能支持小型城鎮，政體「{0}」的貢賦也支持城市": "Pas encore de comptabilité : seules de petites villes peuvent être entretenues ; le tribut versé à l'entité politique « {0} » soutient aussi les villes",
-    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "La comptabilité permet de gérer de gros surplus ; le tribut versé à l'entité politique « {0} » soutient aussi les villes"
+    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "La comptabilité permet de gérer de gros surplus ; le tribut versé à l'entité politique « {0} » soutient aussi les villes",
+    "{0}（今{1}）": "{0} (aujourd'hui {1})",
+    "這裡只列最近 {0} 件（共 {1} 件）；更早的事件在「歷史」頁的時間線。": "Seuls les {0} événements les plus récents sont affichés ici ({1} au total) ; les plus anciens sont dans la chronologie de l'onglet Histoire.",
+    "這裡只列最近 {0} 年；全部 {1} 年的紀錄在「歷史」頁。": "Seules les {0} dernières années sont affichées ici ; les {1} années complètes sont dans l'onglet Histoire.",
+    "顯示更早的 {0} 列紀錄（只保留最近 40 次決策）": "Afficher {0} lignes plus anciennes (seules les 40 dernières décisions sont conservées)",
+    "「城市」一欄是不務農、聚居在較大聚落（祭祀中心、交易點）的人，約 {0}，還不到一座城市（約 {1}）的規模，所以城市數是 0。": "La part « villes » correspond aux personnes qui ne cultivent pas et vivent dans de plus grands établissements (centres rituels, comptoirs) : environ {0}, pas encore la taille d'une ville (environ {1}), d'où 0 ville.",
+    "原世界線中：年度氣候波動造成旱災（收成 ×{0}）": "Dans la ligne temporelle d'origine : les variations annuelles du climat ont causé une sécheresse (récolte ×{0})",
+    "{0}這一年收成正常": "{0} a eu une récolte normale cette année",
+    "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "Les relations entre {0} et {1} se dégradent (−{2} immédiatement, plus un souvenir historique de −{3}, qui s'estompe de {4} % par an)",
+    "如果{0}這一年沒有發生旱災": "Et si {0} n'avait pas connu de sécheresse cette année ?",
+    "如果{0}這時沒有發展為{1}": "Et si {0} n'était pas devenu {1} à ce moment-là ?",
+    "今{0}": "aujourd'hui {0}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

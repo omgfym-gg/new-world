@@ -3986,6 +3986,17 @@
     "{0}政權更替：{1}（仍是{2}）": "{0} pergantian pemerintahan: {1} (tetap {2})",
     "政策": "Kebijakan",
     "還沒有記帳，只能支持小型城鎮，政體「{0}」的貢賦也支持城市": "Belum ada pembukuan, jadi hanya kota kecil yang bisa didukung; upeti kepada entitas politik \"{0}\" juga menopang kota",
-    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "Pembukuan mampu mengelola surplus besar; upeti kepada entitas politik \"{0}\" juga menopang kota"
+    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "Pembukuan mampu mengelola surplus besar; upeti kepada entitas politik \"{0}\" juga menopang kota",
+    "{0}（今{1}）": "{0} (kini {1})",
+    "這裡只列最近 {0} 件（共 {1} 件）；更早的事件在「歷史」頁的時間線。": "Di sini hanya ditampilkan {0} peristiwa terbaru (total {1}); peristiwa lebih lama ada di garis waktu tab Sejarah.",
+    "這裡只列最近 {0} 年；全部 {1} 年的紀錄在「歷史」頁。": "Di sini hanya ditampilkan {0} tahun terakhir; catatan seluruh {1} tahun ada di tab Sejarah.",
+    "顯示更早的 {0} 列紀錄（只保留最近 40 次決策）": "Tampilkan {0} baris sebelumnya (hanya 40 keputusan terakhir yang disimpan)",
+    "「城市」一欄是不務農、聚居在較大聚落（祭祀中心、交易點）的人，約 {0}，還不到一座城市（約 {1}）的規模，所以城市數是 0。": "Bagian \"kota\" adalah orang yang tidak bertani dan tinggal di permukiman lebih besar (pusat ritual, pos dagang): sekitar {0}, belum sebesar satu kota (sekitar {1}), jadi jumlah kota 0.",
+    "原世界線中：年度氣候波動造成旱災（收成 ×{0}）": "Di garis waktu asli: fluktuasi cuaca tahunan menyebabkan kekeringan (panen ×{0})",
+    "{0}這一年收成正常": "{0} mendapat panen normal tahun ini",
+    "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "Hubungan antara {0} dan {1} memburuk (langsung −{2}, ditambah ingatan sejarah −{3} yang memudar {4}% per tahun)",
+    "如果{0}這一年沒有發生旱災": "Bagaimana jika {0} tidak mengalami kekeringan tahun ini?",
+    "如果{0}這時沒有發展為{1}": "Bagaimana jika {0} tidak berkembang menjadi {1} saat itu?",
+    "今{0}": "kini {0}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

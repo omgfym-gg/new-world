@@ -131,6 +131,8 @@
       w.series.c[r.id] = { pop: [], fs: [], farm: [], urban: [], exchange: [], techs: [] };
     }
     for (const t in TECH()) if (TECH()[t].start) w.ancient.firsts[t] = { region: null, year: null, note: '起點前已存在' };
+    // 起點時已經有地區掌握的科技（細石器與弓箭）也不是「率先出現」：之後傳到澳洲時寫「引進」（第十一輪）
+    for (const r of Object.values(w.ancient.regions)) for (const t in r.tech) if (r.tech[t].done && !w.ancient.firsts[t]) w.ancient.firsts[t] = { region: null, year: null, note: '起點前已存在' };
     for (const r of Object.values(w.ancient.regions)) A.updateCaps(w, r, null, true);
     A.record(w);
     WS.Events.log(w, null, {
@@ -574,7 +576,7 @@
       if (pol.type === 'chiefdom' && cap.cities.length >= 1 && A.knows(w, cap, 'accounting')) to = 'citystate';
       else if (pol.type === 'citystate' && (pol.regions.length >= 2 || (cap.cities.length >= 3 && A.knows(w, cap, 'writing')))) to = 'kingdom';
       else if (pol.type === 'kingdom' && pol.regions.length >= 3 && A.knows(w, cap, 'administration')) to = 'empire';
-      if (to && ctx.rng.chance(1 - Math.pow(1 - pp.upgradeChance, dt))) {
+      if (to && ctx.rng.chance(1 - Math.pow(1 - pp.upgradeChance, dt)) && !A.blocked(w, ctx, 'upgrade', (o) => o.polity === pid)) {
         const old = pol.name;
         pol.type = to; pol.name = A.nameFor(w, cap, to);
         const first = !w.ancient.firsts[to];

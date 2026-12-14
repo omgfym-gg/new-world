@@ -29,10 +29,16 @@
       // 每年一月決定本年收成
       if (w.month === 1) {
         r.harvest = Math.max(0.6, 1 + ctx.rng.normal(0, p.harvestSd));
-        if (ctx.rng.chance(p.droughtChance)) {
+        const dry = ctx.rng.chance(p.droughtChance);
+        // 「如果？」：這一年沒有發生旱災（只在平行世界；亂數照常抽，之後的世界由引擎計算）
+        const dov = dry && WS.WhatIf ? WS.WhatIf.take(w, (o) => o.kind === 'drought' && o.country === id) : null;
+        if (dov) {
+          const dv = WS.WhatIf.logDivergence(w, ctx, dov, [id], [`原世界線中：年度氣候波動造成旱災（收成 ×${p.droughtHarvest}）`]);
+          dv.effects = [`${c.name}這一年收成正常`];
+        } else if (dry) {
           r.harvest *= p.droughtHarvest;
           WS.Events.log(w, ctx, {
-            type: 'conditional', title: c.name + '發生旱災', countries: [id], level: 2,
+            type: 'conditional', title: c.name + '發生旱災', countries: [id], level: 2, drought: true,
             text: '本年收成大幅下降，糧食供應受影響。',
             causes: ['年度氣候波動（隨機種子決定，機率 ' + (p.droughtChance * 100).toFixed(0) + '%）'],
             effects: ['收成 ×' + p.droughtHarvest]
