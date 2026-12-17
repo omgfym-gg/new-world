@@ -4020,6 +4020,15 @@
     "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "Relations between {0} and {1} worsen (−{2} right away, plus a historical memory of −{3}, fading {4}% a year)",
     "如果{0}這一年沒有發生旱災": "What if {0} had no drought this year",
     "如果{0}這時沒有發展為{1}": "What if {0} had not become a {1} at this time",
-    "今{0}": "now {0}"
+    "今{0}": "now {0}",
+    "・{0}.{1} 結束{2}": " · ended {0}.{1}{2}",
+    "・農地約可養活 {0}（農耕經驗加成：{1}）": " · farmland can feed about {0} (farming experience bonus: {1})",
+    "同樣的土地約可養活最初的 {0} 倍": "the same land feeds about {0} times as many people as at first",
+    "利息連續 {0} 個月超過稅收的 {1}%（每年利息 {2}、稅收 {3}），政府幾乎沒有錢做其他事": "Interest has exceeded {1}% of tax revenue for {0} months in a row (interest {2} a year, revenue {3}); the government has almost no money for anything else",
+    "債務違約，政府威信受損": "Debt default damages the government's authority",
+    "利息負擔變輕，政府重新有錢投入教育、科研與軍隊": "Lighter interest burden: the government again has money for education, research and the military",
+    "農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：{0}）。": "When farming pays better than foraging, people gradually settle down to farm; accumulated farming experience lets the same land feed more people (current bonus: {0}).",
+    "本期人口減少約 {0}": "Population fell by about {0} this period",
+    "政府合法性 −5": "Government legitimacy −5"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

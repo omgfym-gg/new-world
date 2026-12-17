@@ -3997,6 +3997,15 @@
     "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "{0} ile {1} arasındaki ilişkiler kötüleşiyor (hemen −{2}, ayrıca yılda %{4} azalan −{3} tarihsel hafıza)",
     "如果{0}這一年沒有發生旱災": "Ya {0} bu yıl kuraklık yaşamasaydı?",
     "如果{0}這時沒有發展為{1}": "Ya {0} bu sırada {1} hâline gelmeseydi?",
-    "今{0}": "bugünkü {0}"
+    "今{0}": "bugünkü {0}",
+    "・{0}.{1} 結束{2}": " · bitti {0}.{1}{2}",
+    "・農地約可養活 {0}（農耕經驗加成：{1}）": " · tarım arazisi yaklaşık {0} kişiyi besleyebilir (tarım deneyimi bonusu: {1})",
+    "同樣的土地約可養活最初的 {0} 倍": "aynı toprak başlangıçtakinin yaklaşık {0} katı insanı besliyor",
+    "利息連續 {0} 個月超過稅收的 {1}%（每年利息 {2}、稅收 {3}），政府幾乎沒有錢做其他事": "Faiz {0} aydır üst üste vergi gelirinin %{1}'ini aşıyor (yıllık faiz {2}, gelir {3}); hükümetin başka işe neredeyse parası kalmadı",
+    "債務違約，政府威信受損": "Borç temerrüdü hükümetin otoritesini zedeliyor",
+    "利息負擔變輕，政府重新有錢投入教育、科研與軍隊": "Faiz yükü hafifledi: hükümet yeniden eğitime, araştırmaya ve orduya para ayırabiliyor",
+    "農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：{0}）。": "Tarım toplayıcılıktan daha kazançlı olunca insanlar yavaş yavaş yerleşik tarıma geçer; biriken tarım deneyimi aynı toprağın daha çok insan beslemesini sağlar (mevcut bonus: {0}).",
+    "本期人口減少約 {0}": "Bu dönemde nüfus yaklaşık {0} azaldı",
+    "政府合法性 −5": "Hükümet meşruiyeti −5"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

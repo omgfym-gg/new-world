@@ -3997,6 +3997,15 @@
     "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "Le relazioni tra {0} e {1} peggiorano (−{2} subito, più una memoria storica di −{3} che si attenua del {4}% l'anno)",
     "如果{0}這一年沒有發生旱災": "E se {0} non avesse avuto la siccità quest'anno?",
     "如果{0}這時沒有發展為{1}": "E se {0} non fosse diventato {1} in quel momento?",
-    "今{0}": "oggi {0}"
+    "今{0}": "oggi {0}",
+    "・{0}.{1} 結束{2}": " · terminata {0}.{1}{2}",
+    "・農地約可養活 {0}（農耕經驗加成：{1}）": " · i campi possono sfamare circa {0} (bonus esperienza agricola: {1})",
+    "同樣的土地約可養活最初的 {0} 倍": "la stessa terra sfama circa {0} volte le persone dell'inizio",
+    "利息連續 {0} 個月超過稅收的 {1}%（每年利息 {2}、稅收 {3}），政府幾乎沒有錢做其他事": "Gli interessi superano il {1}% delle entrate fiscali da {0} mesi di fila (interessi {2} l'anno, entrate {3}); al governo non restano quasi soldi per altro",
+    "債務違約，政府威信受損": "Il default sul debito danneggia l'autorità del governo",
+    "利息負擔變輕，政府重新有錢投入教育、科研與軍隊": "Interessi più leggeri: il governo ha di nuovo soldi per istruzione, ricerca ed esercito",
+    "農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：{0}）。": "Quando l'agricoltura rende più della raccolta, la gente si stabilisce a poco a poco; l'esperienza agricola accumulata fa sfamare più persone alla stessa terra (bonus attuale: {0}).",
+    "本期人口減少約 {0}": "La popolazione è calata di circa {0} in questo periodo",
+    "政府合法性 −5": "Legittimità del governo −5"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

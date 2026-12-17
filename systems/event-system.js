@@ -339,13 +339,18 @@
     },
     {
       id: 'debt_crisis', type: 'conditional', name: '債務危機', cooldown: 60,
-      check: (w, c) => cond([[w.rules.currency !== false, '存在貨幣與國債'], [c.fiscal.debt / c.econ.gdp > 1.5, `國債／GDP ${(c.fiscal.debt / c.econ.gdp * 100).toFixed(0)}% > 150%`]]),
+      check: (w, c) => {
+        const ec = w.params.economy, stress = (c.flags.debtStress || 0) >= (ec.debtStressMonths || Infinity);
+        return cond([[w.rules.currency !== false, '存在貨幣與國債'], [c.fiscal.debt / c.econ.gdp > 1.5 || stress,
+          stress ? `利息連續 ${c.flags.debtStress} 個月超過稅收的 ${Math.round(ec.debtStressShare * 100)}%（每年利息 ${c.fiscal.interest.toFixed(2)}、稅收 ${c.fiscal.revenue.toFixed(2)}），政府幾乎沒有錢做其他事` : `國債／GDP ${(c.fiscal.debt / c.econ.gdp * 100).toFixed(0)}% > 150%`]]);
+      },
       prob: 0.05,
       apply(w, c) {
+        c.flags.debtStress = 0;
         const cut = c.fiscal.debt * 0.5; c.fiscal.debt -= cut; U().cause(c, 'debt', '債務違約重整', -cut);
         c.pol.stability -= 10; c.pol.legitimacy -= 5; c.econ.openness = Math.max(0.1, c.econ.openness - 0.1);
-        U().cause(c, 'stability', '債務危機', -10);
-        return ['國債減半（違約）', '穩定度 −10', '貿易開放度下降'];
+        U().cause(c, 'stability', '債務危機', -10); U().cause(c, 'legitimacy', '債務違約，政府威信受損', -5);
+        return ['國債減半（違約）', '穩定度 −10', '政府合法性 −5', '貿易開放度下降', '利息負擔變輕，政府重新有錢投入教育、科研與軍隊'];
       }
     },
     {

@@ -3997,6 +3997,15 @@
     "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "Die Beziehungen zwischen {0} und {1} verschlechtern sich (sofort −{2}, dazu eine historische Erinnerung von −{3}, die jährlich um {4} % verblasst)",
     "如果{0}這一年沒有發生旱災": "Was wäre, wenn {0} in diesem Jahr keine Dürre gehabt hätte?",
     "如果{0}這時沒有發展為{1}": "Was wäre, wenn {0} sich zu diesem Zeitpunkt nicht zu {1} entwickelt hätte?",
-    "今{0}": "heute {0}"
+    "今{0}": "heute {0}",
+    "・{0}.{1} 結束{2}": " · beendet {0}.{1}{2}",
+    "・農地約可養活 {0}（農耕經驗加成：{1}）": " · Ackerland kann etwa {0} ernähren (Bonus durch Ackerbauerfahrung: {1})",
+    "同樣的土地約可養活最初的 {0} 倍": "dasselbe Land ernährt etwa {0}-mal so viele Menschen wie anfangs",
+    "利息連續 {0} 個月超過稅收的 {1}%（每年利息 {2}、稅收 {3}），政府幾乎沒有錢做其他事": "Die Zinsen übersteigen seit {0} Monaten in Folge {1} % der Steuereinnahmen (Zinsen {2} pro Jahr, Einnahmen {3}); der Regierung bleibt kaum Geld für anderes",
+    "債務違約，政府威信受損": "Der Zahlungsausfall schadet dem Ansehen der Regierung",
+    "利息負擔變輕，政府重新有錢投入教育、科研與軍隊": "Geringere Zinslast: Die Regierung hat wieder Geld für Bildung, Forschung und Militär",
+    "農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：{0}）。": "Wenn Ackerbau mehr einbringt als Sammeln, werden die Menschen nach und nach sesshaft; gesammelte Ackerbauerfahrung lässt dasselbe Land mehr Menschen ernähren (aktueller Bonus: {0}).",
+    "本期人口減少約 {0}": "Die Bevölkerung sank in diesem Zeitraum um etwa {0}",
+    "政府合法性 −5": "Legitimität der Regierung −5"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

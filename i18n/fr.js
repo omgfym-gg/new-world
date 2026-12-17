@@ -3997,6 +3997,15 @@
     "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "Les relations entre {0} et {1} se dégradent (−{2} immédiatement, plus un souvenir historique de −{3}, qui s'estompe de {4} % par an)",
     "如果{0}這一年沒有發生旱災": "Et si {0} n'avait pas connu de sécheresse cette année ?",
     "如果{0}這時沒有發展為{1}": "Et si {0} n'était pas devenu {1} à ce moment-là ?",
-    "今{0}": "aujourd'hui {0}"
+    "今{0}": "aujourd'hui {0}",
+    "・{0}.{1} 結束{2}": " · terminée {0}.{1}{2}",
+    "・農地約可養活 {0}（農耕經驗加成：{1}）": " · les terres cultivées peuvent nourrir environ {0} (bonus d'expérience agricole : {1})",
+    "同樣的土地約可養活最初的 {0} 倍": "la même terre nourrit environ {0} fois plus de personnes qu'au début",
+    "利息連續 {0} 個月超過稅收的 {1}%（每年利息 {2}、稅收 {3}），政府幾乎沒有錢做其他事": "Les intérêts dépassent {1} % des recettes fiscales depuis {0} mois d'affilée (intérêts {2} par an, recettes {3}) ; il ne reste presque rien au gouvernement pour le reste",
+    "債務違約，政府威信受損": "Le défaut de paiement nuit à l'autorité du gouvernement",
+    "利息負擔變輕，政府重新有錢投入教育、科研與軍隊": "Charge d'intérêts allégée : le gouvernement a de nouveau de l'argent pour l'éducation, la recherche et l'armée",
+    "農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：{0}）。": "Quand l'agriculture rapporte plus que la cueillette, les gens se sédentarisent peu à peu ; l'expérience agricole accumulée permet à la même terre de nourrir davantage de personnes (bonus actuel : {0}).",
+    "本期人口減少約 {0}": "La population a baissé d'environ {0} sur cette période",
+    "政府合法性 −5": "Légitimité du gouvernement −5"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

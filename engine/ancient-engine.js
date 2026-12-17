@@ -74,6 +74,8 @@
   };
   // 精耕：累積經驗帶來的土地生產力
   // 累積的農耕經驗（精耕細作、品種改良、水利維護）：務農的人越多、交流越活躍，經驗累積越快（邊做邊學）
+  // 農耕經驗加成的寫法：不到一倍寫百分比，超過寫「同樣的土地約可養活 n 倍的人」（第十一輪自己試玩：「+8369%」看不懂）
+  A.knowText = (w, r) => { const b = A.knowBonus(w, r); return b < 1 ? `+${(b * 100).toFixed(0)}%` : `同樣的土地約可養活最初的 ${(1 + b).toFixed(0)} 倍`; };
   A.knowBonus = (w, r) => w.params.ancient.food.knowGain * (r.know || 0) / w.params.ancient.food.knowScale;
   A.learn = function (w, r, dt) {
     const p = w.params.ancient.food;
@@ -662,7 +664,7 @@
       const loss = before - A.popOf(r);
       WS.Events.log(w, ctx, { type: 'conditional', defId: 'famine', title: `${r.name}：饑荒`, countries: [r.id], level: loss / before > 0.08 ? 3 : 2,
         causes: [`糧食安全 ${(r.fs * 100).toFixed(0)}%`].concat(r.droughts ? [`本期有 ${r.droughts} 個乾旱年`] : []).concat(r.clim < 0.95 ? ['氣候變得較不利'] : []).concat([`人口相對承載力：採集 ${(r.pop.F / Math.max(1e-9, r.cap.forage) * 100).toFixed(0)}%、農耕 ${r.cap.farm ? (r.pop.A / r.cap.farm * 100).toFixed(0) + '%' : '—'}`]),
-        effects: [loss > 0 ? `本期人口減少約 ${u.fmt(loss * 1000, 0)} 千人` : '出生減少、死亡增加'] });
+        effects: [loss > 0 ? `本期人口減少約 ${A.people(loss)}` : '出生減少、死亡增加'] });
     }
     // 瘟疫：城市與家畜帶來群聚傳染病
     if (r.pop.U > 0.005 && ctx.rng.chance(1 - Math.pow(1 - 0.0015 * Math.min(1, r.pop.U / 0.05), dt)) && (r.cool.plague || -1e9) <= w.tick && !A.blocked(w, ctx, 'plague', (o) => o.region === r.id)) {
@@ -670,9 +672,12 @@
       const lu = r.pop.U * 0.12, la = r.pop.A * 0.03;
       r.pop.U -= lu; r.pop.A -= la;
       u.cause(r, 'population', '瘟疫', -(lu + la), '城市與家畜帶來的傳染病');
-      WS.Events.log(w, ctx, { type: 'conditional', defId: 'plague', title: `${r.name}：瘟疫`, countries: [r.id], level: 2, causes: [`城市人口約 ${Math.round(r.pop.U * 1e6).toLocaleString()} 人，人畜群聚`], effects: [`死亡約 ${u.fmt((lu + la) * 1000, 0)} 千人`] });
+      WS.Events.log(w, ctx, { type: 'conditional', defId: 'plague', title: `${r.name}：瘟疫`, countries: [r.id], level: 2, causes: [`城市人口約 ${Math.round(r.pop.U * 1e6).toLocaleString()} 人，人畜群聚`], effects: [`死亡約 ${A.people(lu + la)}`] });
     }
   };
+
+  // 人數（百萬人）寫成和畫面其他地方一樣的單位：萬／億，不到 1 萬寫實際人數（第十一輪自己試玩：原本寫「千人」）
+  A.people = (m) => (m >= 0.01 ? WS.util.fmtPop(m) : Math.round(m * 1e6).toLocaleString('en-US') + ' 人');
 
   // ---- 12. 能力開關與時代名稱 ----
   A.eraName = function (w, r) {

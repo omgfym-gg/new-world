@@ -84,6 +84,10 @@
       inflationFood: 0.3,
       inflationEnergy: 0.2,
       interestRate: 0.04,
+      // 2026-12 自己試玩（示意值）：稅收很少的國家，國債／GDP 不高也可能付不起利息，政府從此沒錢做任何事（中國 1925–1950 軍隊歸零）。
+      // 利息連續 debtStressMonths 個月超過稅收的 debtStressShare 倍時，也可能發生「債務危機」（倒債減記）
+      debtStressShare: 0.75,
+      debtStressMonths: 24,
       budgetInertia: 0.05,            // 預算比例每年回歸預設值的速度
       warSpendingShare: 0.18,         // 戰時軍費佔 GDP 最低比例
       noCurrencyEfficiency: 0.93,

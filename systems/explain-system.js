@@ -194,15 +194,15 @@
     const how = (t) => { const st = r.tech[t]; return st && st.done ? (st.year == null ? '起點前就已具備' : `${Y(st.year)}${st.how || ''}`) : null; };
     // 1. 人口
     const pm = Explain.metric(w, rid, 'population', 10);
-    const top = pm.factors.slice(0, 3).map((f) => `${f.name} ${sign(f.v, 3)}`).join('、');
+    const top = pm.factors.slice(0, 3).map((f) => `${f.name} ${WS.util.sgnPop(f.v)}`).join('、');
     qs.push({ q: '為什麼人口這樣變化？', metric: 'population', scope: 10,
-      a: `${pm.label}人口合計變動 ${sign(pm.total, 3)} 百萬。主要因素：${top || '沒有明顯變化'}。目前糧食安全 ${pct(r.fs)}（100% 表示剛好夠吃）` +
+      a: `${pm.label}人口合計變動 ${WS.util.sgnPop(pm.total)}。主要因素：${top || '沒有明顯變化'}。目前糧食安全 ${pct(r.fs)}（100% 表示剛好夠吃）` +
         `，狩獵採集 ${A.popOf(r) ? pct(r.pop.F / A.popOf(r)) : '0%'}、農民 ${A.popOf(r) ? pct(r.pop.A / A.popOf(r)) : '0%'}、城市 ${pct(A.urbanShare(r))}。` +
-        (r.cap.farm > 0 ? `農地承載力約 ${r.cap.farm.toFixed(2)} 百萬人，野生食物約可養活 ${r.cap.forage.toFixed(2)} 百萬人。` : `野生食物約可養活 ${r.cap.forage.toFixed(2)} 百萬人。`) });
+        (r.cap.farm > 0 ? `農地承載力約 ${A.people(r.cap.farm)}，野生食物約可養活 ${A.people(r.cap.forage)}。` : `野生食物約可養活 ${A.people(r.cap.forage)}。`) });
     // 2. 農業
     if (A.invented(r, 'crop_domestication')) {
       qs.push({ q: '這裡怎麼開始務農的？', metric: 'farming', scope: 10,
-        a: `作物馴化：${how('crop_domestication')}。目前普及 ${pct(A.adopt(r, 'crop_domestication'))}，務農與城市人口占 ${pct(A.farmShare(r))}。農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成 +${(A.knowBonus(w, r) * 100).toFixed(0)}%）。` });
+        a: `作物馴化：${how('crop_domestication')}。目前普及 ${pct(A.adopt(r, 'crop_domestication'))}，務農與城市人口占 ${pct(A.farmShare(r))}。農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：${A.knowText(w, r)}）。` });
     } else {
       const d = T.crop_domestication;
       const why = [];

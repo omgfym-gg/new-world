@@ -3997,6 +3997,15 @@
     "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "Hubungan antara {0} dan {1} memburuk (langsung −{2}, ditambah ingatan sejarah −{3} yang memudar {4}% per tahun)",
     "如果{0}這一年沒有發生旱災": "Bagaimana jika {0} tidak mengalami kekeringan tahun ini?",
     "如果{0}這時沒有發展為{1}": "Bagaimana jika {0} tidak berkembang menjadi {1} saat itu?",
-    "今{0}": "kini {0}"
+    "今{0}": "kini {0}",
+    "・{0}.{1} 結束{2}": " · berakhir {0}.{1}{2}",
+    "・農地約可養活 {0}（農耕經驗加成：{1}）": " · lahan pertanian dapat memberi makan sekitar {0} (bonus pengalaman bertani: {1})",
+    "同樣的土地約可養活最初的 {0} 倍": "lahan yang sama memberi makan sekitar {0} kali lebih banyak orang dibanding awal",
+    "利息連續 {0} 個月超過稅收的 {1}%（每年利息 {2}、稅收 {3}），政府幾乎沒有錢做其他事": "Bunga melampaui {1}% penerimaan pajak selama {0} bulan berturut-turut (bunga {2} per tahun, penerimaan {3}); pemerintah hampir tak punya uang untuk hal lain",
+    "債務違約，政府威信受損": "Gagal bayar utang merusak wibawa pemerintah",
+    "利息負擔變輕，政府重新有錢投入教育、科研與軍隊": "Beban bunga lebih ringan: pemerintah kembali punya uang untuk pendidikan, riset, dan militer",
+    "農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：{0}）。": "Saat bertani lebih menguntungkan daripada meramu, orang perlahan menetap untuk bertani; pengalaman bertani yang terkumpul membuat lahan yang sama memberi makan lebih banyak orang (bonus saat ini: {0}).",
+    "本期人口減少約 {0}": "Penduduk berkurang sekitar {0} pada periode ini",
+    "政府合法性 −5": "Legitimasi pemerintah −5"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);
