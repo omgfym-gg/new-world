@@ -47,6 +47,9 @@
       add('block', `如果${nameOf(w, cid)}的政治改革沒有完成（維持原本的制度）`, { kind: 'reform', country: cid });
     } else if (e.type === 'organization' && e.orgFound) {
       add('block', `如果「${e.orgName}」沒有成立`, { kind: 'org', members: e.countries.slice().sort().join(',') });
+    } else if (e.type === 'conditional' && (e.drought || (!e.defId && /^.+發生旱災$/.test(e.title) && !/^神之手/.test(e.title)))) {
+      // 天氣造成的旱災（第十一輪：旱災沒有「如果？」）；舊存檔的旱災事件沒有 drought 標記，用標題辨認
+      add('block', `如果${nameOf(w, cid)}這一年沒有發生旱災`, { kind: 'drought', country: cid });
     } else if (e.type === 'catastrophe' && e.fk) {
       add('block', `如果沒有發生「${e.title}」`, { kind: 'future', fk: e.fk });
     } else if (e.type === 'conditional' && e.defId && defOf(e.defId)) {
@@ -419,6 +422,10 @@
       add(`如果${rn(rid)}沒有自己發明「${WS.Data.ancientTechs[e.techId].name}」（只能等鄰近地區傳入）`, { kind: 'invent', region: rid, techId: e.techId });
     } else if (e.type === 'polity' && e.polity && /新政體形成/.test(e.title)) {
       add(`如果${rn(rid)}這時沒有形成「${pn(e.polity)}」`, { kind: 'polity', region: rid });
+    } else if (e.type === 'polity' && e.polity && /^(.+)發展為(.+)：/.test(e.title)) {
+      // 政體升級（酋邦 → 城邦 → 王國 → 帝國；第十一輪：這類大事沒有「如果？」）
+      const m = e.title.match(/^(.+)發展為(.+)：/);
+      add(`如果${m[1]}這時沒有發展為${m[2]}`, { kind: 'upgrade', polity: e.polity, countries: e.countries.slice() });
     } else if (e.type === 'polity' && e.polity && /(瓦解|失去)/.test(e.title)) {
       add(`如果${pn(e.polity)}這時沒有${/瓦解/.test(e.title) ? '瓦解' : '失去' + rn(e.countries[1])}`, { kind: 'collapse', polity: e.polity, countries: e.countries.slice() });
     } else if (e.type === 'war' && e.polity && e.countries[1]) {

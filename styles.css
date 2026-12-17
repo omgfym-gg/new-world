@@ -35,6 +35,9 @@ h1, h2, h3 { margin: 0; line-height: 1.25; }
 .num { font-variant-numeric: tabular-nums; }
 .muted { color: var(--muted); }
 .dim { color: var(--dim); font-size: 13px; }
+.more-note { margin: 8px 0 0; }
+details.more { margin-top: 6px; }
+details.more > summary { cursor: pointer; color: var(--dim); font-size: 13px; padding: 6px 0; }
 .good { color: var(--good); } .bad { color: var(--bad); } .gold { color: var(--gold); }
 
 #app { max-width: 1100px; margin: 0 auto; padding: 0 16px 96px; }

@@ -4009,6 +4009,17 @@
     "城市人口約 {0} 人（約 {1} 座，代表性城市：{2}）。": "Urban population is about {0} (about {1} cities; representative cities: {2}).",
     "如果{0}的政治改革沒有完成（維持原本的制度）": "What if {0}'s political reform had not been completed (keeping the old system)",
     "如果「{0}」沒有成立": "What if \"{0}\" had never been founded",
-    "為什麼沒有行動：": "Why no action:"
+    "為什麼沒有行動：": "Why no action:",
+    "{0}（今{1}）": "{0} (now {1})",
+    "這裡只列最近 {0} 件（共 {1} 件）；更早的事件在「歷史」頁的時間線。": "Only the latest {0} events are shown here ({1} in total); earlier events are in the History tab timeline.",
+    "這裡只列最近 {0} 年；全部 {1} 年的紀錄在「歷史」頁。": "Only the latest {0} years are shown here; all {1} years are in the History tab.",
+    "顯示更早的 {0} 列紀錄（只保留最近 40 次決策）": "Show {0} earlier rows (only the last 40 decisions are kept)",
+    "「城市」一欄是不務農、聚居在較大聚落（祭祀中心、交易點）的人，約 {0}，還不到一座城市（約 {1}）的規模，所以城市數是 0。": "The \"cities\" share is people who don't farm and live in larger settlements (ritual centers, trading posts): about {0}, not yet the size of one city (about {1}), so the city count is 0.",
+    "原世界線中：年度氣候波動造成旱災（收成 ×{0}）": "In the original timeline: yearly weather swings caused a drought (harvest ×{0})",
+    "{0}這一年收成正常": "{0} had a normal harvest this year",
+    "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "Relations between {0} and {1} worsen (−{2} right away, plus a historical memory of −{3}, fading {4}% a year)",
+    "如果{0}這一年沒有發生旱災": "What if {0} had no drought this year",
+    "如果{0}這時沒有發展為{1}": "What if {0} had not become a {1} at this time",
+    "今{0}": "now {0}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

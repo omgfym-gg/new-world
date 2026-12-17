@@ -3986,6 +3986,17 @@
     "{0}政權更替：{1}（仍是{2}）": "{0} hükümet değişikliği: {1} (hâlâ {2})",
     "政策": "Politika",
     "還沒有記帳，只能支持小型城鎮，政體「{0}」的貢賦也支持城市": "Henüz kayıt tutma yok, yalnızca küçük kasabalar desteklenebilir; \"{0}\" siyasi birliğine verilen haraç da şehirleri destekler",
-    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "Kayıt tutma büyük artıları yönetebilir; \"{0}\" siyasi birliğine verilen haraç da şehirleri destekler"
+    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "Kayıt tutma büyük artıları yönetebilir; \"{0}\" siyasi birliğine verilen haraç da şehirleri destekler",
+    "{0}（今{1}）": "{0} (bugünkü {1})",
+    "這裡只列最近 {0} 件（共 {1} 件）；更早的事件在「歷史」頁的時間線。": "Burada yalnızca en son {0} olay gösteriliyor (toplam {1}); daha eskileri Tarih sekmesindeki zaman çizelgesinde.",
+    "這裡只列最近 {0} 年；全部 {1} 年的紀錄在「歷史」頁。": "Burada yalnızca son {0} yıl gösteriliyor; {1} yılın tamamı Tarih sekmesinde.",
+    "顯示更早的 {0} 列紀錄（只保留最近 40 次決策）": "Daha eski {0} satırı göster (yalnızca son 40 karar saklanır)",
+    "「城市」一欄是不務農、聚居在較大聚落（祭祀中心、交易點）的人，約 {0}，還不到一座城市（約 {1}）的規模，所以城市數是 0。": "\"Şehirler\" payı, tarım yapmayan ve daha büyük yerleşimlerde (ritüel merkezleri, ticaret noktaları) yaşayan insanlardır: yaklaşık {0}; henüz bir şehir büyüklüğünde (yaklaşık {1}) değil, bu yüzden şehir sayısı 0.",
+    "原世界線中：年度氣候波動造成旱災（收成 ×{0}）": "Özgün zaman çizgisinde: yıllık hava dalgalanmaları kuraklığa yol açtı (hasat ×{0})",
+    "{0}這一年收成正常": "{0} bu yıl normal bir hasat aldı",
+    "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "{0} ile {1} arasındaki ilişkiler kötüleşiyor (hemen −{2}, ayrıca yılda %{4} azalan −{3} tarihsel hafıza)",
+    "如果{0}這一年沒有發生旱災": "Ya {0} bu yıl kuraklık yaşamasaydı?",
+    "如果{0}這時沒有發展為{1}": "Ya {0} bu sırada {1} hâline gelmeseydi?",
+    "今{0}": "bugünkü {0}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

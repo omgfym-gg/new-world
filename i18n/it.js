@@ -3986,6 +3986,17 @@
     "{0}政權更替：{1}（仍是{2}）": "{0}, cambio di governo: {1} (resta {2})",
     "政策": "Politica",
     "還沒有記帳，只能支持小型城鎮，政體「{0}」的貢賦也支持城市": "Ancora nessuna contabilità, quindi solo piccoli centri; anche il tributo all'entità politica \"{0}\" sostiene le città",
-    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "La contabilità gestisce grandi eccedenze; anche il tributo all'entità politica \"{0}\" sostiene le città"
+    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "La contabilità gestisce grandi eccedenze; anche il tributo all'entità politica \"{0}\" sostiene le città",
+    "{0}（今{1}）": "{0} (oggi {1})",
+    "這裡只列最近 {0} 件（共 {1} 件）；更早的事件在「歷史」頁的時間線。": "Qui sono mostrati solo i {0} eventi più recenti ({1} in totale); quelli precedenti sono nella cronologia della scheda Storia.",
+    "這裡只列最近 {0} 年；全部 {1} 年的紀錄在「歷史」頁。": "Qui sono mostrati solo gli ultimi {0} anni; tutti i {1} anni sono nella scheda Storia.",
+    "顯示更早的 {0} 列紀錄（只保留最近 40 次決策）": "Mostra {0} righe precedenti (si conservano solo le ultime 40 decisioni)",
+    "「城市」一欄是不務農、聚居在較大聚落（祭祀中心、交易點）的人，約 {0}，還不到一座城市（約 {1}）的規模，所以城市數是 0。": "La quota «città» sono persone che non coltivano e vivono in insediamenti più grandi (centri rituali, empori): circa {0}, non ancora la dimensione di una città (circa {1}), quindi 0 città.",
+    "原世界線中：年度氣候波動造成旱災（收成 ×{0}）": "Nella linea temporale originale: le variazioni annuali del clima hanno causato una siccità (raccolto ×{0})",
+    "{0}這一年收成正常": "{0} ha avuto un raccolto normale quest'anno",
+    "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "Le relazioni tra {0} e {1} peggiorano (−{2} subito, più una memoria storica di −{3} che si attenua del {4}% l'anno)",
+    "如果{0}這一年沒有發生旱災": "E se {0} non avesse avuto la siccità quest'anno?",
+    "如果{0}這時沒有發展為{1}": "E se {0} non fosse diventato {1} in quel momento?",
+    "今{0}": "oggi {0}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

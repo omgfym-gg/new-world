@@ -203,9 +203,12 @@
       apply(w, c) {
         WS.Diplomacy.remember(w, 'DEU', 'RUS', -35, '巴爾幹危機'); WS.Diplomacy.remember(w, 'DEU', 'FRA', -15, '巴爾幹危機');
         const out = ['德俄關係急遽惡化', '德法關係惡化'];
+        // 巴爾幹危機也是一場國際危機：之後幾年德國考慮對俄開戰的門檻較低（奧匈對塞爾維亞亦同）；開不開戰仍由國家 AI 判斷
+        const until = w.tick + w.params.agents.crisisWarMonths;
+        c.flags.crisisWith = { id: 'RUS', until, y: w.year, m: w.month };
         // 全世界劇本：奧匈與塞爾維亞都還存在時，雙方關係也惡化
         const live = (id) => w.countries[id] && w.countries[id].alive;
-        if (live('AUT') && live('SRB')) { WS.Diplomacy.remember(w, 'AUT', 'SRB', -45, '塞拉耶佛刺殺事件'); WS.Diplomacy.remember(w, 'AUT', 'RUS', -15, '巴爾幹危機'); out.push('奧匈與塞爾維亞關係急遽惡化', '奧俄關係惡化'); }
+        if (live('AUT') && live('SRB')) { WS.Diplomacy.remember(w, 'AUT', 'SRB', -45, '塞拉耶佛刺殺事件'); WS.Diplomacy.remember(w, 'AUT', 'RUS', -15, '巴爾幹危機'); out.push('奧匈與塞爾維亞關係急遽惡化', '奧俄關係惡化'); w.countries.AUT.flags.crisisWith = { id: 'SRB', until, y: w.year, m: w.month }; }
         return out.concat(['各國將依自身判斷決定是否開戰（不強制）']);
       }
     },
@@ -383,11 +386,14 @@
         const fl = EP(w, 'crisisFloor'), room = U().clamp((t.r.rel - fl) / (EP(w, 'crisisRelation') - fl), 0.2, 1);
         const m = Math.round(EP(w, 'crisisMemory') * room), side = Math.round(EP(w, 'crisisAllyMemory') * room);
         WS.Diplomacy.remember(w, c.id, T.id, -m, `${c.name}與${T.name}的國際危機`);
+        // 危機是突發的衝擊：關係當下就惡化一部分（其餘經由歷史記憶慢慢反映，params.events.crisisShock）
+        const shock = Math.round(m * (EP(w, 'crisisShock') || 0));
+        if (shock) { t.r.rel = U().clamp(t.r.rel - shock, -100, 100); }
         // 危機未解的這段期間，挑起危機的一方考慮開戰時門檻放寬（見政策「發動戰爭」）；仍由國家 AI 依軍力與評分決定
         c.flags.crisisWith = { id: T.id, until: w.tick + w.params.agents.crisisWarMonths, y: w.year, m: w.month };
         ev.title = `${c.name}與${T.name}爆發國際危機`;
         ev.countries = [c.id, T.id];
-        const out = [`${c.name}與${T.name}的關係惡化（留下 −${m} 的歷史記憶，每年淡化 ${Math.round((1 - w.params.diplomacy.memoryDecay) * 100)}%）`];
+        const out = [`${c.name}與${T.name}的關係惡化（當下 −${shock}，並留下 −${m} 的歷史記憶，每年淡化 ${Math.round((1 - w.params.diplomacy.memoryDecay) * 100)}%）`];
         const allies = [];
         for (const x of U().ids(w)) {
           if (x === c.id || x === T.id) continue;

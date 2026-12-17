@@ -1074,8 +1074,8 @@ test('未來：相同種子 → 同樣的結局與年份；結局後世界停止
   assert.ok(ev && ev.type === 'ending' && ev.causes.length, '結局寫成事件並附原因');
 });
 test('未來：災難的死亡寫進因果帳；「如果？」可以阻止災難，原世界不變', () => {
-  // 種子 h3：2001 年日美核子交火（世界線隨機制調整而改變：第九輪 h4 → h26，第十輪國際危機可升級成戰爭後 → h3）
-  const e = runTo(makeG('h3'), 2025);
+  // 種子 h4：2021 年德法戰爭動用核武（世界線隨機制調整而改變：第九輪 h4 → h26，第十輪 → h3，第十一輪危機中容易開戰後 → h4）
+  const e = runTo(makeG('h4'), 2025);
   const w = e.world;
   const cat = w.events.find((x) => x.type === 'catastrophe');
   assert.ok(cat, '2025 年前發生一場災難（核危機）');
@@ -2058,6 +2058,49 @@ test('第十輪試玩：國際危機可升級成戰爭（1913 年後仍有戰爭
   }
   assert.ok(Object.values(a.world.ancient.regions).some((r) => A.cityCount(a.world, r) > 12), '大地區的城市數量超過列出的 12 座');
   assert.ok(!a.world.events.some((x) => /^[^世]*出現第一座城市/.test(x.title)), '地區的第一座城市寫明是這個地區的');
+});
+
+test('第十一輪試玩：8 國劇本兩大同盟不再互相嚇阻到沒有戰爭、危機當下關係惡化、旱災與遠古政體升級有「如果？」、改名國家的戰爭寫法、總覽說明只列最近的', () => {
+  const fs = require('fs'), path = require('path');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const P = WS.DEFAULT_PARAMS;
+  assert.ok(P.agents.crisisWarRatio < P.agents.warPowerRatio && P.agents.crisisAllyDoubt < 0.7 && P.events.crisisShock > 0, '危機升級的係數在 params');
+  // 1. 8 國劇本（試玩用的設定）：多數世界線在 1912–1937 年有俄土戰爭以外的戰爭（不照史實年份）
+  let withWar = 0, drought = null, dw = null;
+  for (const seed of ['r0', 'r1', 'r2', 'r3', 'r4', 'r5']) {
+    const e = new WS.WorldEngine(); e.create({ mode: 'country', focus: 'CHN', scenario: '1911', seed });
+    while (e.world.year < 1938) e.advance(12, { stopOnMajor: false });
+    const w = e.world;
+    if (w.wars.some((x) => x.start.y >= 1912)) withWar++;
+    // 危機寫出當下的惡化
+    for (const x of w.events.filter((x) => x.defId === 'crisis')) assert.ok(/當下 −\d+/.test((x.effects || [])[0]), '危機寫出當下關係惡化');
+    if (!drought) { drought = w.events.find((x) => x.drought); dw = e; }
+  }
+  assert.ok(withWar >= 4, '6 條世界線中至少 4 條在 1912 年後有新的戰爭（實際 ' + withWar + '）');
+  // 2. 天氣造成的旱災可以用「如果？」改寫；原世界不變
+  assert.ok(drought, '有旱災事件');
+  const before = dw.serialize();
+  const opt = WS.WhatIf.options(dw.world, drought);
+  assert.strictEqual(opt.length, 1);
+  const r = dw.whatIf(drought.id, opt[0].key);
+  assert.ok(r.ok, r.reason);
+  assert.ok(!r.world.events.some((x) => x.drought && x.y === drought.y && x.countries[0] === drought.countries[0]), '平行世界這一年沒有旱災');
+  assert.strictEqual(dw.serialize(), before, '原世界不變');
+  // 3. 遠古：政體升級可以改寫；起點就有的科技傳到別處不寫「率先出現」
+  const a = new WS.WorldEngine(); a.create({ mode: 'global', scenario: 'bc10000', seed: 'a7' });
+  while (a.world.year < -2500) a.advanceYears(500, { stopOnMajor: false });
+  assert.ok(!a.world.events.some((x) => /率先出現「細石器與弓箭」/.test(x.title)), '細石器起點就有，不是率先出現');
+  const up = a.world.events.find((x) => x.type === 'polity' && /發展為/.test(x.title));
+  assert.ok(up, '有政體升級');
+  const ou = WS.WhatIf.options(a.world, up);
+  assert.ok(ou.length && ou[0].target.kind === 'upgrade');
+  const r2 = a.whatIf(up.id, ou[0].key);
+  assert.ok(r2.ok, r2.reason);
+  assert.ok(!r2.world.events.some((x) => x.title === up.title && x.y === up.y), '平行世界這時沒有升級');
+  // 4. 介面：改名國家在戰爭裡寫「鄂圖曼（今土耳其）」；總覽說明只列最近的並指向歷史頁；決策紀錄可展開；觀察國的領導人更替算大事
+  assert.ok(/function warSideName/.test(app) && /（今\$\{c\.name\}）/.test(app));
+  assert.ok(/更早的事件在「歷史」頁的時間線/.test(app) && /紀錄在「歷史」頁/.test(app) && /顯示更早的 \$\{gs\.length - 6\} 列紀錄/.test(app));
+  assert.ok(/e\.type === 'leader' && e\.countries\.includes\(w\.focus\)/.test(app));
 });
 
 // ---------- 輸出 ----------

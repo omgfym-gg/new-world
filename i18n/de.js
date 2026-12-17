@@ -3986,6 +3986,17 @@
     "{0}政權更替：{1}（仍是{2}）": "{0}: Regierungswechsel: {1} (weiterhin {2})",
     "政策": "Politik",
     "還沒有記帳，只能支持小型城鎮，政體「{0}」的貢賦也支持城市": "Noch keine Buchführung, daher nur kleine Orte tragbar; Tribute an das Gemeinwesen „{0}“ stützen ebenfalls die Städte",
-    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "Buchführung verwaltet große Überschüsse; Tribute an das Gemeinwesen „{0}“ stützen ebenfalls die Städte"
+    "有記帳能力，能管理大量剩餘，政體「{0}」的貢賦也支持城市": "Buchführung verwaltet große Überschüsse; Tribute an das Gemeinwesen „{0}“ stützen ebenfalls die Städte",
+    "{0}（今{1}）": "{0} (heute {1})",
+    "這裡只列最近 {0} 件（共 {1} 件）；更早的事件在「歷史」頁的時間線。": "Hier werden nur die letzten {0} Ereignisse angezeigt ({1} insgesamt); frühere stehen in der Zeitleiste im Tab Geschichte.",
+    "這裡只列最近 {0} 年；全部 {1} 年的紀錄在「歷史」頁。": "Hier werden nur die letzten {0} Jahre angezeigt; alle {1} Jahre stehen im Tab Geschichte.",
+    "顯示更早的 {0} 列紀錄（只保留最近 40 次決策）": "{0} ältere Zeilen anzeigen (nur die letzten 40 Entscheidungen werden gespeichert)",
+    "「城市」一欄是不務農、聚居在較大聚落（祭祀中心、交易點）的人，約 {0}，還不到一座城市（約 {1}）的規模，所以城市數是 0。": "Der Anteil „Städte“ sind Menschen, die keinen Ackerbau betreiben und in größeren Siedlungen (Kultzentren, Handelsplätze) leben: etwa {0}, noch nicht so groß wie eine Stadt (etwa {1}), daher 0 Städte.",
+    "原世界線中：年度氣候波動造成旱災（收成 ×{0}）": "In der ursprünglichen Zeitlinie: jährliche Wetterschwankungen verursachten eine Dürre (Ernte ×{0})",
+    "{0}這一年收成正常": "{0} hatte in diesem Jahr eine normale Ernte",
+    "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "Die Beziehungen zwischen {0} und {1} verschlechtern sich (sofort −{2}, dazu eine historische Erinnerung von −{3}, die jährlich um {4} % verblasst)",
+    "如果{0}這一年沒有發生旱災": "Was wäre, wenn {0} in diesem Jahr keine Dürre gehabt hätte?",
+    "如果{0}這時沒有發展為{1}": "Was wäre, wenn {0} sich zu diesem Zeitpunkt nicht zu {1} entwickelt hätte?",
+    "今{0}": "heute {0}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);
