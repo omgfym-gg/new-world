@@ -4029,6 +4029,10 @@
     "利息負擔變輕，政府重新有錢投入教育、科研與軍隊": "Lighter interest burden: the government again has money for education, research and the military",
     "農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：{0}）。": "When farming pays better than foraging, people gradually settle down to farm; accumulated farming experience lets the same land feed more people (current bonus: {0}).",
     "本期人口減少約 {0}": "Population fell by about {0} this period",
-    "政府合法性 −5": "Government legitimacy −5"
+    "政府合法性 −5": "Government legitimacy −5",
+    "{0}加入「{1}」": "{0} joins \"{1}\"",
+    "{0}和現有成員的關係都在 {1} 以上": "{0}'s relations with every current member are above {1}",
+    "{0}約 {1}人死亡（人口的 {2}%）": "About {1} killed in {0} ({2}% of the population)",
+    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "The world sees the effects of an atomic bomb for the first time: countries will be more reluctant to use them from now on"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

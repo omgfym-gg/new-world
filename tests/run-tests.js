@@ -2127,6 +2127,20 @@ test('第十一輪自己試玩：付不起利息的國家會發生債務危機�
   assert.ok(/WAR_OUTCOME\[x\.outcome\]/.test(fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8')), '戰爭卡寫出結果');
 });
 
+test('自己試玩第二輪：國際組織不再每年亂生（同類組織改成加入、每國有上限）、第一次動用原子彈後核禁忌', () => {
+  const dp = WS.DEFAULT_PARAMS.diplomacy, ev = WS.DEFAULT_PARAMS.events;
+  assert.ok(dp.orgMaxPerCountry > 0 && ev.atomTaboo > 0 && ev.atomTaboo < 1, '係數在 params');
+  const e = new WS.WorldEngine(); e.create({ mode: 'global', scenario: '1911w', seed: 'glob1' });
+  while (e.world.year < 2001) e.advance(120, { stopOnMajor: false });
+  const w = e.world, orgs = Object.values(w.organizations).filter((o) => o.active);
+  assert.ok(orgs.length <= 40, '2000 年國際組織數量 ' + orgs.length);
+  for (const id of Object.keys(w.countries)) assert.ok(orgs.filter((o) => o.members.includes(id)).length <= dp.orgMaxPerCountry + 1, id + ' 參加太多組織');
+  const bombs = w.events.filter((x) => x.defId === 'atomicbomb').length;
+  assert.ok(bombs <= 3, '原子彈動用次數 ' + bombs);
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'systems', 'event-system.js'), 'utf8');
+  assert.ok(/atomTaboo/.test(src) && /counters\.atomUse/.test(src));
+});
+
 // ---------- 輸出 ----------
 Promise.all(pending).then(() => {
   let fail = 0;

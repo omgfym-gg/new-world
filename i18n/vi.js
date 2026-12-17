@@ -4006,6 +4006,10 @@
     "利息負擔變輕，政府重新有錢投入教育、科研與軍隊": "Gánh nặng lãi giảm: chính phủ lại có tiền cho giáo dục, nghiên cứu và quân đội",
     "農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：{0}）。": "Khi làm nông có lợi hơn hái lượm, người ta dần định cư làm nông; kinh nghiệm canh tác tích lũy giúp cùng mảnh đất nuôi nhiều người hơn (thưởng hiện tại: {0}).",
     "本期人口減少約 {0}": "Dân số giảm khoảng {0} trong kỳ này",
-    "政府合法性 −5": "Tính chính danh của chính phủ −5"
+    "政府合法性 −5": "Tính chính danh của chính phủ −5",
+    "{0}加入「{1}」": "{0} gia nhập \"{1}\"",
+    "{0}和現有成員的關係都在 {1} 以上": "Quan hệ của {0} với mọi thành viên hiện có đều trên {1}",
+    "{0}約 {1}人死亡（人口的 {2}%）": "Khoảng {1} thiệt mạng ở {0} ({2}% dân số)",
+    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "Thế giới lần đầu thấy hậu quả của bom nguyên tử: từ nay các nước sẽ e ngại hơn khi dùng nó"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

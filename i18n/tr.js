@@ -4006,6 +4006,10 @@
     "利息負擔變輕，政府重新有錢投入教育、科研與軍隊": "Faiz yükü hafifledi: hükümet yeniden eğitime, araştırmaya ve orduya para ayırabiliyor",
     "農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：{0}）。": "Tarım toplayıcılıktan daha kazançlı olunca insanlar yavaş yavaş yerleşik tarıma geçer; biriken tarım deneyimi aynı toprağın daha çok insan beslemesini sağlar (mevcut bonus: {0}).",
     "本期人口減少約 {0}": "Bu dönemde nüfus yaklaşık {0} azaldı",
-    "政府合法性 −5": "Hükümet meşruiyeti −5"
+    "政府合法性 −5": "Hükümet meşruiyeti −5",
+    "{0}加入「{1}」": "{0}, \"{1}\" örgütüne katılıyor",
+    "{0}和現有成員的關係都在 {1} 以上": "{0} ile mevcut tüm üyeler arasındaki ilişkiler {1} üzerinde",
+    "{0}約 {1}人死亡（人口的 {2}%）": "{0} ülkesinde yaklaşık {1} öldü (nüfusun %{2}'si)",
+    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "Dünya atom bombasının sonuçlarını ilk kez görüyor: bundan sonra ülkeler onu kullanmaktan daha çok çekinecek"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

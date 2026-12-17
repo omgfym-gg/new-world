@@ -4006,6 +4006,10 @@
     "利息負擔變輕，政府重新有錢投入教育、科研與軍隊": "Beban bunga lebih ringan: pemerintah kembali punya uang untuk pendidikan, riset, dan militer",
     "農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：{0}）。": "Saat bertani lebih menguntungkan daripada meramu, orang perlahan menetap untuk bertani; pengalaman bertani yang terkumpul membuat lahan yang sama memberi makan lebih banyak orang (bonus saat ini: {0}).",
     "本期人口減少約 {0}": "Penduduk berkurang sekitar {0} pada periode ini",
-    "政府合法性 −5": "Legitimasi pemerintah −5"
+    "政府合法性 −5": "Legitimasi pemerintah −5",
+    "{0}加入「{1}」": "{0} bergabung dengan \"{1}\"",
+    "{0}和現有成員的關係都在 {1} 以上": "Hubungan {0} dengan semua anggota saat ini di atas {1}",
+    "{0}約 {1}人死亡（人口的 {2}%）": "Sekitar {1} tewas di {0} ({2}% penduduk)",
+    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "Dunia pertama kali melihat akibat bom atom: sejak itu negara-negara lebih enggan memakainya"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

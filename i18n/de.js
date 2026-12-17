@@ -4006,6 +4006,10 @@
     "利息負擔變輕，政府重新有錢投入教育、科研與軍隊": "Geringere Zinslast: Die Regierung hat wieder Geld für Bildung, Forschung und Militär",
     "農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：{0}）。": "Wenn Ackerbau mehr einbringt als Sammeln, werden die Menschen nach und nach sesshaft; gesammelte Ackerbauerfahrung lässt dasselbe Land mehr Menschen ernähren (aktueller Bonus: {0}).",
     "本期人口減少約 {0}": "Die Bevölkerung sank in diesem Zeitraum um etwa {0}",
-    "政府合法性 −5": "Legitimität der Regierung −5"
+    "政府合法性 −5": "Legitimität der Regierung −5",
+    "{0}加入「{1}」": "{0} tritt „{1}“ bei",
+    "{0}和現有成員的關係都在 {1} 以上": "Die Beziehungen von {0} zu allen bisherigen Mitgliedern liegen über {1}",
+    "{0}約 {1}人死亡（人口的 {2}%）": "{0}: Etwa {1} starben ({2} % der Bevölkerung)",
+    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "Die Welt sieht zum ersten Mal die Folgen einer Atombombe: Künftig zögern die Länder stärker, sie einzusetzen"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

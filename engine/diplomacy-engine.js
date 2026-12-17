@@ -8,7 +8,9 @@
   Dip.noteAbbr = (w, org) => {
     const m = /^(.+?)(安全同盟|合作組織)$/.exec(org.name || '');
     if (!m) return;
-    const names = (org.members || []).map((id) => w.countries[id]).filter(Boolean).map((c) => (c.name[0] === m[1][(org.members.indexOf(c.id))] ? c.name : c.formerName || c.name));
+    // 名稱只取創始成員（之後加入的成員接在後面，不在名稱裡）
+    const founders = (org.founders || org.members || []).slice(0, m[1].length);
+    const names = founders.map((id) => w.countries[id]).filter(Boolean).map((c) => (c.name[0] === m[1][founders.indexOf(c.id)] ? c.name : c.formerName || c.name));
     if (names.length === m[1].length) (WS.orgAbbr = WS.orgAbbr || {})[m[1]] = names;
   };
   Dip.noteAllAbbr = (w) => { for (const o of Object.values((w && w.organizations) || {})) Dip.noteAbbr(w, o); };
@@ -160,6 +162,29 @@
       group.sort();
       const covered = Object.values(w.organizations).some((o) => o.active && group.every((g) => o.members.includes(g)));
       if (covered) continue;
+      const threat = ids.some((x) => !group.includes(x) && group.filter((g) => U.relation(w, g, x).rel < -30).length >= 2);
+      // 2026-12 自己試玩：關係好的國家很多時，每年都用略為不同的成員組合成立新組織（到 2030 年有 131 個、名字越來越長）。
+      // 已經有同類組織包含這群國家的一半以上時，改成讓其餘國家加入那個組織；每個國家最多參加 orgMaxPerCountry 個組織
+      const kind = threat ? 'security' : 'economic';
+      const maxOrgs = dp.orgMaxPerCountry || Infinity;
+      const orgCount = (g) => Object.values(w.organizations).filter((o) => o.active && o.members.includes(g)).length;
+      const host = Object.values(w.organizations).filter((o) => o.active && o.purpose === kind && group.filter((g) => o.members.includes(g)).length * 2 >= group.length)
+        .sort((x, y) => group.filter((g) => y.members.includes(g)).length - group.filter((g) => x.members.includes(g)).length || (x.id < y.id ? -1 : 1))[0];
+      if (host) {
+        const joiners = group.filter((g) => !host.members.includes(g) && orgCount(g) < maxOrgs && host.members.every((m) => U.relation(w, g, m).rel > dp.orgFormRelation / 2));
+        if (!joiners.length) continue;
+        host.founders = host.founders || host.members.slice();
+        for (const g of joiners) {
+          host.members.push(g);
+          if (kind === 'security') for (const m of host.members) if (m !== g) U.relation(w, g, m).alliance = true;
+        }
+        WS.Events.log(w, ctx, {
+          type: 'organization', title: `${joiners.map((g) => w.countries[g].name).join('、')}加入「${host.name}」`, countries: joiners.concat(host.members.filter((m) => !joiners.includes(m)).slice(0, 3)), level: 2,
+          causes: joiners.map((g) => `${w.countries[g].name}和現有成員的關係都在 ${Math.round(dp.orgFormRelation / 2)} 以上`)
+        });
+        continue;
+      }
+      if (group.some((g) => orgCount(g) >= maxOrgs)) continue;
       // 「如果？」：這個組織沒有成立（只在平行世界；之後的年份仍可能依關係再成立）
       const gk = group.join(',');
       if (blockedOrgs.has(gk)) continue;
@@ -170,7 +195,6 @@
         ev.effects = ['這一年沒有成立這個組織', '之後是否成立，仍由各國關係決定'];
         continue;
       }
-      const threat = ids.some((x) => !group.includes(x) && group.filter((g) => U.relation(w, g, x).rel < -30).length >= 2);
       const name = group.map((g) => w.countries[g].name[0]).join('') + (threat ? '安全同盟' : '合作組織');
       const org = WS.State.createOrganization(w, name, group, threat ? 'security' : 'economic');
       Dip.noteAbbr(w, org);
