@@ -2103,6 +2103,44 @@ test('第十一輪試玩：8 國劇本兩大同盟不再互相嚇阻到沒有戰
   assert.ok(/e\.type === 'leader' && e\.countries\.includes\(w\.focus\)/.test(app));
 });
 
+test('第十一輪自己試玩：付不起利息的國家會發生債務危機（不再幾十年沒錢、軍隊歸零）、遠古人數單位與農耕經驗寫法、戰爭結果', () => {
+  const fs = require('fs'), path = require('path');
+  const P = WS.DEFAULT_PARAMS.economy;
+  assert.ok(P.debtStressShare > 0 && P.debtStressMonths > 0, '係數在 params');
+  // 種子 play1：原本中國 1925–1950 年利息超過全部財政支出、軍隊歸零
+  const e = new WS.WorldEngine(); e.create({ mode: 'country', focus: 'CHN', scenario: '1911', seed: 'play1' });
+  let zombie = 0;
+  while (e.world.year < 1951) { e.advance(12, { stopOnMajor: false }); const c = e.world.countries.CHN; if (c.fiscal.interest >= c.fiscal.spending * 0.95) zombie++; }
+  assert.ok(zombie <= 5, '中國付不起利息的年數 ' + zombie);
+  assert.ok(e.world.countries.CHN.mil.power > 5, '1951 年中國仍有軍隊');
+  const dc = e.world.events.find((x) => x.defId === 'debt_crisis' && /利息連續/.test((x.causes || []).join('')));
+  assert.ok(dc, '有因利息過高而發生的債務危機');
+  assert.ok(WS.WhatIf.options(e.world, dc).length > 0, '債務危機可以用「如果？」改寫');
+  // 遠古：不再寫「千人」、農耕經驗超過一倍時寫倍數
+  const src = fs.readFileSync(path.join(__dirname, '..', 'engine', 'ancient-engine.js'), 'utf8');
+  assert.ok(!/千人`/.test(src));
+  const a = new WS.WorldEngine(); a.create({ mode: 'global', scenario: 'bc10000', seed: 'a1' });
+  while (a.world.year < -2000) a.advanceYears(500, { stopOnMajor: false });
+  const fer = a.world.ancient.regions.FER;
+  assert.ok(/倍|%/.test(WS.Ancient.knowText(a.world, fer)));
+  assert.ok(!/百萬/.test(WS.Explain.ancientQuestions(a.world, 'FER')[0].a), '遠古「為什麼」人口不寫百萬');
+  assert.ok(/WAR_OUTCOME\[x\.outcome\]/.test(fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8')), '戰爭卡寫出結果');
+});
+
+test('自己試玩第二輪：國際組織不再每年亂生（同類組織改成加入、每國有上限）、第一次動用原子彈後核禁忌', () => {
+  const dp = WS.DEFAULT_PARAMS.diplomacy, ev = WS.DEFAULT_PARAMS.events;
+  assert.ok(dp.orgMaxPerCountry > 0 && ev.atomTaboo > 0 && ev.atomTaboo < 1, '係數在 params');
+  const e = new WS.WorldEngine(); e.create({ mode: 'global', scenario: '1911w', seed: 'glob1' });
+  while (e.world.year < 2001) e.advance(120, { stopOnMajor: false });
+  const w = e.world, orgs = Object.values(w.organizations).filter((o) => o.active);
+  assert.ok(orgs.length <= 40, '2000 年國際組織數量 ' + orgs.length);
+  for (const id of Object.keys(w.countries)) assert.ok(orgs.filter((o) => o.members.includes(id)).length <= dp.orgMaxPerCountry + 1, id + ' 參加太多組織');
+  const bombs = w.events.filter((x) => x.defId === 'atomicbomb').length;
+  assert.ok(bombs <= 3, '原子彈動用次數 ' + bombs);
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'systems', 'event-system.js'), 'utf8');
+  assert.ok(/atomTaboo/.test(src) && /counters\.atomUse/.test(src));
+});
+
 // ---------- 輸出 ----------
 Promise.all(pending).then(() => {
   let fail = 0;

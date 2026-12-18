@@ -154,6 +154,7 @@
   }
   // ---------- 戰場即時畫面 ----------
   let cam = null;
+  const WAR_OUTCOME = { attackers: '進攻方勝利', defenders: '防守方勝利', white: '停戰（無勝負）', negotiated: '談判停戰', collapse: '一方瓦解', rule: '世界規則禁止戰爭，強制停火' };
   // 戰爭名稱是開戰當時的國名；之後改名的國家（鄂圖曼 → 土耳其）寫成「鄂圖曼（今土耳其）」，標題與參戰國的名字才對得上
   function warSideName(war, c) {
     return c.formerName && war.name.includes(c.formerName) && !war.name.includes(c.name) ? `${c.formerName}（今${c.name}）` : c.name;
@@ -177,7 +178,7 @@
     att.share = att.personnel / tot; def.share = def.personnel / tot;
     const cas = att.casualties + def.casualties;
     const months = Math.max(1, war.months);
-    const label = { attackers: '進攻方勝利', defenders: '防守方勝利', white: '停戰（無勝負）', negotiated: '談判停戰', collapse: '一方瓦解', rule: '世界規則禁止戰爭，強制停火' }[war.outcome] || '';
+    const label = WAR_OUTCOME[war.outcome] || '';
     return {
       id: war.id, name: war.name, att, def, score: war.score, months: war.months, ended: war.ended, outcomeLabel: label,
       intensity: U.clamp((cas / months) / 0.05, 0.15, 1), year: w.year, month: w.month, eventId: war.eventId,
@@ -1169,7 +1170,7 @@
       </table></div><p class="table-hint">← 左右滑動可以看到穩定、軍力、科技 →</p>
       <p class="dim">穩定是 0–100 分。軍力和科技不是滿分 100 的分數，沒有上限：軍力＝100 × 人員 × 訓練 × 裝備 × 指揮 × 後勤 × 科技，數字大一倍約等於戰力強一倍；科技＝已普及的科技研發成本加總（十億），數字越大，掌握的科技越多。${(() => { const top = (f) => ids.slice().sort((a, b) => f(w.countries[b]) - f(w.countries[a]))[0]; const m = top((c) => c.mil.power), t = top((c) => WS.Technology.score(c)); return m && t ? `目前軍力最強的是${esc(w.countries[m].name)}（${w.countries[m].mil.power.toFixed(0)}），科技最多的是${esc(w.countries[t].name)}（${WS.Technology.score(w.countries[t]).toFixed(0)}）。` : ''; })()}</p></div>
       <div class="grid g2">
-        <div class="card"><h3>戰爭</h3>${w.wars.slice().reverse().slice(0, 8).map((x) => `<div class="policy"><div><b>${esc(x.name)}</b><small>${x.start.y}.${x.start.m} 起${x.ended ? `・${x.end.y}.${x.end.m} 結束` : '・進行中'}・戰局 ${x.score.toFixed(0)}・
+        <div class="card"><h3>戰爭</h3>${w.wars.slice().reverse().slice(0, 8).map((x) => `<div class="policy"><div><b>${esc(x.name)}</b><small>${x.start.y}.${x.start.m} 起${x.ended ? `・${x.end.y}.${x.end.m} 結束${WAR_OUTCOME[x.outcome] ? `（${WAR_OUTCOME[x.outcome]}）` : ''}` : '・進行中'}・戰局 ${x.score.toFixed(0)}・
           ${esc(x.attackers.map((a) => warSideName(x, w.countries[a])).join('、'))} 對 ${esc(x.defenders.map((a) => warSideName(x, w.countries[a])).join('、'))}</small></div>${x.eventId ? `<button class="link" data-act="event" data-id="${x.eventId}">原因</button>` : ''}</div>`).join('') || '<p class="dim">目前沒有戰爭。</p>'}</div>
         <div class="card"><h3>國際組織</h3>${Object.values(w.organizations).map((o) => `<div class="policy"><div><b>${esc(o.name)}</b><small>${o.founded} 年成立${o.dissolved ? `・${o.dissolved} 年解散` : ''}・${esc(o.members.map((m) => w.countries[m] ? w.countries[m].name : m).join('、'))}</small></div></div>`).join('') || '<p class="dim">尚未形成。三個以上國家彼此關係超過 50 時會自行建立。</p>'}</div>
         <div class="card"><h3>最緊張的雙邊關係</h3>${tensions.map((r) => `<div class="policy"><div>${esc(w.countries[r.a].name)}－${esc(w.countries[r.b].name)} <span class="num ${cls(r.rel)}">${r.rel.toFixed(0)}</span><small>${esc(r.baseWhy || '')}</small></div><button class="link" data-act="why-rel" data-a="${r.a}" data-b="${r.b}">原因</button></div>`).join('')}</div>
@@ -2258,7 +2259,7 @@
           <p>城市：${r.cities.length ? r.cities.map((c) => `${esc(c.name)}<span class="dim">（${esc(yl(c.founded))}${c.formerNames && c.formerNames.length ? '・舊稱 ' + esc(c.formerNames.join('、')) : ''}）</span>`).join('、') : '<span class="dim">尚無</span>'}</p>
           ${!r.cities.length && r.pop.U > 0 ? `<p class="dim">「城市」一欄是不務農、聚居在較大聚落（祭祀中心、交易點）的人，約 ${fPeople(r.pop.U)}，還不到一座城市（約 ${fPeople(P.pop.cityPop)}）的規模，所以城市數是 0。</p>` : ''}
           ${A.cityCount(w, r) > r.cities.length ? `<p class="dim">城市人口約 ${fPeople(r.pop.U)}，以每座約 ${fPeople(P.pop.cityPop)} 估算約有 ${A.cityCount(w, r)} 座城市；這裡只列出 ${r.cities.length} 座有名字的代表性城市。</p>` : ''}
-          ${r.cap ? `<p class="dim">野生食物約可養活 ${fPeople(r.cap.forage)}${r.cap.farm > 0 ? `・農地約可養活 ${fPeople(r.cap.farm)}（農耕經驗加成 +${(A.knowBonus(w, r) * 100).toFixed(0)}%）` : ''}</p>` : '<p class="dim">推進時間後會算出這裡的野生食物與農地可以養活多少人。</p>'}
+          ${r.cap ? `<p class="dim">野生食物約可養活 ${fPeople(r.cap.forage)}${r.cap.farm > 0 ? `・農地約可養活 ${fPeople(r.cap.farm)}（農耕經驗加成：${A.knowText(w, r)}）` : ''}</p>` : '<p class="dim">推進時間後會算出這裡的野生食物與農地可以養活多少人。</p>'}
         </div>
         <div class="card"><h3>地理條件</h3>
           ${geoMeter('野生食物', r.wild)}${geoMeter('可耕地', r.arable)}${geoMeter('河流水源', r.river)}${geoMeter('可馴化植物', r.plants)}${geoMeter('可馴化動物', r.animals)}

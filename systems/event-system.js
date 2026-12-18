@@ -339,13 +339,18 @@
     },
     {
       id: 'debt_crisis', type: 'conditional', name: '債務危機', cooldown: 60,
-      check: (w, c) => cond([[w.rules.currency !== false, '存在貨幣與國債'], [c.fiscal.debt / c.econ.gdp > 1.5, `國債／GDP ${(c.fiscal.debt / c.econ.gdp * 100).toFixed(0)}% > 150%`]]),
+      check: (w, c) => {
+        const ec = w.params.economy, stress = (c.flags.debtStress || 0) >= (ec.debtStressMonths || Infinity);
+        return cond([[w.rules.currency !== false, '存在貨幣與國債'], [c.fiscal.debt / c.econ.gdp > 1.5 || stress,
+          stress ? `利息連續 ${c.flags.debtStress} 個月超過稅收的 ${Math.round(ec.debtStressShare * 100)}%（每年利息 ${c.fiscal.interest.toFixed(2)}、稅收 ${c.fiscal.revenue.toFixed(2)}），政府幾乎沒有錢做其他事` : `國債／GDP ${(c.fiscal.debt / c.econ.gdp * 100).toFixed(0)}% > 150%`]]);
+      },
       prob: 0.05,
       apply(w, c) {
+        c.flags.debtStress = 0;
         const cut = c.fiscal.debt * 0.5; c.fiscal.debt -= cut; U().cause(c, 'debt', '債務違約重整', -cut);
         c.pol.stability -= 10; c.pol.legitimacy -= 5; c.econ.openness = Math.max(0.1, c.econ.openness - 0.1);
-        U().cause(c, 'stability', '債務危機', -10);
-        return ['國債減半（違約）', '穩定度 −10', '貿易開放度下降'];
+        U().cause(c, 'stability', '債務危機', -10); U().cause(c, 'legitimacy', '債務違約，政府威信受損', -5);
+        return ['國債減半（違約）', '穩定度 −10', '政府合法性 −5', '貿易開放度下降', '利息負擔變輕，政府重新有錢投入教育、科研與軍隊'];
       }
     },
     {
@@ -532,9 +537,12 @@
       ]);
     },
     // 神之手「化解核危機」會降低這個國家動用原子彈的機率
-    prob: (w, c) => w.params.events.atomUseChance * (c.divine && c.divine.calm && c.divine.calm.until > w.tick ? c.divine.calm.mult : 1),
+    // 2026-12 自己試玩：有的世界線一百年內投下 13 顆原子彈。第一次動用之後，世界看到後果，各國對動用原子彈更有顧忌（核禁忌，params.events.atomTaboo）
+    prob: (w, c) => w.params.events.atomUseChance * (c.divine && c.divine.calm && c.divine.calm.until > w.tick ? c.divine.calm.mult : 1) * ((w.counters.atomUse || 0) > 0 ? (w.params.events.atomTaboo ?? 1) : 1),
     apply(w, c, ctx, ev) {
       const p = w.params.events, u = U();
+      const firstUse = !(w.counters.atomUse > 0);
+      w.counters.atomUse = (w.counters.atomUse || 0) + 1;
       const en = atomEnemies(w, c).sort((a, b) => u.popTotal(w.countries[b[0]]) - u.popTotal(w.countries[a[0]]) || (a[0] < b[0] ? -1 : 1));
       const [tid, war] = en[0];
       const T = w.countries[tid];
@@ -554,7 +562,8 @@
       ev.countries = [c.id, tid];
       ev.crisis = true;
       ev.atomTarget = tid;
-      return [`${T.name}約 ${u.fmt(dead, 2)} 百萬人死亡（人口的 ${(p.atomDeath * 100).toFixed(1)}%）`, `${war.name}戰局往${c.name}一方移動 ${p.atomScore} 分`, `${T.name}戰爭疲憊 +${p.atomExhaustion}、穩定度 −8`, '其他國家對使用國的觀感變差'];
+      return [`${T.name}約 ${u.fmtPop(dead)}人死亡（人口的 ${(p.atomDeath * 100).toFixed(1)}%）`, `${war.name}戰局往${c.name}一方移動 ${p.atomScore} 分`, `${T.name}戰爭疲憊 +${p.atomExhaustion}、穩定度 −8`, '其他國家對使用國的觀感變差']
+        .concat(firstUse && p.atomTaboo != null && p.atomTaboo < 1 ? ['世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌'] : []);
     }
   });
 

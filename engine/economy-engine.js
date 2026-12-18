@@ -272,6 +272,8 @@
 
       // 財政
       Econ.fiscal(c, w, true);
+      // 利息吃掉大半稅收的月數（債務危機的條件之一，見 systems/event-system.js 的 debt_crisis）
+      if (e.debtStressShare) c.flags.debtStress = c.fiscal.interest > c.fiscal.revenue * e.debtStressShare ? (c.flags.debtStress || 0) + 1 : Math.max(0, (c.flags.debtStress || 0) - 1);
       const f = c.fiscal;
 
       // 投資與資本累積

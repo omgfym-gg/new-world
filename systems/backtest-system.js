@@ -265,7 +265,8 @@
     // 該年或前兩年有重大事件（戰爭、革命、政變、饑荒、分裂、割地等，等級 ≥ 3）→ 劇烈波動屬合理，不列入
     // （2026-12 第十輪：戰爭變多後，割地、賠款之後第二年的復原反彈也算在內；全球災難（核子寒冬等）影響所有國家）
     // 全球災難的寒冬與復原可長達十年
-    const shocked = (id, y) => w.events.some((ev) => ev.level >= 3 && ev.y <= y && (ev.type === 'catastrophe' ? ev.y >= y - 10 : ev.y >= y - 2 && (ev.countries || []).includes(id)));
+    // 第十一輪：旱災（等級 2）當年與隔年的歉收、豐收反彈是天氣造成的，也不列入
+    const shocked = (id, y) => w.events.some((ev) => ((ev.level >= 3 && ev.y <= y && (ev.type === 'catastrophe' ? ev.y >= y - 10 : ev.y >= y - 2 && (ev.countries || []).includes(id))) || (ev.drought && ev.y <= y + 1 && ev.y >= y - 1 && ev.countries[0] === id)));
     const total = () => { let p = 0, g = 0; for (const id of U.ids(w)) { p += U.popTotal(w.countries[id]); g += w.countries[id].econ.gdp; } return { p, g }; };
     while (w.year < endYear) {
       e.step();

@@ -3997,6 +3997,19 @@
     "{0}與{1}的關係惡化（當下 −{2}，並留下 −{3} 的歷史記憶，每年淡化 {4}%）": "As relações entre {0} e {1} pioram (−{2} de imediato, mais uma memória histórica de −{3}, que se atenua {4}% ao ano)",
     "如果{0}這一年沒有發生旱災": "E se {0} não tivesse tido seca neste ano?",
     "如果{0}這時沒有發展為{1}": "E se {0} não tivesse se tornado {1} neste momento?",
-    "今{0}": "hoje {0}"
+    "今{0}": "hoje {0}",
+    "・{0}.{1} 結束{2}": " · terminou {0}.{1}{2}",
+    "・農地約可養活 {0}（農耕經驗加成：{1}）": " · as terras cultivadas podem alimentar cerca de {0} (bônus de experiência agrícola: {1})",
+    "同樣的土地約可養活最初的 {0} 倍": "a mesma terra alimenta cerca de {0} vezes mais pessoas do que no início",
+    "利息連續 {0} 個月超過稅收的 {1}%（每年利息 {2}、稅收 {3}），政府幾乎沒有錢做其他事": "Os juros superam {1}% da arrecadação há {0} meses seguidos (juros {2} por ano, arrecadação {3}); o governo quase não tem dinheiro para mais nada",
+    "債務違約，政府威信受損": "O calote da dívida abala a autoridade do governo",
+    "利息負擔變輕，政府重新有錢投入教育、科研與軍隊": "Juros menores: o governo volta a ter dinheiro para educação, pesquisa e forças armadas",
+    "農耕的回報高於採集時，人們會逐漸改為定居務農；累積的農耕經驗讓同樣的土地養活更多人（目前加成：{0}）。": "Quando a agricultura rende mais que a coleta, as pessoas aos poucos se fixam para cultivar; a experiência agrícola acumulada faz a mesma terra alimentar mais gente (bônus atual: {0}).",
+    "本期人口減少約 {0}": "A população caiu cerca de {0} neste período",
+    "政府合法性 −5": "Legitimidade do governo −5",
+    "{0}加入「{1}」": "{0} entra em \"{1}\"",
+    "{0}和現有成員的關係都在 {1} 以上": "As relações de {0} com todos os membros atuais estão acima de {1}",
+    "{0}約 {1}人死亡（人口的 {2}%）": "{0}: morrem cerca de {1} ({2}% da população)",
+    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "O mundo vê pela primeira vez os efeitos de uma bomba atômica: daqui em diante os países relutarão mais em usá-la"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);
