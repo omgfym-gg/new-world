@@ -1261,7 +1261,9 @@
     // 數字寫上單位：GDP、國債用「億」（引擎內部是十億，換算成畫面上其他地方用的億），人口用「萬」，糧食用「月」
     const money = !isAnc() && (metric === 'gdp' || metric === 'debt');
     const unit = isAnc() ? '' : money ? ' 億' : metric === 'food' ? ' 個月' : '';
-    const sv = (v) => (!isAnc() && metric === 'population' ? U.sgnPop(v) : (money ? (Math.round(v * 10) > 0 ? '+' : '') + (Math.round(v * 10) + 0).toLocaleString("en-US") : sg(v, dec)) + unit);
+    // 遠古的人口、城市人口也寫成「萬／億／人」（原本是不帶單位的百萬小數）
+    const ancPop = isAnc() && (metric === 'population' || metric === 'urban');
+    const sv = (v) => ancPop ? (Math.abs(v) < 5e-7 ? '0' : (v > 0 ? '+' : '-') + WS.Ancient.people(Math.abs(v))) : (!isAnc() && metric === 'population' ? U.sgnPop(v) : (money ? (Math.round(v * 10) > 0 ? '+' : '') + (Math.round(v * 10) + 0).toLocaleString("en-US") : sg(v, dec)) + unit);
     openModal(`<h2>為什麼會這樣？${esc(nameOf(w, cid))}・${esc(r.name)}</h2>
       <p class="dim">${esc(r.label)}合計變動 <b class="${cls(r.total)}">${sv(r.total)}</b>。點擊因素可查看細項或追蹤更深層原因。</p>
       ${seg2('why-scope', String(sc), isAnc() ? [['last', '上一期'], ['10', '近十期'], ['30', '近三十期']] : [['last', '上一年'], ['current', '今年至今'], ['10', '近十年']]).replace(/data-act="why-scope"/g, `data-act="why" data-c="${cid}" data-m="${metric}"`).replace(/data-v=/g, 'data-s=')}

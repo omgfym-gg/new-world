@@ -2141,6 +2141,21 @@ test('自己試玩第二輪：國際組織不再每年亂生（同類組織改�
   assert.ok(/atomTaboo/.test(src) && /counters\.atomUse/.test(src));
 });
 
+test('自己試玩第三輪：污染有上限、只算化石能源（醫療水準不再暴跌）、科研投入與賠款寫億、遠古為什麼不寫百萬', () => {
+  const fs = require('fs'), path = require('path');
+  assert.ok(WS.DEFAULT_PARAMS.environment.pollutionMax > 0, '係數在 params');
+  const e = new WS.WorldEngine(); e.create({ mode: 'global', scenario: '1911w', seed: 'glob1' });
+  while (e.world.year < 2031) e.advance(120, { stopOnMajor: false });
+  for (const id of ['CHN', 'USA', 'IND']) {
+    const c = e.world.countries[id];
+    assert.ok(c.res.pollution <= 100, id + ' 污染 ' + c.res.pollution.toFixed(0));
+    assert.ok(c.demo.health > 0.5, id + ' 醫療 ' + (c.demo.health * 100).toFixed(0));
+  }
+  const src = ['engine/technology-engine.js', 'engine/military-engine.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('');
+  assert.ok(!/（十億）/.test(src), '因果帳不寫（十億）');
+  assert.ok(!/百萬/.test(JSON.stringify(WS.Explain.ANCIENT_METRICS)), '遠古指標名稱不寫百萬');
+});
+
 // ---------- 輸出 ----------
 Promise.all(pending).then(() => {
   let fail = 0;

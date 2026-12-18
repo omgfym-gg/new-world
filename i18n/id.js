@@ -4010,6 +4010,9 @@
     "{0}加入「{1}」": "{0} bergabung dengan \"{1}\"",
     "{0}和現有成員的關係都在 {1} 以上": "Hubungan {0} dengan semua anggota saat ini di atas {1}",
     "{0}約 {1}人死亡（人口的 {2}%）": "Sekitar {1} tewas di {0} ({2}% penduduk)",
-    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "Dunia pertama kali melihat akibat bom atom: sejak itu negara-negara lebih enggan memakainya"
+    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "Dunia pertama kali melihat akibat bom atom: sejak itu negara-negara lebih enggan memakainya",
+    "城市人口": "Penduduk kota",
+    "科研投入每年約 {0}": "Belanja riset sekitar {0} per tahun",
+    "{0}支付賠款約 {1}": "{0} membayar sekitar {1} ganti rugi perang"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

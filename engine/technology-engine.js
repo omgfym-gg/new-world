@@ -134,7 +134,7 @@
             text: first ? '世界首次出現這項技術，其他國家之後可用較低成本引進。' : '技術進入實際應用階段，接下來需要時間普及。',
             causes: [
               ...(ch && ch.id === t ? [ch.invent ? '神之手的啟發加速了研究' : '神之手開啟的知識管道加速了研究'] : []),
-              `科研投入每年約 ${U.fmt(r.budget, 2)}（十億）`,
+              `科研投入每年約 ${U.fmtGdp(r.budget)}`,
               `人才倍率 ${r.talent.toFixed(2)}（教育 ${c.demo.edu.toFixed(0)}）`,
               `制度倍率 ${r.inst.toFixed(2)}（穩定度 ${c.pol.stability.toFixed(0)}）`,
               ...def.req.map((q) => '前置科技：' + WS.Data.techs[q].name)

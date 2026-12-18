@@ -107,7 +107,12 @@
       r.coal = Math.max(0, r.coal - extraction * (1 - oilShare));
 
       // 污染
-      const target = 20 * domestic / Math.max(1e-6, r.energyDemand0);
+      // 2026-12 自己試玩：原本污染＝本國能源用量÷1911 年用量×20，沒有上限也不看潔淨能源，中國 2030 年污染 7,452，
+      // 醫療水準因此從 71 掉到 11。現在只算化石能源，並在 pollutionMax 附近飽和（0–100 的指數）
+      const fossilUse = noFossil ? 0 : domestic * (1 - r.cleanShare);
+      const raw = 20 * fossilUse / Math.max(1e-6, r.energyDemand0);
+      const pm = p.pollutionMax || Infinity;
+      const target = pm < Infinity ? pm * Math.tanh(raw / pm) : raw;
       r.pollution += (target - r.pollution) * p.pollutionDecay * 12 * dt;
     }
 

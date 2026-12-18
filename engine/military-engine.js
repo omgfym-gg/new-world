@@ -203,7 +203,7 @@
       if (w.rules.currency !== false) {
         L.fiscal.debt += rep; W.fiscal.debt = Math.max(0, W.fiscal.debt - rep * 0.5);
         U.cause(L, 'debt', '戰爭賠款', rep);
-        effects.push(`${L.name}支付賠款約 ${U.fmt(rep)}（十億）`);
+        effects.push(`${L.name}支付賠款約 ${U.fmtGdp(rep)}`);
       }
       L.pol.legitimacy = U.clamp(L.pol.legitimacy - 15, 0, 100);
       U.cause(L, 'legitimacy', '戰敗', -15, war.name);

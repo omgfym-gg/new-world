@@ -4033,6 +4033,9 @@
     "{0}加入「{1}」": "{0} joins \"{1}\"",
     "{0}和現有成員的關係都在 {1} 以上": "{0}'s relations with every current member are above {1}",
     "{0}約 {1}人死亡（人口的 {2}%）": "About {1} killed in {0} ({2}% of the population)",
-    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "The world sees the effects of an atomic bomb for the first time: countries will be more reluctant to use them from now on"
+    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "The world sees the effects of an atomic bomb for the first time: countries will be more reluctant to use them from now on",
+    "城市人口": "Urban population",
+    "科研投入每年約 {0}": "Research spending about {0} per year",
+    "{0}支付賠款約 {1}": "{0} pays about {1} in reparations"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

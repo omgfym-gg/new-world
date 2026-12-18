@@ -4010,6 +4010,9 @@
     "{0}加入「{1}」": "{0} gia nhập \"{1}\"",
     "{0}和現有成員的關係都在 {1} 以上": "Quan hệ của {0} với mọi thành viên hiện có đều trên {1}",
     "{0}約 {1}人死亡（人口的 {2}%）": "Khoảng {1} thiệt mạng ở {0} ({2}% dân số)",
-    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "Thế giới lần đầu thấy hậu quả của bom nguyên tử: từ nay các nước sẽ e ngại hơn khi dùng nó"
+    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "Thế giới lần đầu thấy hậu quả của bom nguyên tử: từ nay các nước sẽ e ngại hơn khi dùng nó",
+    "城市人口": "Dân số đô thị",
+    "科研投入每年約 {0}": "Chi nghiên cứu khoảng {0} mỗi năm",
+    "{0}支付賠款約 {1}": "{0} bồi thường chiến tranh khoảng {1}"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);
