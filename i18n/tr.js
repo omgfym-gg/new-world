@@ -4010,6 +4010,9 @@
     "{0}加入「{1}」": "{0}, \"{1}\" örgütüne katılıyor",
     "{0}和現有成員的關係都在 {1} 以上": "{0} ile mevcut tüm üyeler arasındaki ilişkiler {1} üzerinde",
     "{0}約 {1}人死亡（人口的 {2}%）": "{0} ülkesinde yaklaşık {1} öldü (nüfusun %{2}'si)",
-    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "Dünya atom bombasının sonuçlarını ilk kez görüyor: bundan sonra ülkeler onu kullanmaktan daha çok çekinecek"
+    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "Dünya atom bombasının sonuçlarını ilk kez görüyor: bundan sonra ülkeler onu kullanmaktan daha çok çekinecek",
+    "城市人口": "Kent nüfusu",
+    "科研投入每年約 {0}": "Araştırma harcaması yılda yaklaşık {0}",
+    "{0}支付賠款約 {1}": "{0} yaklaşık {1} savaş tazminatı ödüyor"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

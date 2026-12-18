@@ -4010,6 +4010,9 @@
     "{0}加入「{1}」": "{0} entra em \"{1}\"",
     "{0}和現有成員的關係都在 {1} 以上": "As relações de {0} com todos os membros atuais estão acima de {1}",
     "{0}約 {1}人死亡（人口的 {2}%）": "{0}: morrem cerca de {1} ({2}% da população)",
-    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "O mundo vê pela primeira vez os efeitos de uma bomba atômica: daqui em diante os países relutarão mais em usá-la"
+    "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "O mundo vê pela primeira vez os efeitos de uma bomba atômica: daqui em diante os países relutarão mais em usá-la",
+    "城市人口": "População urbana",
+    "科研投入每年約 {0}": "Gasto em pesquisa de cerca de {0} por ano",
+    "{0}支付賠款約 {1}": "{0} paga cerca de {1} em reparações"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

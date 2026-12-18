@@ -54,6 +54,7 @@
       pollutionPerEnergy: 0.002,
       pollutionDecay: 0.02,
       pollutionHealthPenalty: 0.1,
+      pollutionMax: 100,              // 2026-12 自己試玩（示意值）：污染指數的上限（0–100；原本沒有上限，2030 年可到 7,000 以上）
       sharingStockFloor: 4            // 資源共享：庫存高於此月數才分享
     },
     economy: {
