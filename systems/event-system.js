@@ -494,15 +494,27 @@
   // ---- 原子彈（2026-11-25）----
   // 戰時、有足夠科研能力的國家可能推動原子彈計畫（另外撥出的研究，不影響一般科技研究、不用亂數）；
   // 做出來後，對沒有原子彈的敵國可能動用。這是條件事件，不照史實年份或國家強制發生，可用「如果？」阻止。
+  // 2026-12 第十一輪試玩：原本挑敵方陣營人口最多的國家（常常是只是盟國的中國）。現在只對敵方的交戰主角（宣戰國或被攻擊國）動用，
+  // 對方擁有原子彈或核武時不動用
+  const hasBomb = (w, X) => !!(X.atom && X.atom.done) || !!(WS.Future && WS.Future.isNuke(X, w));
   const atomEnemies = (w, c) => {
     const out = [];
     for (const war of w.wars) {
       if (war.ended) continue;
-      const side = war.attackers.includes(c.id) ? war.defenders : war.defenders.includes(c.id) ? war.attackers : null;
-      if (!side) continue;
-      for (const x of side) { const X = w.countries[x]; if (X && X.alive && !(X.atom && X.atom.done)) out.push([x, war]); }
+      const x = war.attackers.includes(c.id) ? war.defenders[0] : war.defenders.includes(c.id) ? war.attackers[0] : null;
+      if (!x) continue;
+      const X = w.countries[x];
+      if (X && X.alive && !hasBomb(w, X)) out.push([x, war]);
     }
     return out;
+  };
+  const atomTargets = (w, c, en) => (en || atomEnemies(w, c)).filter(([x, war]) => war.months >= (w.params.events.atomUseWarMonths || 0) && w.countries[x].mil.power >= c.mil.power * (w.params.events.atomPeerRatio || 0));
+  // 一顆原子彈的死亡（百萬人）：摧毀一座城市，依目標國城市化與使用國的核能技術（威力）而定；小國最多人口的 atomDeath
+  Events.atomDeaths = function (w, c, T) {
+    const p = w.params.events, u = U();
+    const yieldMult = 1 + (p.atomYieldGrowth || 0) * u.adopt(c, 'nuclear');
+    const city = (p.atomCityDeath != null ? p.atomCityDeath : Infinity) * (0.5 + T.demo.urban) * yieldMult;
+    return Math.min(city, u.popTotal(T) * p.atomDeath);
   };
   Events.atomProgram = function (w, c, ctx) {
     const p = w.params.events, u = U();
@@ -516,7 +528,8 @@
     c.atom.progress += add;
     u.cause(c, 'research', '原子彈計畫', add, `戰時另外撥出的研究：${war.name}`);
     if (c.atom.progress >= p.atomCost) {
-      c.atom.done = true; c.atom.year = w.year;
+      c.atom.done = true; c.atom.year = w.year; c.atom.tick = w.tick;
+      // 世界上已經有擁核國（未來時代的核武）時，就不是「第一顆」
       const first = !w.atomFirst;
       if (first) w.atomFirst = { by: c.id, year: w.year };
       Events.log(w, ctx, {
@@ -533,7 +546,10 @@
       return cond([
         [w.rules.nukes !== false, '世界上可以製造核武'],
         [!!(c.atom && c.atom.done), '已經製造出原子彈'],
-        [en.length > 0, en.length ? `正在和沒有原子彈的國家交戰（${en.map(([x]) => w.countries[x].name).slice(0, 3).join('、')}）` : '正在和沒有原子彈的國家交戰']
+        [!(c.atom && c.atom.tick != null) || w.tick - c.atom.tick >= (w.params.events.atomUseDelay || 0), `原子彈造好至少 ${w.params.events.atomUseDelay || 0} 個月`],
+        // 2026-12 第十一輪：只在和勢均力敵的對手打了很久的大戰裡才考慮動用（原本連塞爾維亞、丹麥也被投原子彈）
+        [atomTargets(w, c, en).length > 0, `和勢均力敵的對手（軍力至少我方的 ${Math.round((w.params.events.atomPeerRatio || 0) * 100)}%）打了 ${w.params.events.atomUseWarMonths || 0} 個月以上`],
+        [en.length > 0, en.length ? `敵方的交戰主角沒有原子彈（${en.map(([x]) => w.countries[x].name).slice(0, 3).join('、')}）` : '敵方的交戰主角沒有原子彈']
       ]);
     },
     // 神之手「化解核危機」會降低這個國家動用原子彈的機率
@@ -543,10 +559,10 @@
       const p = w.params.events, u = U();
       const firstUse = !(w.counters.atomUse > 0);
       w.counters.atomUse = (w.counters.atomUse || 0) + 1;
-      const en = atomEnemies(w, c).sort((a, b) => u.popTotal(w.countries[b[0]]) - u.popTotal(w.countries[a[0]]) || (a[0] < b[0] ? -1 : 1));
+      const en = atomTargets(w, c).sort((a, b) => u.popTotal(w.countries[b[0]]) - u.popTotal(w.countries[a[0]]) || (a[0] < b[0] ? -1 : 1));
       const [tid, war] = en[0];
       const T = w.countries[tid];
-      const dead = u.popTotal(T) * p.atomDeath;
+      const dead = Events.atomDeaths(w, c, T);
       const k = T.pop.c1 + T.pop.c2 + T.pop.c0;
       for (const key of ['c0', 'c1', 'c2']) T.pop[key] = Math.max(0.001, T.pop[key] - dead * T.pop[key] / k);
       u.cause(T, 'population', '死亡', -dead, `原子彈轟炸：${c.name}`);
@@ -562,7 +578,8 @@
       ev.countries = [c.id, tid];
       ev.crisis = true;
       ev.atomTarget = tid;
-      return [`${T.name}約 ${u.fmtPop(dead)}人死亡（人口的 ${(p.atomDeath * 100).toFixed(1)}%）`, `${war.name}戰局往${c.name}一方移動 ${p.atomScore} 分`, `${T.name}戰爭疲憊 +${p.atomExhaustion}、穩定度 −8`, '其他國家對使用國的觀感變差']
+      const pc = dead / Math.max(1e-9, u.popTotal(T) + dead) * 100;
+      return [`${T.name}約 ${u.fmtPop(dead)}人死亡（一座城市被摧毀，人口的 ${pc < 0.1 ? pc.toFixed(2) : pc.toFixed(1)}%；威力依${c.name}的核能技術而定）`, `${war.name}戰局往${c.name}一方移動 ${p.atomScore} 分`, `${T.name}戰爭疲憊 +${p.atomExhaustion}、穩定度 −8`, '其他國家對使用國的觀感變差']
         .concat(firstUse && p.atomTaboo != null && p.atomTaboo < 1 ? ['世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌'] : []);
     }
   });

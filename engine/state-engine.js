@@ -15,10 +15,14 @@
     // 人口：1 億以上寫「億」，以下寫「萬」（第九輪：億與百萬混用；中文習慣是萬、億）
     fmtPop: (p) => (p >= 100 ? (p / 100).toFixed(2) + ' 億' : p >= 1 ? Math.round(p * 100).toLocaleString('en-US') + ' 萬' : (p * 100).toFixed(1) + ' 萬'),
     // 人口的變化量（引擎單位是百萬）：一律寫「萬」，帶正負號
-    sgnPop: (v) => { const x = Math.round(v * 100); return Math.abs(v * 100) < 0.5 ? (Math.abs(v * 100) < 0.05 ? '0 萬' : (v > 0 ? '+' : '') + (v * 100).toFixed(1) + ' 萬') : (x > 0 ? '+' : '') + x.toLocaleString('en-US') + ' 萬'; },
+    sgnPop: (v) => { const x = Math.round(v * 100); return (Math.abs(v * 100) < 0.5 ? (Math.abs(v * 100) < 0.05 ? '0 萬' : (v > 0 ? '+' : '') + (v * 100).toFixed(1) + ' 萬') : (x > 0 ? '+' : '') + x.toLocaleString('en-US') + ' 萬').replace(/^-/, '−'); },
     fmtGdp: (g) => (g * 10 >= 10000 ? (g / 1000).toFixed(2) + ' 兆' : Math.round(g * 10).toLocaleString('en-US') + ' 億'),
     // 有正負號的變化量：一律一位小數（-1.0、-16.0 同一種精度），不會出現「+0.0」「-0.0」
-    sgn: (v) => { const s = v.toFixed(1); return /^-?0\.0$/.test(s) ? '0.0' : (v > 0 ? '+' : '') + s; },
+    // 2026-12 第十一輪：負號一律用數學負號「−」（原本有的地方寫「-0.06」，有的寫「−8」）
+    sgn: (v) => { const s = v.toFixed(1); return /^-?0\.0$/.test(s) ? '0.0' : (v > 0 ? '+' : '') + s.replace(/^-/, '−'); },
+    minus: (s) => String(s).replace(/^-/, '−'),
+    // 評分等兩位小數：四捨五入是 0 時寫 0.00，負數用「−」
+    f2: (v) => { const t = (+v).toFixed(2); return /^-0\.00$/.test(t) ? '0.00' : t.replace(/^-/, '−'); },
     // 幾個比例一起顯示時（例如農業／工業／服務），四捨五入成整數後加起來剛好 100（最大餘數法），不會出現 45+24+32=101；只給畫面用
     pct100(vals) {
       const tot = vals.reduce((a, b) => a + Math.max(0, b), 0);

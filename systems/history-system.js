@@ -90,7 +90,8 @@
   };
   // 這一年的大事與年底還在打的戰爭（國家模式裡和這一國無關的事標「國際消息」）
   History.eventLines = function (w, y, id, lines) {
-    const big = w.events.filter((e) => e.y === y && e.level >= 3 && (!id || e.countries.includes(id) || e.type === 'war' || e.type === 'organization'));
+    // 全球災難（小行星、核戰、瘟疫…）影響全世界，每一國的紀錄都寫
+    const big = w.events.filter((e) => e.y === y && e.level >= 3 && (!id || e.countries.includes(id) || e.type === 'war' || e.type === 'organization' || e.type === 'catastrophe'));
     // 只寫這一年發生的事：一月初的事件記在新的一年，不會同時出現在兩年
     if (big.length) lines.push('這一年的大事：');
     for (const e of big.slice(0, 5)) lines.push(`• ${e.y} 年 ${e.m} 月：${e.title}${id && !e.countries.includes(id) ? '（國際消息）' : ''}`);

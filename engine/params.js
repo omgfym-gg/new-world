@@ -42,7 +42,9 @@
       medTechWeight: 2.0,             // 醫療科技對醫療水準的放大倍數（科技樹中的 health 效果 × 此值）
       medDiffusion: 1.0,              // 世界上已出現的醫療科技（公共衛生、疫苗、抗生素）向其他國家擴散的比例
       medAbsorbBase: 0.6,             // 擴散吸收能力的基礎值，其餘由行政效率決定
-      healthWelfareGain: 2.0
+      healthWelfareGain: 2.0,
+      medAccessBase: 0.6,             // 2026-12 第十一輪（示意值）：最窮的國家也能用上醫療科技的這個比例
+      medAccessExp: 0.5               // 其餘隨人均 GDP 接近 healthDevRef 而增加
     },
     environment: {
       harvestSd: 0.04,                // 全國平均收成波動（大國由多地區平均，2026-11 健康檢查由 0.06 下調）
@@ -54,6 +56,7 @@
       pollutionPerEnergy: 0.002,
       pollutionDecay: 0.02,
       pollutionHealthPenalty: 0.1,
+      pollutionRefPerCap: 2,          // 2026-12 第十一輪（示意值）：每人化石能源用量（工業產值單位，千美元／人）達到此值時污染約 20（約 1911 年英國）
       pollutionMax: 100,              // 2026-12 自己試玩（示意值）：污染指數的上限（0–100；原本沒有上限，2030 年可到 7,000 以上）
       sharingStockFloor: 4            // 資源共享：庫存高於此月數才分享
     },
@@ -76,6 +79,8 @@
       urbanRail: 0.004,
       urbanCar: 0.006,
       urbanMax: 0.92,
+      urbanPoorMax: 0.3,              // 2026-12 第十一輪（示意值）：很窮的國家城市化最多到這裡
+      urbanDevRef: 20000,             // 人均 GDP 到這個值時，城市化上限是 urbanMax
       unemploymentBase: 0.04,
       // 經濟衰退推高失業（類似奧肯法則）。只作用在受雇部門（工業、服務業）：
       // 自耕農在歉收年仍在田裡工作，不會「失業」，否則旱災會被放大成全面衰退、隔年再全面反彈（示意值）
@@ -183,7 +188,10 @@
       soldierCostFactor: 1.5,
       manpowerShare: 0.1,
       personnelAdjust: 0.1,
-      warMobilization: 3,
+      warMobilization: 3,             // 戰時兵力最多是平時的幾倍
+      capitalShift: 0.6,              // 2026-12 第十一輪（示意值）：噴射機與電腦完全普及後，軍費花在人員上的比例減少這個比例（軍隊靠裝備）
+      warNeedMult: 1.5,               // 2026-12 第十一輪（示意值）：交戰主角動員到敵方平時兵力的這個倍數就夠了
+      warAllyShare: 0.3,              // 遠方的盟國只派出這個比例（遠征軍），不會全國總動員；鄰近敵國的盟國依首都距離（Diplomacy.proximity）派出更多
       casualtyRate: 0.006,
       civilianRatio: 0.3,
       capitalDamage: 0.004,
@@ -193,6 +201,8 @@
       peaceExhaustion: 75,
       maxWarMonths: 72,
       territoryScore: 40,
+      cessionNearKm: 1500,            // 2026-12 第十一輪（示意值）：首都相距這個距離以內一定算接壤，可以割地
+      cessionDetour: 1.1,             // 經過第三國首都的路程不超過兩國直線距離的這個倍數時，視為第三國擋在中間（不接壤，不割地）
       truceMonths: 120                // 停戰後這麼多個月內雙方不會再開戰、也不會挑起國際危機（2026-12 第十輪 60 → 120，示意值：同一對國家每 5 年打一次太頻繁）
     },
     diplomacy: {
@@ -266,6 +276,13 @@
       captureRate: 0.015,             // 碳捕集完全普及時每年移除的累積排放比例
       // 核武：同時掌握核能與火箭（普及 ≥ 門檻）的國家視為擁核國
       nukeAdoption: 0.5,
+      // 2026-12 第十一輪試玩（示意值）：有能力不等於會造核武。原本 2060 年有 19–30 個擁核國（史實約 9 個）
+      nukeGreatShare: 0.1,            // 經濟規模占世界這個比例＝大國動機 1（最多 2；一半以下不算）
+      nukeRivalRel: -30,              // 和擁核國關係低於此值（或交戰）＝受威脅，動機 +1
+      nukeUmbrella: 0.7,              // 有擁核盟國保護（核保護傘）時動機減少
+      nukeFreeCount: 5,               // 擁核國超過這個數目後，每多一國門檻增加 nukeSpreadStep（國際不擴散壓力）
+      nukeSpreadStep: 0.5,
+      nukeProxyMult: 0.25,            // 交戰主角都沒有核武、擁核國只是盟國時（代理戰爭），動用核武的機率乘上此值
       nukeWarChance: 0.02,            // 兩個擁核國交戰時，每年動用核武的基礎機率
       nukeOneSided: 0.01,             // 只有一方擁核、且擁核方戰況危急時
       nukeCrisisChance: 0.0008,       // 沒有開戰但互相敵視（關係 < 0）的擁核國之間，每年誤判或危機升級的機率（關係 −50 時）
@@ -392,7 +409,14 @@
       atomMinEdu: 35,
       atomUseChance: 0.12,            // 每月動用機率（敵方沒有原子彈時）
       atomTaboo: 0.05,                // 2026-12 自己試玩（示意值）：世界上第一次動用之後，之後的動用機率乘上這個值（核禁忌；原本有的世界線百年內投 13 顆）
-      atomDeath: 0.003,               // 目標國人口死亡比例
+      atomDeath: 0.003,               // 一顆原子彈最多造成目標國人口這個比例的死亡（小國的上限）
+      // 2026-12 第十一輪試玩（示意值）：原本死亡固定是目標國人口 0.3%（中國死 406 萬、塞爾維亞 1.6 萬）。
+      // 現在依炸彈規模：一顆炸彈摧毀一座城市，約 atomCityDeath ×（0.5＋城市化）百萬人；核能技術越成熟（氫彈）威力越大
+      atomCityDeath: 0.12,            // 百萬人（廣島、長崎各約 10–14 萬人）
+      atomYieldGrowth: 4,             // 核能技術完全普及時，威力是第一代的 1＋此值 倍
+      atomUseWarMonths: 24,           // 戰爭打了這麼久才會考慮動用
+      atomPeerRatio: 0.5,             // 對手軍力至少是我方的這個比例（不會對弱小的國家動用）
+      atomUseDelay: 6,                // 造好之後至少隔這麼多個月才可能動用（原本造好當月就投）
       atomScore: 35,                  // 戰局分數往使用方移動
       atomExhaustion: 35,             // 目標國戰爭疲憊增加
       atomRelation: -20,              // 其他國家對使用國的觀感

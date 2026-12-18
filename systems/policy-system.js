@@ -169,8 +169,14 @@
         // 國際危機之後一段時間內，挑起危機的一方對危機對象的開戰門檻放寬（危機成了開戰的理由；開不開戰仍看軍力與評分）
         const cr = Policies_crisisWith(c, w);
         const rs = rivals(c, w).filter((x) => x.r.rel < (x.id === cr ? mp.warRelation + (mp.crisisWarRelax || 0) : mp.warRelation) && !x.r.war && !x.r.alliance && (x.r.truceUntil || 0) <= w.tick && w.countries[x.id].overlord !== c.id);
+        // 2026-12 第十一輪試玩：核嚇阻。原本擁核國之間、或擁核國的盟友照樣開戰，2060 年前 21 條世界線有 6 條爆發全面核戰。
+        // 現在不會對擁核國、或有擁核盟國（會依同盟參戰）保護的國家宣戰（params.agents.nukeDeterrence）
+        const nuke = (id) => !!(WS.Future && WS.Future.isNuke(w.countries[id], w));
+        const deterred = (o) => mp.nukeDeterrence !== false && (nuke(o.id) || (o.overlord && nuke(o.overlord))
+          || U().ids(w).some((y) => y !== o.id && y !== c.id && nuke(y) && U().relation(w, y, o.id).alliance && !U().relation(w, y, c.id).alliance && U().relation(w, y, c.id).rel < 30));
         for (const x of rs) {
           const o = w.countries[x.id];
+          if (deterred(o)) continue;
           const inCrisis = x.id === cr;
           // 對方的盟國：只算真的會依同盟參戰的（和我方關係 < 30，同 Military.declareWar 的規則）。
           // 危機升溫時，領導人容易低估對方盟國真的會出兵（危機中的誤判，params.agents.crisisAllyDoubt）

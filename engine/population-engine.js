@@ -10,17 +10,29 @@
   Population.healthTarget = function (c, w, withDivine) {
     const p = w.params.population;
     let t = c.demo.healthBias || 0;
+    let med = 0;
     for (const id in WS.Data.techs) {
       const e = WS.Data.techs[id].effects.health;
-      if (e) t += U().adopt(c, id) * e * p.medTechWeight;
+      if (e) med += U().adopt(c, id) * e * p.medTechWeight;
     }
+    // 醫療科技（本國的與從世界擴散來的）要有醫院、醫生、藥品才用得上：依發展程度打折（Population.medAccess）
+    t += (med + Population.medDiffusion(c, w)) * Population.medAccess(c, w);
     const gdp = Math.max(1e-6, c.econ.gdp);
     t += p.healthWelfareGain * ((c.fiscal.amounts.welfare || 0) / gdp);
-    t += Population.devHealth(c, w) + Population.medDiffusion(c, w);
+    t += Population.devHealth(c, w);
     t -= w.params.environment.pollutionHealthPenalty * (c.res.pollution / 100);
     // 神之手的公共衛生援助：只提高「目標」，實際醫療水準仍逐月調整
     if (withDivine && WS.Divine) t += WS.Divine.healthBoost(c, w);
     return U().clamp(t, 0.05, 0.95);
+  };
+
+  // 醫療可及性（2026-12 第十一輪試玩：原本醫療科技普及後，窮國醫療也到 93–95，和美國一樣；衣索比亞、阿富汗都 95）。
+  // 有了醫療科技，實際用得上多少還要看人均 GDP：medAccessBase ＋ 其餘 ×（人均 GDP ÷ healthDevRef）^medAccessExp
+  Population.medAccess = function (c, w) {
+    const p = w.params.population;
+    if (p.medAccessBase == null) return 1;
+    const dev = Math.min(1, Math.max(0, c.econ.gdppc || 0) / p.healthDevRef);
+    return p.medAccessBase + (1 - p.medAccessBase) * Math.pow(dev, p.medAccessExp);
   };
 
   // 發展程度：營養、住居、醫療可及性隨人均 GDP 改善

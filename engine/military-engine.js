@@ -29,8 +29,35 @@
     return m.power;
   };
 
+  // 軍費花在人員上的比例：1911 年約 6 成；噴射機、電腦普及後軍隊越來越靠裝備（2026-12 第十一輪試玩：原本 2040 年俄國平時 1,200 萬兵、中國 900 萬）
+  Mil.personnelShare = (c, w) => {
+    const k = w.params.military.capitalShift || 0;
+    const U = WS.util;
+    return 0.6 * (1 - k * (U.adopt(c, 'jet') + U.adopt(c, 'computing')) / 2);
+  };
   Mil.soldierCost = (c, w) => (w.params.military.soldierCostFactor * Math.max(150, c.econ.gdppc)) / 1000;
   Mil.manpower = (c, w) => (c.pop.c1 + c.pop.c2) * 0.5 * w.params.military.manpowerShare * 2;
+
+  // 戰時動員目標（2026-12 第十一輪試玩：原本每個參戰國都動員到平時的 3 倍，只是盟國的中國兵力 520 萬 → 6,659 萬、戰死比主戰國還多）。
+  // 現在依「需要多少」：交戰主角（宣戰國、被攻擊國）動員到敵方平時兵力的 warNeedMult 倍，盟國只派出其中一部分（warAllyShare）；
+  // 都不超過平時的 warMobilization 倍。base：各國平時兵力
+  Mil.warTarget = function (w, c, base) {
+    const mp = w.params.military;
+    const own = base[c.id] || 0;
+    let need = 0;
+    for (const war of w.wars) {
+      if (war.ended) continue;
+      const inA = war.attackers.includes(c.id), inD = war.defenders.includes(c.id);
+      if (!inA && !inD) continue;
+      const enemy = (inA ? war.defenders : war.attackers).reduce((s, x) => s + (w.countries[x] && w.countries[x].alive ? (base[x] != null ? base[x] : w.countries[x].mil.personnel) : 0), 0);
+      const lead = war.attackers[0] === c.id || war.defenders[0] === c.id;
+      // 盟國：離敵方主角越近（自己也受威脅）派出越多；遠方的盟國只派遠征軍
+      const foe = w.countries[inA ? war.defenders[0] : war.attackers[0]];
+      const share = lead ? 1 : mp.warAllyShare != null ? Math.max(mp.warAllyShare, foe ? WS.Diplomacy.proximity(w, c, foe) : 0) : 1;
+      need += enemy * (mp.warNeedMult != null ? mp.warNeedMult : Infinity) * share;
+    }
+    return Math.min(own * mp.warMobilization, Math.max(own, need));
+  };
 
   Mil.sides = function (w, war) {
     return [war.attackers.filter((x) => w.countries[x] && w.countries[x].alive), war.defenders.filter((x) => w.countries[x] && w.countries[x].alive)];
@@ -40,13 +67,20 @@
     const U = WS.util, mp = w.params.military;
     let maxIndPc = 0;
     for (const id of ids) { const c = w.countries[id]; maxIndPc = Math.max(maxIndPc, c.econ.sec.ind.Y / U.popTotal(c)); }
+    // 平時兵力：軍事預算養得起的人數（不超過可動員人口）
+    const base = {};
+    for (const id of ids) {
+      const c = w.countries[id];
+      let t = ((c.fiscal.amounts.military || 0) * Mil.personnelShare(c, w)) / Mil.soldierCost(c, w);
+      if (w.rules.states === false) t = Math.min(t, U.popTotal(c) * 0.001);
+      base[id] = Math.min(t, Mil.manpower(c, w));
+    }
     for (const id of ids) {
       const c = w.countries[id], m = c.mil;
       const cost = Mil.soldierCost(c, w);
       const budget = c.fiscal.amounts.military || 0;
-      let target = (budget * 0.6) / cost;
-      if (w.rules.states === false) target = Math.min(target, U.popTotal(c) * 0.001);
-      if (c.flags.atWar) target *= mp.warMobilization;
+      let target = base[id];
+      if (c.flags.atWar) target = Mil.warTarget(w, c, base);
       target = Math.min(target, Mil.manpower(c, w));
       m.personnel += (target - m.personnel) * mp.personnelAdjust;
       m.fundingRatio = budget / Math.max(1e-6, m.personnel * cost);
@@ -192,7 +226,7 @@
     if (outcome === 'defenders') { winner = def[0]; loser = att[0]; }
     if (winner && loser) {
       const W = w.countries[winner], L = w.countries[loser];
-      if (Math.abs(war.score) >= mp.territoryScore && L.regions.length > 1 && outcome === 'attackers') {
+      if (Math.abs(war.score) >= mp.territoryScore && L.regions.length > 1 && outcome === 'attackers' && Mil.borders(w, W, L, war)) {
         const reg = L.regions.filter((r) => !w.regions[r].capital).sort((x, y) => w.regions[x].weight - w.regions[y].weight)[0];
         if (reg) {
           Mil.transferRegion(w, reg, loser, winner);
@@ -220,6 +254,24 @@
       causes: [`戰局分數 ${war.score.toFixed(0)}（正值＝進攻方占優）`, `最後一期兵力比 ${(war.lastRatio || 0.5).toFixed(2)}`],
       effects
     });
+  };
+
+  // 兩國是否接壤（只用首都位置粗估；地區沒有座標）：2026-12 第十一輪試玩「墨西哥割讓南部給加拿大」，中間隔著美國。
+  // 首都夠近（cessionNearKm 內），或兩國之間沒有第三國擋著（第三國的首都不在兩國首都之間）才算接壤。
+  // 同一場戰爭裡的國家不算擋著（盟國讓路、或本身就是交戰國）
+  Mil.borders = function (w, A, B, war) {
+    const mp = w.params.military, D = WS.Diplomacy.distance;
+    if (!mp.cessionNearKm) return true;
+    const ab = D(A, B);
+    if (ab <= mp.cessionNearKm) return true;
+    const inWar = war ? war.attackers.concat(war.defenders) : [];
+    for (const id of WS.util.ids(w)) {
+      if (id === A.id || id === B.id || inWar.includes(id)) continue;
+      const X = w.countries[id];
+      if (X.overlord) continue;   // 殖民地、自治領不算（常和宗主國相隔很遠，資料只有一個點）
+      if (D(A, X) + D(X, B) <= ab * mp.cessionDetour) return false;
+    }
+    return true;
   };
 
   Mil.transferRegion = function (w, regionId, fromId, toId) {
