@@ -18,6 +18,17 @@
     return c.econ.sec.ind.Y * (1 - eff);
   };
 
+  // 污染目標（0–100 的指數）：每人用掉的化石能源（國內生產＋進口）。
+  // 2026-12 第十一輪試玩：原本只算本國開採、又和自己 1911 年的用量比，印度 GDP 10.7 兆污染 0.8、產油的委內瑞拉 23。
+  // 現在看實際用掉多少化石能源、平均到每個人，和同一個參考值比較；在 pollutionMax 附近飽和
+  Env.pollutionTarget = function (c, w, fossilUse) {
+    const p = w.params.environment;
+    const per = fossilUse / Math.max(1e-6, WS.util.popTotal(c));
+    const raw = 20 * per / p.pollutionRefPerCap;
+    const pm = p.pollutionMax || Infinity;
+    return pm < Infinity ? pm * Math.tanh(raw / pm) : raw;
+  };
+
   Env.step = function (w, ids, ctx) {
     const U = WS.util;
     const p = w.params.environment;
@@ -109,10 +120,9 @@
       // 污染
       // 2026-12 自己試玩：原本污染＝本國能源用量÷1911 年用量×20，沒有上限也不看潔淨能源，中國 2030 年污染 7,452，
       // 醫療水準因此從 71 掉到 11。現在只算化石能源，並在 pollutionMax 附近飽和（0–100 的指數）
-      const fossilUse = noFossil ? 0 : domestic * (1 - r.cleanShare);
-      const raw = 20 * fossilUse / Math.max(1e-6, r.energyDemand0);
-      const pm = p.pollutionMax || Infinity;
-      const target = pm < Infinity ? pm * Math.tanh(raw / pm) : raw;
+      // 2026-12 第十一輪：用掉的化石能源＝國內化石能源＋進口能源（進口視為化石能源，和排放的算法一致）
+      const fossilUse = noFossil ? 0 : domestic * (1 - r.cleanShare) + (supplied - domestic);
+      const target = Env.pollutionTarget(c, w, fossilUse);
       r.pollution += (target - r.pollution) * p.pollutionDecay * 12 * dt;
     }
 

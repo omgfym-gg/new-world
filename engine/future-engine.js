@@ -55,7 +55,35 @@
     return s > 0 ? Math.min(0.98, s) : 0;
   };
 
-  Future.isNuke = (c, w) => w.rules.nukes !== false && U().adopt(c, 'nuclear') >= P(w).nukeAdoption && U().adopt(c, 'rocketry') >= P(w).nukeAdoption;
+  // 掌握核能與火箭（普及 ≥ 門檻）＝「有能力」製造並投射核武；真的成為擁核國還要有動機（Future.nukeMotive）
+  Future.nukeCapable = (c, w) => w.rules.nukes !== false && U().adopt(c, 'nuclear') >= P(w).nukeAdoption && U().adopt(c, 'rocketry') >= P(w).nukeAdoption;
+  // 2026-12 第十一輪試玩：原本有能力就自動成為擁核國，2060 年有 19–30 個擁核國，小衝突也常演變成核戰。
+  // 現在擁核國是 future.nukes 名單（每年一月依動機決定加入；戰時已造出原子彈、又有火箭技術的國家直接加入）
+  Future.isNuke = (c, w) => !!c && w.rules.nukes !== false && !!(w.future && w.future.nukes && w.future.nukes.includes(c.id));
+  // 發展核武的動機（只讀，不用亂數）：大國地位、受擁核敵國威脅、戰爭、擴張或安全目標；有擁核盟國保護（核保護傘）時動機較低。
+  // 擁核國越多，國際上的不擴散壓力越大，門檻越高。回傳 { score, need, why: [...] }
+  Future.nukeMotive = function (w, c, ids) {
+    const p = P(w), u = U(), F = w.future;
+    const why = [];
+    let score = 0;
+    const wg = ids.reduce((s, id) => s + w.countries[id].econ.gdp, 0);
+    const share = c.econ.gdp / Math.max(1e-9, wg);
+    if (share >= p.nukeGreatShare / 2) { score += Math.min(2, share / p.nukeGreatShare); why.push(`經濟規模占世界 ${(share * 100).toFixed(1)}%（大國地位）`); }
+    const nukes = (F.nukes || []).filter((x) => x !== c.id && w.countries[x] && w.countries[x].alive);
+    let rival = null, umbrella = null;
+    for (const x of nukes) {
+      const r = u.relation(w, c.id, x);
+      if (!r) continue;
+      if (r.war || r.rel < p.nukeRivalRel) { if (!rival || r.rel < rival.rel) rival = { id: x, rel: r.rel, war: !!r.war }; }
+      if (r.alliance) umbrella = x;
+    }
+    if (rival) { score += 1; why.push(rival.war ? `正在和擁核國${w.countries[rival.id].name}交戰` : `和擁核國${w.countries[rival.id].name}關係很差（${rival.rel.toFixed(0)}）`); }
+    if (c.flags.atWar) { score += 0.5; why.push('正在打仗'); }
+    if (c.goal === 'expand' || c.goal === 'security') { score += 0.5; why.push(c.goal === 'expand' ? '國家目標是擴張' : '國家目標是安全'); }
+    if (umbrella && !rival) { score -= p.nukeUmbrella; why.push(`盟國${w.countries[umbrella].name}擁有核武（核保護傘）`); }
+    const need = 1 + Math.max(0, nukes.length - p.nukeFreeCount) * p.nukeSpreadStep;
+    return { score, need, why };
+  };
 
   // 收成乘數：暖化與核子寒冬（暖化未過門檻、沒有寒冬時為 1）
   Future.harvestParts = function (c, w) {
@@ -136,6 +164,7 @@
     const r = { nuclear: 0, ai: 0, bio: 0, asteroid: p.asteroidChance, climate: 0, detail: {} };
     // 核武：交戰中的擁核國
     const nukes = ids.filter((id) => Future.isNuke(w.countries[id], w));
+    const prim = (war) => [war.attackers[0], war.defenders[0]];
     const calm = (id) => { const c = w.countries[id]; const k = c.divine && c.divine.calm; return k && k.until > w.tick ? k.mult : 1; };
     const pairs = [];
     let none = 1;
@@ -150,7 +179,12 @@
       else if (D.length && war.score > 50) q = p.nukeOneSided;
       if (q > 0) {
         q *= Math.min(...A.concat(D).map(calm));
-        pairs.push({ war: war.id, a: war.attackers[0], d: war.defenders[0], q });
+        // 2026-12 第十一輪：交戰的主角（宣戰國、被攻擊國）都沒有核武，擁核國只是盟國時（代理戰爭），動用核武的機率低很多
+        const direct = prim(war).some((x) => nukes.includes(x));
+        if (!direct) q *= p.nukeProxyMult;
+        // 危機名單寫真正擁核的國家：雙方都有核武時寫雙方，只有一方時寫擁核國與對方的主角
+        const a = A.length ? A[0] : war.attackers[0], d = D.length ? D[0] : war.defenders[0];
+        pairs.push({ war: war.id, a, d, q, direct });
         none *= 1 - q;
       }
     }
@@ -229,10 +263,16 @@
     const nm = (x) => w.countries[x].name;
     const war = top.war ? w.wars.find((x) => x.id === top.war) : null;
     const pct = (q) => (q * 100).toFixed(q < 0.01 ? 2 : 1) + '%';
+    // 2026-12 第十一輪：標題只把真正擁核的國家寫成「擁核國」（原本寫成交戰主角，例如沒有核武的保加利亞與塞爾維亞）
+    const isN = (x) => r.detail.nukes.includes(x);
+    const both = isN(top.a) && isN(top.d);
+    const holders = war ? war.attackers.concat(war.defenders).filter(isN) : [top.a, top.d];
     WS.Events.log(w, ctx, {
-      type: 'future', fk: 'nukewarn', level: 3, crisis: true, countries: [top.a, top.d],
-      title: war ? `核戰危機：擁核國${nm(top.a)}與${nm(top.d)}正在交戰` : `核戰危機：擁核國${nm(top.a)}與${nm(top.d)}關係極度緊張`,
-      causes: [war ? (war.attackers.concat(war.defenders).filter((x) => r.detail.nukes.includes(x)).length > 1 ? `${war.name}：交戰雙方都擁有核武` : `${war.name}：交戰國中有一方擁有核武`) : `兩國關係 ${U().relation(w, top.a, top.d).rel.toFixed(0)}（越低越危險）`,
+      type: 'future', fk: 'nukewarn', level: 3, crisis: true, countries: war ? Array.from(new Set([top.a, top.d].concat(holders))) : [top.a, top.d],
+      title: !war ? `核戰危機：擁核國${nm(top.a)}與${nm(top.d)}關係極度緊張`
+        : both ? `核戰危機：擁核國${nm(top.a)}與${nm(top.d)}正在交戰`
+        : `核戰危機：擁核國${holders.map(nm).join('、')}捲入${war.name}`,
+      causes: [war ? (both ? `${war.name}：交戰雙方都擁有核武` : `${war.name}：交戰國中只有${holders.map(nm).join('、')}擁有核武`) + (top.direct === false ? '（擁核國是盟國，不是交戰的主角）' : '') : `兩國關係 ${U().relation(w, top.a, top.d).rel.toFixed(0)}（越低越危險）`,
         `照目前情勢，明年一月判定時動用核武的機率約 ${pct(r.nuclear)}（警告門檻 ${pct(p.nukeWarnFrom)}）`],
       effects: ['這是警告，還沒有發生核子交火', '可以用神之手「化解核危機」降低動用核武的機率，或先存檔']
     });
@@ -272,9 +312,22 @@
     F.ai.mature = Math.min(p.alignMatureMax, (F.ai.mature || 0) + p.alignMatureRate * maxAdopt(w, ids, 'interp'));
 
     // 擁核國
-    for (const id of r.detail.nukes) if (!F.nukes.includes(id)) {
+    // 有能力（核能＋火箭）而且有動機的國家才發展核武；戰時已經造出原子彈的國家，有火箭技術後直接成為擁核國
+    if (w.rules.nukes !== false) for (const id of ids) {
+      const c = w.countries[id];
+      if (F.nukes.includes(id) || c.overlord || !Future.nukeCapable(c, w)) continue;
+      const hadBomb = !!(c.atom && c.atom.done);
+      const mo = Future.nukeMotive(w, c, ids);
+      if (!hadBomb && mo.score < mo.need) continue;
       F.nukes.push(id);
-      ev({ title: `${w.countries[id].name}成為擁核國`, countries: [id], level: 2, causes: ['掌握核能與火箭技術（可以製造並投射核武）'], effects: [`世界上的擁核國：${F.nukes.filter((x) => w.countries[x] && w.countries[x].alive).length} 個`] });
+      // 兩套核武系統一致：成為擁核國＝擁有原子彈；世界上還沒有人造出原子彈時，這就是「第一個」
+      const first = !w.atomFirst;
+      if (!hadBomb) c.atom = Object.assign(c.atom || {}, { done: true, year: w.year, tick: w.tick, via: 'nuke' });
+      if (first) w.atomFirst = { by: id, year: w.year };
+      const n = F.nukes.filter((x) => w.countries[x] && w.countries[x].alive).length;
+      ev({ title: first ? `${c.name}成為世界上第一個擁核國` : `${c.name}成為擁核國`, countries: [id], level: first ? 3 : 2, crisis: first,
+        causes: ['掌握核能與火箭技術（可以製造並投射核武）'].concat(hadBomb ? [`${c.atom.year} 年戰時已經造出原子彈`] : mo.why.concat([`發展核武的動機 ${mo.score.toFixed(1)}，達到門檻 ${mo.need.toFixed(1)}（擁核國越多，國際不擴散壓力越大，門檻越高）`])),
+        effects: [`世界上的擁核國：${n} 個`] });
     }
 
     // 2. 氣候災害與臨界點

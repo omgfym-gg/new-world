@@ -119,6 +119,14 @@
     return out;
   };
 
+  // 城市化上限：urbanPoorMax ＋（urbanMax − urbanPoorMax）×（人均 GDP ÷ urbanDevRef）^0.5
+  Econ.urbanCap = function (c, w) {
+    const e = w.params.economy;
+    if (e.urbanPoorMax == null) return e.urbanMax;
+    const dev = Math.min(1, Math.max(0, c.econ.gdppc || 0) / e.urbanDevRef);
+    return e.urbanPoorMax + (e.urbanMax - e.urbanPoorMax) * Math.sqrt(dev);
+  };
+
   Econ.calibrate = function (c, w) {
     const U = WS.util, e = w.params.economy;
     const P = U.popTotal(c);
@@ -134,7 +142,7 @@
     const domestic = Math.min(c.res.energyCap, demand0);
     const eb = e.energyImportBase;
     c.res.energyRatio = Math.min(1, (domestic + (demand0 - domestic) * (eb + (1 - eb) * c.econ.openness)) / Math.max(1e-6, demand0));
-    c.res.pollution = 20 * domestic / Math.max(1e-6, demand0);
+    c.res.pollution = WS.Environment.pollutionTarget(c, w, Math.min(1, c.res.energyRatio) * demand0);
     const workers = Econ.workforce(c, w) * (1 - c.demo.unemployment);
     for (const s of SECTORS) {
       const sec = c.econ.sec[s], sp = e.sectors[s];
@@ -223,7 +231,10 @@
       ec.lab.ind = (1 - ec.lab.agri) * indFrac;
       ec.lab.serv = 1 - ec.lab.agri - ec.lab.ind;
       const indShare = ec.sec.ind.Y / Math.max(1e-6, ec.gdp);
-      const du = (e.urbanBase + e.urbanGrowth * indShare + e.urbanRail * U.adopt(c, 'railway') + e.urbanCar * U.adopt(c, 'automobile') - 0.01 * c.res.shortage) * (1 - d.urban / e.urbanMax) * dt;
+      // 2026-12 第十一輪試玩：原本不論貧富都一路往 92% 走，2030 年非洲各國都市化都在 72% 以上。
+      // 現在城市化的上限隨人均 GDP 提高（Economy.urbanCap）；已經超過上限時不再增加
+      const ucap = Math.max(d.urban0 || 0, Econ.urbanCap(c, w));
+      const du = (e.urbanBase + e.urbanGrowth * indShare + e.urbanRail * U.adopt(c, 'railway') + e.urbanCar * U.adopt(c, 'automobile') - 0.01 * c.res.shortage) * Math.max(0, 1 - d.urban / ucap) * dt;
       d.urban = U.clamp(d.urban + du, 0.01, e.urbanMax);
 
       // 制度改革逐步推進：市場化程度與開放度向目標移動，速度取決於行政效率與穩定度

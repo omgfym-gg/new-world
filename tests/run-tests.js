@@ -1062,8 +1062,8 @@ test('未來：暖化量級合理（8 國劇本 2020 年 0.5–1.3°C），未�
   assert.ok(ya.year !== yb.year || ya.by !== yb.by || a.world.invented.genetics.year !== b.world.invented.genetics.year, '不同種子，出現的年份或國家不同');
 });
 test('未來：相同種子 → 同樣的結局與年份；結局後世界停止推進', () => {
-  // 種子 f3：2397 年人類走向星際（2026-12 歷史人物依制度接任後，原本的 f1 在 2409 年才結束）
-  const a = runTo(makeG('f3'), 2450), b = runTo(makeG('f3'), 2450);
+  // 種子 f2：2283 年核子寒冬（2026-12 歷史人物依制度接任後 f1 → f3；第十一輪核嚇阻與核擴散變慢後 → f2）
+  const a = runTo(makeG('f2'), 2450), b = runTo(makeG('f2'), 2450);
   const A = a.world.future.ended, B = b.world.future.ended;
   assert.ok(A, '2450 年前走到結局');
   assert.deepStrictEqual(A, B);
@@ -1074,8 +1074,8 @@ test('未來：相同種子 → 同樣的結局與年份；結局後世界停止
   assert.ok(ev && ev.type === 'ending' && ev.causes.length, '結局寫成事件並附原因');
 });
 test('未來：災難的死亡寫進因果帳；「如果？」可以阻止災難，原世界不變', () => {
-  // 種子 h4：2021 年德法戰爭動用核武（世界線隨機制調整而改變：第九輪 h4 → h26，第十輪 → h3，第十一輪危機中容易開戰後 → h4）
-  const e = runTo(makeG('h4'), 2025);
+  // 種子 h19：1981 年德法核危機升級（世界線隨機制調整而改變：第九輪 h4 → h26，第十輪 → h3，第十一輪危機中容易開戰後 → h4，核嚇阻與核擴散變慢後 → h19）
+  const e = runTo(makeG('h19'), 1983);
   const w = e.world;
   const cat = w.events.find((x) => x.type === 'catastrophe');
   assert.ok(cat, '2025 年前發生一場災難（核危機）');
@@ -1765,7 +1765,7 @@ test('第四輪試玩：年度紀錄不重複一月事件、GDP 有單位、人�
   // 人口高峰每月更新，不會比目前人口低
   const pop = WS.util.ids(w).reduce((s, id) => s + WS.util.popTotal(w.countries[id]), 0);
   assert.ok(w.future.peak.pop >= pop - 1e-9, `高峰 ${w.future.peak.pop} 不低於目前 ${pop}`);
-  assert.strictEqual(WS.util.sgn(-0.04), '0.0'); assert.strictEqual(WS.util.sgn(-0.4), '-0.4'); assert.strictEqual(WS.util.sgn(12.3), '+12.3'); assert.strictEqual(WS.util.sgn(-16), '-16.0');
+  assert.strictEqual(WS.util.sgn(-0.04), '0.0'); assert.strictEqual(WS.util.sgn(-0.4), '−0.4'); assert.strictEqual(WS.util.sgn(12.3), '+12.3'); assert.strictEqual(WS.util.sgn(-16), '−16.0');
   assert.strictEqual(WS.util.fmtGdp(229.6), '2,296 億'); assert.strictEqual(WS.util.fmtPop(435), '4.35 億');
   assert.strictEqual(WS.WhatIf.pctText(0.08), '+0.1%'); assert.strictEqual(WS.WhatIf.pctText(-2.2), '-2.2%'); assert.strictEqual(WS.WhatIf.pctText(-0.01), '0.0%'); assert.strictEqual(WS.WhatIf.pctText(0.01), '0.0%'); assert.strictEqual(WS.WhatIf.pctText(18.04), '+18.0%');
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
@@ -1811,8 +1811,8 @@ test('第六輪複測：「如果？」百分比用顯示值計算、舊存檔�
   assert.strictEqual(WI.shown.pop(51.234), 51.23, '一億以下寫「萬」：5,123 萬＝51.23 百萬');
   const H = WS.History;
   const t = H.displayText('中國人口 435 百萬（+0.4%），GDP 230（-3.1%），政治穩定 45（-0）。');
-  assert.strictEqual(t, '中國人口 4.35 億（+0.4%），GDP 2,300 億（-3.1%），政治穩定 45（0.0）。', t);
-  assert.strictEqual(H.displayText('俄國人口 1.6 億（+0.4%），GDP 230（-3.1%），政治穩定 30（-15）。').slice(-15), '政治穩定 30（-15.0）。', '舊紀錄的整數變化寫成一位小數');
+  assert.strictEqual(t, '中國人口 4.35 億（+0.4%），GDP 2,300 億（−3.1%），政治穩定 45（0.0）。', t);
+  assert.strictEqual(H.displayText('俄國人口 1.6 億（+0.4%），GDP 230（-3.1%），政治穩定 30（-15）。').slice(-15), '政治穩定 30（−15.0）。', '舊紀錄的整數變化寫成一位小數');
   const cur = '中國人口 4.35 億（+0.4%），GDP 2,315 億（+1.2%），政治穩定 45（+3.2）。';
   assert.strictEqual(H.displayText(cur), cur, '新寫法不變');
   const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
@@ -1840,7 +1840,7 @@ test('第七輪複測：視窗 Tab 全由遊戲處理、「如果？」全世界
   // E. 產值與就業分開標示
   assert.ok(/產值（GDP）占比：農業/.test(app) && /是就業人口的比例/.test(app), '產值占比與就業比例分開標示');
   // G. 變化量一律一位小數；「為什麼」視窗的 GDP 用「億」並寫單位
-  assert.strictEqual(U.sgn(-1), '-1.0'); assert.strictEqual(U.sgn(-16), '-16.0'); assert.strictEqual(U.sgn(12.04), '+12.0'); assert.strictEqual(U.sgn(-0.02), '0.0');
+  assert.strictEqual(U.sgn(-1), '−1.0'); assert.strictEqual(U.sgn(-16), '−16.0'); assert.strictEqual(U.sgn(12.04), '+12.0'); assert.strictEqual(U.sgn(-0.02), '0.0');
   assert.ok(/money \? ' 億'/.test(app) && /sv\(r\.total\)/.test(app), '「為什麼」視窗寫單位');
   assert.ok(!/const sv = [^;]*\bsv\(/.test(app), '「為什麼」視窗的數字格式不會呼叫自己');
   // 重新載入不重跳「世界進入工業時代」
@@ -1932,7 +1932,7 @@ test('第八輪複測：「影響最大」和比較表同一個數字、舊事�
   assert.ok(/軍力和科技不是滿分 100 的分數，沒有上限/.test(app) && /無上限/.test(app), '軍力、科技標明沒有上限');
   // 精度：變化量不寫 -0、-0.0、-0.00
   const sg = eval('(' + /const sg = (\(v, d = 1\) => \{[^\n]*\});/.exec(app)[1] + ')');
-  assert.strictEqual(sg(-0.004), '0.0'); assert.strictEqual(sg(-0.2, 0), '0'); assert.strictEqual(sg(-0.001, 2), '0.00'); assert.strictEqual(sg(0.26), '+0.3'); assert.strictEqual(sg(-1.26), '-1.3');
+  assert.strictEqual(sg(-0.004), '0.0'); assert.strictEqual(sg(-0.2, 0), '0'); assert.strictEqual(sg(-0.001, 2), '0.00'); assert.strictEqual(sg(0.26), '+0.3'); assert.strictEqual(sg(-1.26), '−1.3');
   assert.ok(!/sg\(dS, 0\)/.test(app), '穩定度年變化也是一位小數');
 });
 
@@ -2154,6 +2154,59 @@ test('自己試玩第三輪：污染有上限、只算化石能源（醫療水�
   const src = ['engine/technology-engine.js', 'engine/military-engine.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('');
   assert.ok(!/（十億）/.test(src), '因果帳不寫（十億）');
   assert.ok(!/百萬/.test(JSON.stringify(WS.Explain.ANCIENT_METRICS)), '遠古指標名稱不寫百萬');
+});
+
+test('第十一輪上線版試玩：盟國不總動員、擁核要有動機、原子彈只投交戰主角且依威力、核嚇阻、污染看用量、窮國醫療與都市化、割地要接壤、年度紀錄不錯位、負號一致', () => {
+  const U = WS.util;
+  const e = new WS.WorldEngine(); e.create({ mode: 'global', scenario: '1911w', seed: 'r11a' });
+  const w = e.world;
+  // 1. 戰時動員：遠方盟國只派遠征軍，主角動員比盟國多
+  const base = {}; for (const id of U.ids(w)) base[id] = 1;
+  w.wars.push({ id: 'Wt', attackers: ['RUS'], defenders: ['PER', 'CHN'], ended: false, months: 1, casualties: {}, score: 0 });
+  const lead = WS.Military.warTarget(w, w.countries.PER, base), ally = WS.Military.warTarget(w, w.countries.CHN, base);
+  assert.ok(lead > ally, `主角 ${lead}、遠方盟國 ${ally}`);
+  w.wars.pop();
+  assert.ok(WS.Military.personnelShare(w.countries.USA, w) <= 0.6);
+  // 2. 擁核國：有能力不等於擁核；名單決定 isNuke；成為擁核國＝有原子彈
+  WS.Future.ensure(w);
+  assert.ok(!WS.Future.isNuke(w.countries.USA, w));
+  const mo = WS.Future.nukeMotive(w, w.countries.USA, U.ids(w));
+  assert.ok(typeof mo.score === 'number' && mo.need >= 1 && Array.isArray(mo.why));
+  w.future.nukes.push('USA');
+  assert.ok(WS.Future.isNuke(w.countries.USA, w));
+  // 3. 原子彈死亡依炸彈規模：小國有上限、大國不再是人口的 0.3%
+  const chn = w.countries.CHN, srb = w.countries.SRB || w.countries.BEL;
+  const dBig = WS.Events.atomDeaths(w, w.countries.USA, chn), dSmall = WS.Events.atomDeaths(w, w.countries.USA, srb);
+  assert.ok(dBig < U.popTotal(chn) * 0.003 && dBig < 1, '大國 ' + dBig);
+  assert.ok(dSmall <= U.popTotal(srb) * w.params.events.atomDeath + 1e-9);
+  // 4. 核嚇阻：不對擁核國宣戰
+  assert.ok(/nukeDeterrence/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'systems', 'policy-system.js'), 'utf8')));
+  // 5. 污染看每人化石能源用量（含進口）
+  const a = WS.Environment.pollutionTarget(w.countries.IND, w, U.popTotal(w.countries.IND) * 2);
+  const b = WS.Environment.pollutionTarget(w.countries.GBR, w, U.popTotal(w.countries.GBR) * 2);
+  assert.ok(Math.abs(a - b) < 1e-9 && a > 15 && a < 25, '每人用量相同 → 污染相同 ' + a);
+  // 6. 醫療可及性、都市化上限隨人均 GDP
+  const poor = { econ: { gdppc: 1000 } }, rich = { econ: { gdppc: 40000 } };
+  assert.ok(WS.Population.medAccess(poor, w) < WS.Population.medAccess(rich, w) && WS.Population.medAccess(rich, w) === 1);
+  assert.ok(WS.Economy.urbanCap(poor, w) < 0.5 && Math.abs(WS.Economy.urbanCap(rich, w) - w.params.economy.urbanMax) < 1e-9);
+  // 7. 割地要接壤：墨西哥和加拿大中間隔著美國
+  assert.ok(!WS.Military.borders(w, w.countries.CAN, w.countries.MEX, { attackers: ['CAN'], defenders: ['MEX'] }));
+  assert.ok(WS.Military.borders(w, w.countries.USA, w.countries.MEX, { attackers: ['USA'], defenders: ['MEX'] }));
+  // 8. 年度紀錄：一月發生的事記在新的一年（先結算上一年，再模擬一月）
+  const g = makeG('r11b');
+  while (!(g.world.year === 1914 && g.world.month === 12)) g.step();
+  const before = U.popTotal(g.world.countries.CHN);
+  const orig = WS.Divine.step;
+  WS.Divine.step = function (w2) { if (w2.month === 1) { const c = w2.countries.CHN; for (const k of ['c0', 'c1', 'c2', 'c3']) c.pop[k] *= 0.5; } };
+  try { g.step(); } finally { WS.Divine.step = orig; }
+  const s = g.world.series, i = s.labels.indexOf(1915);
+  assert.ok(Math.abs(s.c.CHN.pop[i] - before) / before < 0.01, '1915 年初的紀錄是一月變化之前的人口');
+  const cat = { id: 'Ex', y: 1915, m: 1, level: 3, type: 'catastrophe', title: '小行星撞擊地球', countries: [] };
+  g.world.events.push(cat);
+  const lines = []; WS.History.eventLines(g.world, 1915, 'CHN', lines);
+  assert.ok(lines.some((l) => /小行星/.test(l)), '全球災難寫進每一國的年度紀錄');
+  // 9. 負號
+  assert.strictEqual(U.sgn(-0.4), '−0.4'); assert.strictEqual(U.f2(-0.06), '−0.06'); assert.strictEqual(U.f2(-0.001), '0.00'); assert.strictEqual(U.sgnPop(-1), '−100 萬');
 });
 
 // ---------- 輸出 ----------

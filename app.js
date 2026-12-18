@@ -293,11 +293,11 @@
     return label.indexOf(c.name) === 0 ? label : c.name + sep + label;
   };
   // 小數兩位，四捨五入後是 0 時不寫成「-0.00」
-  const fix2 = (v) => { const t = v.toFixed(2); return /^-0\.00$/.test(t) ? '0.00' : t; };
+  const fix2 = U.f2;
   // 評分一律兩位小數（第九輪：0.46 與 0.3、1 混排）
   const f2 = (v) => (typeof v === 'number' ? fix2(v) : esc(v));
   // 變化量：四捨五入後是 0 的寫「0」「0.0」，不寫 -0、+0.0（第八輪：-0.0%、-0／年、-0.00 混在一起）
-  const sg = (v, d = 1) => { const t = v.toFixed(d); return /^-?0(\.0+)?$/.test(t) ? t.replace('-', '') : (v > 0 ? '+' : '') + t; };
+  const sg = (v, d = 1) => { const t = v.toFixed(d); return /^-?0(\.0+)?$/.test(t) ? t.replace('-', '') : (v > 0 ? '+' : '') + t.replace(/^-/, '−'); };
   // 幾個比例一起顯示時（農業／工業／服務），四捨五入後加起來剛好 100%（U.pct100）
   const pct100 = U.pct100;
   const cls = (v) => (v > 0 ? 'good' : v < 0 ? 'bad' : '');
@@ -1132,7 +1132,7 @@
       </div>
       ${canAct ? `<div class="card"><h3>${c.controller === 'player' ? '你的政策（完全控制）' : '玩家介入'}</h3>
         <p class="dim">系統依目前問題對每個政策評分。政策仍須通過引擎檢查（制度、財政、世界規則、冷卻時間）。</p>
-        ${ev.list.map((p) => `<div class="policy"><div>${esc(p.name)} <span class="num dim">評分 ${p.score.toFixed(2)}</span><small>${esc(WS.Policies.defs[p.id].desc)}${p.feasible !== true ? '・<span class="bad">' + esc(p.feasible) + '</span>' : ''}</small></div>
+        ${ev.list.map((p) => `<div class="policy"><div>${esc(p.name)} <span class="num dim">評分 ${f2(p.score)}</span><small>${esc(WS.Policies.defs[p.id].desc)}${p.feasible !== true ? '・<span class="bad">' + esc(p.feasible) + '</span>' : ''}</small></div>
           <button class="btn small" data-act="policy" data-c="${id}" data-p="${p.id}" ${p.feasible !== true ? 'disabled' : ''}>執行</button></div>`).join('')}
       </div>` : ''}`;
   }

@@ -4036,6 +4036,22 @@
     "世界第一次看到原子彈的後果：之後各國動用原子彈會更有顧忌": "The world sees the effects of an atomic bomb for the first time: countries will be more reluctant to use them from now on",
     "城市人口": "Urban population",
     "科研投入每年約 {0}": "Research spending about {0} per year",
-    "{0}支付賠款約 {1}": "{0} pays about {1} in reparations"
+    "{0}支付賠款約 {1}": "{0} pays about {1} in reparations",
+    "經濟規模占世界 {0}%（大國地位）": "Economy is {0}% of the world (great-power status)",
+    "正在和擁核國{0}交戰": "At war with nuclear power {0}",
+    "和擁核國{0}關係很差（{1}）": "Very poor relations with nuclear power {0} ({1})",
+    "國家目標是安全": "National goal is security",
+    "盟國{0}擁有核武（核保護傘）": "Ally {0} has nuclear weapons (nuclear umbrella)",
+    "核戰危機：擁核國{0}捲入{1}": "Nuclear crisis: nuclear power {0} drawn into the {1}",
+    "{0}：交戰國中只有{1}擁有核武": "{0}: only {1} among the belligerents has nuclear weapons",
+    "（擁核國是盟國，不是交戰的主角）": " (the nuclear power is an ally, not a main belligerent)",
+    "{0}成為世界上第一個擁核國": "{0} becomes the world's first nuclear power",
+    "{0} 年戰時已經造出原子彈": "Already built an atomic bomb during the war in {0}",
+    "發展核武的動機 {0}，達到門檻 {1}（擁核國越多，國際不擴散壓力越大，門檻越高）": "Motive to build nuclear weapons {0}, reaching the threshold {1} (the more nuclear powers, the stronger the non-proliferation pressure and the higher the threshold)",
+    "原子彈造好至少 {0} 個月": "Atomic bomb completed at least {0} months ago",
+    "和勢均力敵的對手（軍力至少我方的 {0}%）打了 {1} 個月以上": "Fighting an evenly matched opponent (military at least {0}% of ours) for over {1} months",
+    "敵方的交戰主角沒有原子彈（{0}）": "The main enemy belligerent has no atomic bomb ({0})",
+    "敵方的交戰主角沒有原子彈": "The main enemy belligerent has no atomic bomb",
+    "{0}約 {1}人死亡（一座城市被摧毀，人口的 {2}%；威力依{3}的核能技術而定）": "About {1} people killed in {0} (one city destroyed, {2}% of the population; the yield depends on {3}'s nuclear technology)"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

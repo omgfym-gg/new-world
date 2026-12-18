@@ -55,6 +55,9 @@
       w.month++;
       if (w.month > 12) { w.month = 1; w.year++; }
       w.tick++;
+      // 14–15. 每年一月：先結算上一年（年度數列、因果帳、歷史敘述），再開始新一年的模擬。
+      // 2026-12 第十一輪試玩：原本在一月的模擬之後才結算，2024 年 1 月的小行星撞擊被算進「2023 年」的人口變化，兩年的紀錄都沒提到小行星
+      if (w.month === 1) WS.History.finalizeYear(w, ctx);
       // 神之手：恢復神力、結束到期的干預（不使用亂數）
       WS.Divine.step(w, ids, ctx);
       // 「如果？」平行世界：在這個月改變世界規則（例如「如果這時地球上沒有石油」）
@@ -87,7 +90,6 @@
       w.rngState = ctx.rng.s;
       // 14. 保存紀錄、15. 歷史敘述（每年一月結算上一年）
       if (w.month === 1) {
-        WS.History.finalizeYear(w, ctx);
         if ((w.year - w.startYear) % 5 === 0) {
           this.snapshots.push({ year: w.year, month: w.month, tick: w.tick, json: JSON.stringify(w) });
           if (this.snapshots.length > 60) this.snapshots.splice(1, 1);

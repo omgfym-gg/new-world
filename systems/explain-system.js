@@ -172,7 +172,7 @@
       const d = dcs[dcs.length - 1];
       qs.push({
         q: `${c.name}最近為什麼選擇「${d.name}」？`,
-        a: `${d.y} 年 ${d.m} 月，國家判斷最重要的問題是：${d.problems.map(([n, v]) => `${n}（${v}）`).join('、') || '無明顯問題'}。在可行方案中「${d.name}」評分最高（${d.score}），其他候選：${d.alternatives.map(([n, s]) => `${n} ${s}`).join('、') || '無'}。` +
+        a: `${d.y} 年 ${d.m} 月，國家判斷最重要的問題是：${d.problems.map(([n, v]) => `${n}（${v}）`).join('、') || '無明顯問題'}。在可行方案中「${d.name}」評分最高（${typeof d.score === 'number' ? WS.util.f2(d.score) : d.score}），其他候選：${d.alternatives.map(([n, s]) => `${n} ${typeof s === 'number' ? WS.util.f2(s) : s}`).join('、') || '無'}。` +
           (d.rejected && d.rejected.length ? `被排除的方案：${d.rejected.map(([n, why]) => `${n}（${why}）`).join('、')}。` : '')
       });
     }
