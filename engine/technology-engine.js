@@ -142,6 +142,8 @@
           });
         }
       }
+      // 剛完成的研究不再列在「研究中」（三測：剛完成的科技仍顯示「研究中（100%）」，看起來像在重新研究）
+      c.research.current = c.research.current.filter((t) => !(c.tech[t] && c.tech[t].progress >= WS.Data.techs[t].cost));
       // 普及
       const eduF = Math.sqrt(Math.max(1, c.demo.edu) / 60);
       const capF = 0.6 + Math.min(1, c.econ.sec.ind.Y / Math.max(1e-6, c.econ.gdp) * 2.5);

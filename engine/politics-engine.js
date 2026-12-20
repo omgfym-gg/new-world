@@ -108,8 +108,16 @@
 
       // ---- 腐敗、行政、地方勢力、軍隊忠誠 ----
       const planned = WS.Economy.isPlanned(c, w) || w.rules.currency === false;
-      let dCorr = (50 - pol.admin) * 0.02 + pp.corruptionDrift * (planned ? 1.5 : 1) - (regime.family === 'democracy' ? 0.5 : 0);
-      if ((c.flags.anticorruptionUntil || 0) > w.tick) dCorr -= 3;
+      // 腐敗的變化寫進因果帳（三測：「沒有貨幣」讓腐敗上升，但沒有原因可以追查）
+      const corrParts = {
+        '行政效率': (50 - pol.admin) * 0.02,
+        '權力自然累積': pp.corruptionDrift,
+        [WS.Economy.isPlanned(c, w) ? '計畫經濟：分配機構掌握權力' : '世界規則：沒有貨幣（負責分配的機構掌握權力）']: planned ? pp.corruptionDrift * 0.5 : 0,
+        '民主監督': regime.family === 'democracy' ? -0.5 : 0,
+        '政策：反腐整頓': (c.flags.anticorruptionUntil || 0) > w.tick ? -3 : 0
+      };
+      let dCorr = 0;
+      for (const k in corrParts) if (corrParts[k]) { dCorr += corrParts[k]; U.cause(c, 'corruption', k, corrParts[k] * dt); }
       pol.corruption = U.clamp(pol.corruption + dCorr * dt, 0, 100);
 
       let techAdmin = 0;

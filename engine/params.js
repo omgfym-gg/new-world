@@ -247,6 +247,13 @@
         care: { welfare: 0.5, agri_invest: 0.3, food_import: 0.3, education: 0.2, raise_tax: -0.3 }
       },
       cooldownMonths: 24,
+      // 三測（示意值）：先救命。危機程度（糧食短缺、政治不穩、社會衝突取最嚴重的一項，0–1）越高，
+      // 科研、教育、經濟成長這類長期效果的評分打折越多，糧食、穩定、衝突的評分加重越多
+      crisisFocus: 0.7,
+      crisisBoost: 0.5,
+      crisisNoteFrom: 0.6,            // 危機程度超過這個值時，決策紀錄寫出救命政策為什麼沒有選
+      emergencyPolicies: ['welfare', 'food_import', 'agri_invest'],
+      emergencyCooldown: 12,          // 救命政策的冷卻時間（月）；其他政策 cooldownMonths
       warPowerRatio: 1.3,
       warRelation: -40,
       warMinStability: 35,            // 穩定度低於這個值無力發動戰爭
@@ -476,7 +483,7 @@
       crowdDisease: 0.0025,           // 農業人口密度高時的額外死亡（家畜與群聚疾病）
       famineDeath: 0.35,              // 糧食安全每低於 1 的 1%，死亡率增加 0.35%
       famineBirth: 2.0,               // 糧食不足時出生率依此次方下降
-      farmShift: 0.004,               // 農耕回報高於採集時，每年轉為農民的比例（乘上回報差）
+      farmShift: 0.008,               // 三測：0.004 → 0.008（農耕擴散太慢：肥沃月彎發明作物後 3,700 年務農才過半）               // 農耕回報高於採集時，每年轉為農民的比例（乘上回報差）
       urbanAdjust: 0.02,              // 城市人口每年朝可支持的上限調整的速度
       cityPop: 0.015,                 // 一座城市約 15,000 人以上（一座「城市」代表一群城鎮）
       cityKeep: 0.7,                  // 城市人口降到門檻的這個比例以下才廢棄（避免剛好在門檻上反覆建城、廢棄；第九輪：城市壽命 10–20 年）
@@ -486,7 +493,8 @@
       urbanBase: 0.006,               // 有記帳後，可支持的城市人口比例（另加科技與政體）
       bandSize: 30, villageSize: 250, // 顯示用：遊獵群、村落的平均人數
       migrate: 0.0008,                // 農民向尚未務農的鄰近地區遷移的比例（每年）
-      seedCarry: 0.35                 // 移民帶去的作物知識（相當於研究成本的比例）
+      seedCarry: 0.35,                // 移民帶去的作物知識（相當於研究成本的比例）
+      techCarry: 0.02                 // 三測（示意值）：移民也帶去家鄉已普及的其他技術（陶器、儲糧、畜牧、金屬…）；每年增加的研究進度＝成本 × 此值 × 連結程度
     },
     tech: {
       researchBase: 2.0,              // 研究點數 = 此值 × √人口 × (1 + 城市比例加成) × 交流（每個可研究的科技各自累積）
@@ -494,7 +502,7 @@
       diffusion: 0.0035,              // 鄰近地區已普及的科技，每年經交流傳入的比例（乘上交流程度）
       adoptRate: 0.012,               // 新科技每年普及的速度
       luckMin: 0.5, luckMax: 1.6,         // 每個地區發明每項科技的難度倍數（隨機；讓發明年代每次不同）
-      cropAdopt: 0.0015,              // 作物馴化的普及很慢（野生到完全馴化約上千年）
+      cropAdopt: 0.003,               // 作物馴化的普及很慢（野生到完全馴化約上千年；三測 0.0015 → 0.003）
       knownAt: 0.5                    // 普及度超過此值，才算可以往下研究、傳給鄰居
     },
     exchange: { base: 10, settled: 15, urban: 150, urbanMax: 15, polity: 4, adjust: 0.05, aid: 0.25, seaNeedsSailing: 0.25, far: 0.005, farSail: 0.04 },

@@ -71,13 +71,13 @@
     cut_tax: {
       name: '減稅', desc: '降低稅率，刺激經濟與支持度。',
       effects: { growth: 0.3, stability: 0.2 }, costs: { fiscal: 0.5 },
-      feasible: (c) => c.fiscal.debt / c.econ.gdp < 0.5 && c.fiscal.taxRate > 0.03 ? true : '債務過高',
+      feasible: (c, w) => (w.rules.currency === false || c.fiscal.debt / c.econ.gdp < 0.5) && c.fiscal.taxRate > 0.03 ? true : c.fiscal.taxRate <= 0.03 ? '稅率已低' : '債務過高',
       apply(c) { c.fiscal.taxRate -= 0.015; c.pol.support += 3; return ['稅率 −1.5%', '民眾支持 +3']; }
     },
     austerity: {
       name: '財政緊縮', desc: '降低可容忍的赤字。',
       effects: { fiscal: 0.9 }, costs: { growth: 0.2, stability: 0.2 },
-      feasible: (c) => c.fiscal.deficitTol > -0.05 ? true : '已緊縮',
+      feasible: (c, w) => w.rules.currency === false ? '沒有貨幣時沒有赤字可以緊縮（政府只能使用當期撥用的產出）' : c.fiscal.deficitTol > -0.05 ? true : '已緊縮',
       apply(c) { c.fiscal.deficitTol -= 0.08; c.pol.support -= 3; return ['赤字容忍度 −8%', '民眾支持 −3']; }
     },
     anticorruption: {
@@ -257,7 +257,8 @@
     if (ok !== true) return { ok: false, reason: ok };
     const d = P.defs[id];
     const effects = d.apply(c, w, ctx) || [];
-    c.cooldown[id] = w.tick + w.params.agents.cooldownMonths;
+    const ap = w.params.agents;
+    c.cooldown[id] = w.tick + ((ap.emergencyPolicies || []).includes(id) ? ap.emergencyCooldown : ap.cooldownMonths);
     for (const k of ['stability', 'legitimacy', 'support', 'conflict', 'corruption', 'localPower', 'admin', 'armyLoyalty'])
       c.pol[k] = U().clamp(c.pol[k], 0, 100);
     return { ok: true, effects, by };

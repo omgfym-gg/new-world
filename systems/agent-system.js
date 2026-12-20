@@ -60,12 +60,19 @@
   Agents.evaluate = function (c, w) {
     const probs = Agents.problems(c, w);
     const bias = Agents.goalBias[c.goal] || {};
+    const ap = w.params.agents;
+    // 先救命：糧食短缺、政局崩潰、社會衝突嚴重時，長期投資（科研、教育、成長）的評分打折，民生與穩定的評分加重
+    // （三測：糧食與穩定壓力都滿了，國家還在選科研、教育）。係數 params.agents.crisisFocus／crisisBoost（示意值）
+    const crisis = Agents.crisis(probs);
     const out = [];
     for (const id in WS.Policies.defs) {
       const d = WS.Policies.defs[id];
       const feas = WS.Policies.check(c, w, id);
       let score = 0;
-      for (const p in d.effects) score += (probs[p] || 0) * d.effects[p] * (bias[p] || 1);
+      for (const p in d.effects) {
+        const k = Agents.LONG_TERM.includes(p) ? 1 - (ap.crisisFocus || 0) * crisis : Agents.SURVIVAL.includes(p) ? 1 + (ap.crisisBoost || 0) * crisis : 1;
+        score += (probs[p] || 0) * d.effects[p] * (bias[p] || 1) * k;
+      }
       for (const k in d.costs) {
         const weight = k === 'fiscal' ? 0.3 + probs.fiscal : k === 'stability' ? 0.3 + probs.stability : k === 'legitimacy' ? 0.3 + probs.legitimacy : k === 'conflict' ? 0.2 + probs.conflict : 0.25;
         score -= d.costs[k] * weight;
@@ -77,7 +84,23 @@
       out.push({ id, name: d.name, score, feasible: feas, lean });
     }
     out.sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
-    return { probs, list: out };
+    return { probs, list: out, crisis };
+  };
+  Agents.SURVIVAL = ['food', 'stability', 'conflict'];
+  Agents.LONG_TERM = ['tech', 'education', 'growth'];
+  // 危機程度 0–1：糧食短缺、政治不穩、社會衝突三者中最嚴重的一項
+  Agents.crisis = (probs) => Math.max(probs.food || 0, probs.stability || 0, probs.conflict || 0);
+  // 危機時，救命政策（主要效果是糧食、穩定、衝突的政策）目前的狀態：為什麼沒有被選上（冷卻中、制度不允許……）
+  Agents.survivalStatus = function (c, w, ev, chosen) {
+    const out = [];
+    for (const x of ev.list) {
+      if (x.id === chosen) continue;
+      const d = WS.Policies.defs[x.id];
+      const main = Object.entries(d.effects).sort((a, b) => b[1] - a[1])[0];
+      if (!main || !Agents.SURVIVAL.includes(main[0])) continue;
+      if (x.feasible !== true) out.push(`「${x.name}」${x.feasible}`);
+    }
+    return out;
   };
 
   Agents.TRAIT_NAMES = { reform: '改革傾向', aggr: '冒險傾向', care: '重視民生' };
@@ -123,6 +146,11 @@
         alternatives: top.slice(1, 4).map((x) => [x.name, +x.score.toFixed(2)]),
         rejected: ev.list.filter((x) => x.feasible !== true && x.score > (best ? best.score : 0)).slice(0, 2).map((x) => [x.name, x.feasible])
       };
+      // 危機中：寫出救命政策為什麼這次沒有選（例如兩年前已提高福利預算、還在冷卻），玩家不會以為國家不管死活
+      if (ev.crisis >= (ap.crisisNoteFrom || 0.6)) {
+        const st = Agents.survivalStatus(c, w, ev, best && best.score >= ap.minScore ? best.id : null);
+        if (st.length) rec.crisis = st.slice(0, 3);
+      }
       if (!best || best.score < ap.minScore) {
         rec.policy = null; rec.name = '維持現行政策'; rec.score = best ? +best.score.toFixed(2) : 0;
         // 為什麼不採取行動：最好的可行方案評分不到門檻；評分更高的方案目前無法執行（冷卻中、財政不足、制度不允許……）

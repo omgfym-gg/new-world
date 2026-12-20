@@ -2209,6 +2209,48 @@ test('第十一輪上線版試玩：盟國不總動員、擁核要有動機、�
   assert.strictEqual(U.sgn(-0.4), '−0.4'); assert.strictEqual(U.f2(-0.06), '−0.06'); assert.strictEqual(U.f2(-0.001), '0.00'); assert.strictEqual(U.sgnPop(-1), '−100 萬');
 });
 
+test('三測：無貨幣不寫美元與國債且後果有原因、危機時先救命、遠古農耕擴散與移民帶技術、發明順序、剛完成的科技不算研究中、沒發生的事件原因不反過來、規則按鈕與畫面一致', () => {
+  const fs = require('fs'), path = require('path');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  // 1. 沒有貨幣：GDP 的變化寫出「世界規則：沒有貨幣」，腐敗也有原因
+  const e = make({ scenario: '1911', seed: 's3a', mode: 'global' });
+  e.advance(3, { stopOnMajor: false });
+  e.changeRule('capitalism', false); e.changeRule('currency', false);
+  e.advance(2, { stopOnMajor: false });
+  const c = e.w.countries.GBR;
+  const g = c.causes.cur.gdp || {};
+  assert.ok(Object.values(g).some((f) => Object.keys(f.sub).some((k) => /世界規則：沒有貨幣/.test(k))), 'GDP 因果帳有「世界規則：沒有貨幣」');
+  assert.ok(c.causes.cur.corruption && Object.keys(c.causes.cur.corruption).some((k) => /沒有貨幣|計畫經濟/.test(k)), '腐敗有原因');
+  assert.ok(/noMoneyEcon/.test(app) && /公共撥用比例/.test(app) && /每人產出/.test(app), '沒有貨幣時改寫經濟卡片');
+  assert.notStrictEqual(WS.Policies.check(c, e.w, 'austerity'), true, '沒有貨幣不能財政緊縮');
+  // 2. 危機時先救命：糧食短缺＋政局崩潰時，民生救濟、農業投資評分高於科研、教育
+  const e2 = make({ scenario: '1911', seed: 's3b', mode: 'global' });
+  const k = e2.w.countries.CHN; k.goal = 'tech';
+  k.res.shortage = 0.3; k.pol.stability = 5; k.pol.conflict = 85; k.cooldown = {};
+  const ev = WS.Agents.evaluate(k, e2.w);
+  const sc = (id) => ev.list.find((x) => x.id === id).score;
+  assert.ok(ev.crisis === 1, '危機程度 1');
+  assert.ok(sc('welfare') > sc('research') && sc('agri_invest') > sc('research') && sc('welfare') > sc('education'), `救濟 ${sc('welfare')} 科研 ${sc('research')} 教育 ${sc('education')}`);
+  WS.Policies.execute(k, e2.w, 'welfare', { rng: new WS.RNG(1), major: [] }, 'ai');
+  assert.strictEqual(k.cooldown.welfare - e2.w.tick, e2.w.params.agents.emergencyCooldown, '救命政策冷卻較短');
+  // 3. 遠古：肥沃月彎在西元前 5000 年務農過半；移民帶去其他技術；草原不引進航海、中美洲沒有犁
+  const a = make({ scenario: 'bc10000', seed: 's3c', mode: 'global' });
+  while (a.w.year < -5000) a.advance(1, { stopOnMajor: false });
+  assert.ok(WS.Ancient.farmShare(a.w.ancient.regions.FER) > 0.5, '肥沃月彎務農 ' + WS.Ancient.farmShare(a.w.ancient.regions.FER));
+  const T = WS.Data.ancientTechs;
+  assert.ok(!T.sailing.adoptOnly(a.w.ancient.regions.STE) && !T.plough.adoptOnly(a.w.ancient.regions.MES) && !T.wheel.adoptOnly(a.w.ancient.regions.MES));
+  assert.ok(a.w.events.some((x) => x.type === 'tech' && (x.causes || []).some((y) => /的移民帶來「/.test(y))), '移民帶去作物以外的技術');
+  // 4. 剛完成的科技不再列在研究中
+  const e3 = make({ scenario: '1911w', seed: 's3d', mode: 'global' });
+  for (let i = 0; i < 30; i++) { e3.advance(12, { stopOnMajor: false }); for (const id of WS.util.ids(e3.w)) { const cc = e3.w.countries[id]; for (const t of cc.research.current) assert.ok(!(cc.tech[t].progress >= WS.Data.techs[t].cost), cc.name + ' ' + t); } }
+  // 5. 歷史事件沒有發生：原因只寫沒成立的條件；條件都成立時寫「沒有觸發」
+  for (const x of e3.w.events.filter((y) => y.type === 'historical-missed')) assert.ok(x.causes.every((y) => !y.startsWith('✔')), x.title + JSON.stringify(x.causes));
+  // 6. 規則按鈕：沒有設定值時以預設值顯示；選「沿用現實」時開始後也用現實規則；換一句話重新轉換會拿掉上一句的規則
+  assert.ok(/\(rules\[k\] \?\? d\.default\) === v/.test(app) && /effRules\(s\)/.test(app) && /S\.nlApplied/.test(app));
+  // 7. 嵌在 itch 的手機不顯示遊戲自己的全螢幕鍵（避免 itch 把遊戲藏起來）
+  assert.ok(/embeddedTouch/.test(app));
+});
+
 // ---------- 輸出 ----------
 Promise.all(pending).then(() => {
   let fail = 0;
