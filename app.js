@@ -438,7 +438,10 @@
   // ======================= 全螢幕 =======================
   // 遊戲自己的全螢幕按鈕（嵌在 itch.io 等網頁裡時，平台的全螢幕按鈕失效也能用）；瀏覽器不支援時不顯示
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
-  const fsOk = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  // 嵌在別的網站（itch.io）裡、又是觸控手機時不顯示：itch 在手機上自己把遊戲放大成全螢幕，
+  // 遊戲裡再按一次全螢幕／離開全螢幕會讓 itch 以為玩家離開全螢幕，把遊戲藏起來只剩「Restore game」（三測 P0）
+  const embeddedTouch = (() => { try { return window.top !== window.self && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { return true; } })();
+  const fsOk = () => !embeddedTouch && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   function fsBtn(cls) {
     if (!fsOk()) return '';
     return `<button class="${cls}" data-act="fullscreen">${FS_SVG}<span>${fsEl() ? '離開全螢幕' : '全螢幕'}</span></button>`;
@@ -610,7 +613,7 @@
     const one = ([k, d]) => {
       const opts = d.type === 'bool' ? [[true, d.on], [false, d.off]] : d.choices.map(([v, l]) => [v, l]);
       return `<div class="field"><label>${esc(d.category)}・${esc(d.name)}</label>
-        <div class="seg">${opts.map(([v, l]) => `<button data-act="${act}" data-k="${k}" data-v="${esc(JSON.stringify(v))}" class="${rules[k] === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>`;
+        <div class="seg">${opts.map(([v, l]) => `<button data-act="${act}" data-k="${k}" data-v="${esc(JSON.stringify(v))}" class="${(rules[k] ?? d.default) === v ? 'on' : ''}" aria-pressed="${(rules[k] ?? d.default) === v}">${esc(l)}</button>`).join('')}</div></div>`;
     };
     const all = Object.entries(WS.Data.rules);
     const more = all.filter(([k]) => !CORE_RULES.includes(k));
@@ -620,12 +623,16 @@
       `<details class="more-rules" ${open ? 'open' : ''}><summary data-act="more-rules"><span>更多世界規則：石油、壽命、宗教、語言、生育、核武…</span>${changed ? ` <b class="gold">已改 ${changed} 項</b>` : ''}</summary>${more.map(one).join('')}</details>`;
   }
 
+  // 規則選項有沒有顯示；沒顯示（選了「沿用現實」「真實歷史」）時一律用現實的規則
+  // （三測：先改了規則再按「沿用現實」，按鈕顯示沿用現實，開始後卻仍是改過的規則）
+  const rulesShown = (s) => s.depth !== 'simple' || (s.mode === 'country' ? s.origin === 'custom' : s.civil === 'custom' || s.ruleMode === 'modify');
+  const effRules = (s) => (rulesShown(s) ? s.rules : RULE_DEFAULTS);
   function renderSetup() {
     const s = S.setup;
     const sc = WS.Data.scenarios[s.scenario];
     const country = s.mode === 'country';
-    const showRules = s.depth !== 'simple' || (country ? s.origin === 'custom' : s.civil === 'custom' || s.ruleMode === 'modify');
-    const conflicts = WS.Rules.conflicts(s.rules);
+    const showRules = rulesShown(s);
+    const conflicts = showRules ? WS.Rules.conflicts(s.rules) : [];
     const summary = buildSummary(s);
     app.innerHTML = `
       <div class="setup">
@@ -682,7 +689,7 @@
       out.push(`文明方向：${{ natural: '自然發展', tech: '科技優先（各國以科技為目標）', peace: '和平優先（各國以和平合作為目標）', sharing: '資源共享（開啟全球糧食與能源共享）' }[s.direction]}`);
       out.push(`玩家介入：${{ none: '不介入', occasional: '偶爾干預，世界重大事件時暫停', full: '全面控制，可隨時修改世界規則' }[s.intervention]}`);
     }
-    const changed = Object.keys(s.rules).filter((k) => s.rules[k] !== RULE_DEFAULTS[k]);
+    const changed = Object.keys(effRules(s)).filter((k) => effRules(s)[k] !== RULE_DEFAULTS[k]);
     if (!changed.length) out.push('世界規則：沿用現實');
     for (const k of changed) {
       out.push(`<b>${esc(WS.Data.rules[k].name)}：${esc(WS.Rules.describe(k, s.rules[k]))}</b>`);
@@ -934,7 +941,7 @@
         <div class="hud-tag tl"><i class="live">即時</i><b>${w.year}</b>.${String(w.month).padStart(2, '0')}<span>世界線：${esc(w.branch.name)}</span></div>
         <div class="hud-tag tr">人口<b class="num">${fPop(pop)}</b></div>
         <div class="hud-tag bl">戰爭<b class="num ${wars ? 'bad' : ''}">${wars}</b>同盟<b class="num">${allies}</b></div>
-        <div class="hud-tag br">GDP<b class="num">${fGdp(gdp)}</b></div>
+        <div class="hud-tag br">${noMoney(w) ? '產出' : 'GDP'}<b class="num">${fGdp(gdp)}</b></div>
       </div>
       <div class="legend"><span><i style="background:#38bdf8"></i>同盟</span><span><i style="background:#f87171"></i>戰爭</span><span><i style="background:#34d399"></i>貿易</span><span><i style="background:#ffd68c"></i>夜晚城市燈光</span><span><i style="background:#c48c3c"></i>饑荒</span></div><p class="dim" style="margin:4px 0 0">拖曳可轉動・點國家看當地生活・點地球上的標籤看原因，戰區標籤可開戰場畫面</p></div>`;
   }
@@ -969,6 +976,8 @@
     return Math.abs(v) >= 1000 ? comma(v) : v.toFixed(v < 10 ? 1 : 0);
   }
   const METRIC_UNIT = { pop: 'pop', gdp: 'gdp', gdppc: 'usd' };
+  // 沒有貨幣的世界：圖表名稱不寫「美元」（三測）
+  const metricLabel = (w, m) => (w.rules.currency === false ? { gdp: '產出（替代估值，億）', gdppc: '每人產出（替代估值）' }[m] : null) || WS.History.LABELS[m];
   function chart(labels, series, opts = {}) {
     const Wd = 640, H = opts.h || 220, pl = opts.unit ? 62 : 44, pr = 10, pt = 10, pb = 24;
     const all = series.flatMap((s) => s.data.filter((v) => v != null));
@@ -1015,10 +1024,11 @@
           <span class="tag ${c.controller === 'player' ? 'gold' : ''}">${c.controller === 'player' ? '玩家控制' : '自主運作'}</span></div>
         <div class="kpis">
           ${kpi('人口', fPop(U.popTotal(c)), dP != null ? U.sgnPop(dP) + '／年' : null, 'population', id)}
-          ${kpi('GDP' + (w.rules.currency === false ? '（替代估值）' : ''), fGdp(c.econ.gdp), dG != null ? sg((dG / (c.econ.gdp - dG)) * 100) + '%／年' : null, 'gdp', id)}
+          ${kpi(noMoney(w) ? '產出（替代估值）' : 'GDP', fGdp(c.econ.gdp), dG != null ? sg(c.econ.growth * 100) + '%／年' : null, 'gdp', id)}
           ${kpi('政治穩定', c.pol.stability.toFixed(0), dS != null ? sg(dS) + '／年' : null, 'stability', id)}
           ${kpi('糧食庫存', c.res.foodStock.toFixed(1) + ' 月', c.res.shortage > 0 ? '短缺 ' + (c.res.shortage * 100).toFixed(0) + '%' : null, 'food', id)}
         </div>
+        ${nowNote(w)}
         ${last ? `<p class="dim" style="margin:10px 0 0">最近決策（${last.y}.${last.m}）：<b style="color:var(--text)">${esc(last.name)}</b>${last.problems.length ? '・因為 ' + last.problems.map((p) => esc(p[0])).join('、') : ''}</p>` : ''}
       </div>`;
     } else {
@@ -1029,10 +1039,11 @@
       const sw = w.series.world, n = sw.pop.length;
       head = (w.origin && w.origin.fromAncient ? `<div class="card"><h3>承接遠古</h3><p class="dim">這個世界從西元前 10,000 年的遠古世界線（種子「${esc(w.origin.ancientSeed)}」）演進而來，${w.origin.year} 年轉入近代引擎。當時的 ${w.origin.countries.length} 個政治實體成為近代國家，最大的是${w.origin.countries.slice().sort((a, b) => b.pop - a.pop).slice(0, 5).map((c) => esc(c.name)).join('、')}。</p></div>` : '') + `<div class="card"><h3>全球文明狀態</h3><div class="kpis">
         ${kpi('世界人口（模擬範圍）', fPop(pop), n > 1 ? sg(((sw.pop[n - 1] - sw.pop[n - 2]) / sw.pop[n - 2]) * 100) + '%／年' : null)}
-        ${kpi('世界 GDP' + (w.rules.currency === false ? '（替代估值）' : ''), fGdp(gdp), n > 1 ? sg(((sw.gdp[n - 1] - sw.gdp[n - 2]) / sw.gdp[n - 2]) * 100) + '%／年' : null)}
+        ${kpi(noMoney(w) ? '世界產出（替代估值）' : '世界 GDP', fGdp(gdp), (() => { const g12 = ids.reduce((s2, id) => s2 + (w.countries[id].econ.gdpHist[0] ?? w.countries[id].econ.gdp), 0); return n > 1 && g12 > 0 ? sg((gdp / g12 - 1) * 100) + '%／年' : null; })())}
         ${kpi('政治實體', ids.length + ' 個', null)}
         ${kpi('戰爭／國際組織', wars + '／' + orgs, null)}
       </div>
+      ${nowNote(w)}
       <div class="row" style="margin-top:10px">${Object.keys(w.rules).map((k) => `<span class="tag ${w.rules[k] !== RULE_DEFAULTS[k] ? 'gold' : ''}">${esc(WS.Data.rules[k].name)}：${esc(WS.Rules.describe(k, w.rules[k]))}</span>`).join('')}</div></div>`;
     }
     // 全球模式只列重要事件（領導人更替、各國政策等收進年度摘要）
@@ -1064,7 +1075,7 @@
     const c = w.countries[id];
     const adv = w.difficulty === 'advanced';
     const pol = c.pol;
-    const techNow = (c.research.current || []).map((t) => `${WS.Data.techs[t].name}（${WS.Data.techStages[WS.Technology.stage(c, w, t) ?? 0]}，${Math.min(100, (c.tech[t].progress / WS.Data.techs[t].cost) * 100).toFixed(0)}%）`);
+    const techNow = (c.research.current || []).filter((t) => !(c.tech[t] && c.tech[t].progress >= WS.Data.techs[t].cost)).map((t) => `${WS.Data.techs[t].name}（${WS.Data.techStages[WS.Technology.stage(c, w, t) ?? 0]}，${Math.min(100, (c.tech[t].progress / WS.Data.techs[t].cost) * 100).toFixed(0)}%）`);
     const adopted = Object.entries(c.tech).filter(([t, s]) => s.progress >= WS.Data.techs[t].cost).sort((a, b) => b[1].adoption - a[1].adoption);
     const rels = ids.filter((o) => o !== id).map((o) => [o, U.relation(w, id, o)]).sort((a, b) => a[1].rel - b[1].rel);
     const canAct = c.controller === 'player' || (w.intervention !== 'none' && id === w.focus && w.mode === 'country');
@@ -1080,20 +1091,21 @@
       <div class="grid g2">
         <div class="card"><h3>政治</h3>
           ${meter('政治穩定', pol.stability, 'stability', id)}${meter('政府合法性', pol.legitimacy, 'legitimacy', id)}${meter('民眾支持', pol.support)}
-          ${meter('社會衝突', pol.conflict, 'conflict', id)}${meter('行政效率', pol.admin)}${meter('腐敗程度', pol.corruption)}
+          ${meter('社會衝突', pol.conflict, 'conflict', id)}${meter('行政效率', pol.admin)}${meter('腐敗程度', pol.corruption, 'corruption', id)}
           ${meter('地方勢力', pol.localPower)}${meter('軍隊忠誠', pol.armyLoyalty)}${meter('貧富差距', pol.inequality)}
         </div>
-        <div class="card"><h3>經濟${w.rules.currency === false ? '（無貨幣：替代估值）' : ''}</h3>
+        ${noMoney(w) ? noMoneyEcon(w, c, id, adv) : `<div class="card"><h3>經濟</h3>
           <div class="kpis">
             ${kpi('GDP', fGdp(c.econ.gdp), null, 'gdp', id)}
             ${kpi('人均 GDP', Math.round(c.econ.gdppc).toLocaleString('en-US') + ' 美元', null)}
             ${kpi('年成長', (c.econ.growth * 100).toFixed(1) + '%', null)}
             ${kpi('國債／GDP', (debtR * 100).toFixed(0) + '%', null, 'debt', id)}
           </div>
-          <p class="dim"><span>${(([a, b, d]) => `產值（GDP）占比：農業 ${a}%・工業 ${b}%・服務 ${d}%`)(pct100([c.econ.sec.agri.Y, c.econ.sec.ind.Y, c.econ.sec.serv.Y]))}</span>・
+          ${nowNote(w)}
+      <p class="dim"><span>${(([a, b, d]) => `產值（GDP）占比：農業 ${a}%・工業 ${b}%・服務 ${d}%`)(pct100([c.econ.sec.agri.Y, c.econ.sec.ind.Y, c.econ.sec.serv.Y]))}</span>・
             通膨 ${(c.econ.inflation * 100).toFixed(1)}%・失業 ${(c.demo.unemployment * 100).toFixed(1)}%・稅率 ${(c.fiscal.taxRate * 100).toFixed(1)}%</p>
           ${adv ? budgetTable(c) : ''}
-        </div>
+        </div>`}
         <div class="card"><h3>人口與社會</h3>
           <div class="kpis">${kpi('人口', fPop(U.popTotal(c)), null, 'population', id)}${kpi('城市化', (c.demo.urban * 100).toFixed(0) + '%', null)}
             ${kpi('教育', c.demo.edu.toFixed(0), null, 'education', id)}${kpi('醫療', (c.demo.health * 100).toFixed(0), null, 'health', id)}</div>
@@ -1126,7 +1138,8 @@
         <p class="dim">每三個月決策一次。右邊的數字是選中方案的評分（問題越嚴重、政策越對症，分數越高；低於 ${w.params.agents.minScore} 就不採取行動）。</p>
         ${(() => { const gs = decisionGroups(c.decisions).reverse(); const row = (g) => { const d = g.last; return `<div class="policy"><div><b>${g.n > 1 ? `${g.first.y}.${g.first.m}–${d.y}.${d.m}` : `${d.y}.${d.m}`}　${esc(d.name)}${g.n > 1 ? `<span class="dim" style="margin-inline-start:4px">（連續 ${g.n} 次）</span>` : ''}</b>
           <small>問題：${d.problems.map((p) => esc(p[0]) + ' ' + f2(p[1])).join('、') || '無明顯問題'}${d.alternatives.length ? '｜其他候選：' + d.alternatives.map((a) => esc(a[0]) + ' ' + f2(a[1])).join('、') : ''}</small>
-          ${d.policy === null ? `<small class="why-lines">為什麼沒有行動：${(d.why ? d.why : (d.rejected && d.rejected.length ? d.rejected.map((r) => `「${r[0]}」無法執行：${r[1]}`) : [`評分最高的方案未達門檻 ${w.params.agents.minScore}`])).map((x) => `<span class="cl">${esc(x)}</span>`).join('')}</small>` : ''}</div><span class="num dim">${typeof d.score === 'number' ? f2(d.score) : d.score}</span></div>`; };
+          ${d.policy === null ? `<small class="why-lines">為什麼沒有行動：${(d.why ? d.why : (d.rejected && d.rejected.length ? d.rejected.map((r) => `「${r[0]}」無法執行：${r[1]}`) : [`評分最高的方案未達門檻 ${w.params.agents.minScore}`])).map((x) => `<span class="cl">${esc(x)}</span>`).join('')}</small>` : ''}
+          ${d.crisis ? `<small class="why-lines">危機中，救命的政策這次沒有選：${d.crisis.map((x) => `<span class="cl">${esc(x)}</span>`).join('')}</small>` : ''}</div><span class="num dim">${typeof d.score === 'number' ? f2(d.score) : d.score}</span></div>`; };
           // 先列最近 6 列，更早的收在「顯示更早的紀錄」裡（第十一輪：只看得到 6 條，以為被截斷）
           return gs.slice(0, 6).map(row).join('') + (gs.length > 6 ? `<details class="more"><summary>顯示更早的 ${gs.length - 6} 列紀錄（只保留最近 40 次決策）</summary>${gs.slice(6).map(row).join('')}</details>` : ''); })()}
       </div>
@@ -1147,6 +1160,37 @@
     }
     return out;
   }
+  // 沒有貨幣的世界（三測：仍顯示 GDP 美元、國債、通膨、失業、稅率）：
+  // 產出只是替代估值（不寫美元）；沒有國債、通膨、稅；就業改寫成勞動分配；並列出這條規則實際改了哪些公式，每一項都可以追查原因
+  const noMoney = (w) => w.rules.currency === false;
+  // 三測（GDP 2,256／2,358／2,350 億對不上）：總覽與國家頁是「現在這個月」的數字，歷史紀錄、圖表、「為什麼」是每年年底結算的數字。
+  // 不是一月時寫清楚，玩家才知道為什麼差一點；「／年」是和 12 個月前相比
+  function nowNote(w) {
+    if (w.month === 1) return '';
+    return `<p class="dim now-note">${noMoney(w) ? `這裡的人口與產出是 ${w.year} 年 ${w.month} 月的現況（產出旁的「／年」是和 12 個月前相比）；歷史紀錄、圖表與「為什麼」用每年年底結算的數字，所以會差一點。` : `這裡的人口與 GDP 是 ${w.year} 年 ${w.month} 月的現況（GDP 旁的「／年」是和 12 個月前相比）；歷史紀錄、圖表與「為什麼」用每年年底結算的數字，所以會差一點。`}</p>`;
+  }
+  function noMoneyEcon(w, c, id, adv) {
+    const e = w.params.economy;
+    const pc = Math.round(c.econ.gdppc).toLocaleString('en-US');
+    return `<div class="card"><h3>經濟（沒有貨幣）</h3>
+      <div class="kpis">
+        ${kpi('產出（替代估值）', fGdp(c.econ.gdp), null, 'gdp', id)}
+        ${kpi('每人產出（替代估值）', pc, null)}
+        ${kpi('年成長', (c.econ.growth * 100).toFixed(1) + '%', null)}
+        ${kpi('公共撥用比例', (c.fiscal.taxRate * 100).toFixed(1) + '%', null)}
+      </div>
+      <p class="dim"><span>${(([a, b, d]) => `產出占比：農業 ${a}%・工業 ${b}%・服務 ${d}%`)(pct100([c.econ.sec.agri.Y, c.econ.sec.ind.Y, c.econ.sec.serv.Y]))}</span>・<span>沒有分配到工作的勞動力 ${(c.demo.unemployment * 100).toFixed(1)}%</span></p>
+      <p class="dim">沒有貨幣，所以沒有價格、通貨膨脹、國債與利息。產出是把各種實物產出用同一把尺折算的「替代估值」，只用來和其他國家、其他年份比較，不是錢。政府只能使用當期撥用的產出（公共撥用比例），不能借貸。</p>
+      <details class="qa"><summary>「沒有貨幣」實際改變了什麼</summary><ul class="list-plain">
+        <li>工業與服務業的生產誘因下降：生產效率乘上 ${e.noCurrencyEfficiency}（「為什麼」裡寫成「世界規則：沒有貨幣」）</li>
+        <li>國際貿易改成以物易物：各國貿易目標乘上 0.7</li>
+        <li>糧食改成配給：缺糧造成的死亡減少三成</li>
+        <li>負責分配的機構掌握權力：腐敗每年多增加一些（「為什麼」裡寫成「世界規則：沒有貨幣」）</li>
+        <li>貧富差距目標降低 10</li>
+      </ul></details>
+      ${adv ? budgetTable(c) : ''}
+    </div>`;
+  }
   function budgetTable(c) {
     const b = c.fiscal.budget, a = c.fiscal.amounts;
     const names = { military: '軍事', education: '教育', research: '科研', welfare: '福利', infrastructure: '建設', admin: '行政' };
@@ -1163,7 +1207,7 @@
     const tensions = Object.values(w.relations).filter((r) => w.countries[r.a].alive && w.countries[r.b].alive).sort((a, b) => a.rel - b.rel).slice(0, 6);
     return `
       <div class="card"><h3>各國現況</h3><div class="table-wrap"><table>
-        <tr><th>國家・制度</th><th>人口</th><th>GDP</th><th>人均 GDP<small class="sub">美元</small></th><th>穩定<small class="sub">0–100</small></th><th>軍力<small class="sub">無上限</small></th><th>科技<small class="sub">無上限</small></th></tr>
+        <tr><th>國家・制度</th><th>人口</th><th>${noMoney(w) ? '產出<small class="sub">替代估值</small>' : 'GDP'}</th><th>${noMoney(w) ? '每人產出<small class="sub">替代估值</small>' : '人均 GDP<small class="sub">美元</small>'}</th><th>穩定<small class="sub">0–100</small></th><th>軍力<small class="sub">無上限</small></th><th>科技<small class="sub">無上限</small></th></tr>
         ${ids.map((id) => { const c = w.countries[id]; return `<tr class="click" data-act="open-country" data-id="${id}"><td><span style="color:${ink(c.color)}">●</span> ${esc(c.name)}<small class="sub">${esc(U.regime(w, c.regime).name)}</small></td>
           <td class="num">${fPop(U.popTotal(c))}</td><td class="num">${fGdp(c.econ.gdp)}</td><td class="num">${Math.round(c.econ.gdppc).toLocaleString('en-US')}</td><td class="num">${c.pol.stability.toFixed(0)}</td>
           <td class="num">${c.mil.power.toFixed(0)}</td><td class="num">${WS.Technology.score(c).toFixed(0)}</td></tr>`; }).join('')}
@@ -1207,8 +1251,8 @@
     });
     return `
       <div class="card"><h3>歷史數據</h3>
-        <select data-act="chart-metric" style="margin-bottom:8px">${WS.History.METRICS.map((m) => `<option value="${m}" ${m === metric ? 'selected' : ''}>${WS.History.LABELS[m]}</option>`).join('')}</select>
-        ${chart(w.series.labels, series, { label: WS.History.LABELS[metric], unit: METRIC_UNIT[metric] })}
+        <select data-act="chart-metric" style="margin-bottom:8px">${WS.History.METRICS.filter((m) => !(noMoney(w) && m === 'debtRatio')).map((m) => `<option value="${m}" ${m === metric ? 'selected' : ''}>${metricLabel(w, m)}</option>`).join('')}</select>
+        ${chart(w.series.labels, series, { label: metricLabel(w, metric), unit: METRIC_UNIT[metric] })}
         ${S.compare ? `<p class="dim">虛線＝比較世界線「${esc(S.compare.name)}」<button class="link" data-act="compare-clear">取消比較</button></p>` : ''}
       </div>
       <div class="card"><h3>平行世界</h3>
@@ -1398,9 +1442,14 @@
     const chartHtml = cid && w.series.c[cid] && alt.series.c[cid] ? chart(w.series.labels, [
       { name: '原世界', color: w.countries[cid].color, bold: true, data: w.series.c[cid][metric] },
       { name: '平行世界', color: '#fbbf24', dash: true, bold: true, data: alignSeries(w.series.labels, alt.series.labels, alt.series.c[cid][metric]) }
-    ], { h: 180, label: WS.History.LABELS[metric], unit: METRIC_UNIT[metric] }) : '';
+    ], { h: 180, label: metricLabel(w, metric), unit: METRIC_UNIT[metric] }) : '';
     // 和重點摘要同一種排序：GDP 或人口百分比差距大的在前（制度改變的國家也列出）
-    const others = R.rows.filter((r) => r.id !== R.focus && (r.mag == null || r.mag >= 1 || r.regimeChanged)).slice(0, 6);
+    // 先列差距最大的 6 國，其餘收在「顯示其他 n 國」裡（三測：報告只列 6 國，看起來被截斷）
+    const othersAll = R.rows.filter((r) => r.id !== R.focus && (r.mag == null || r.mag >= 1 || r.regimeChanged));
+    const others = othersAll.slice(0, 6), othersMore = othersAll.slice(6);
+    const otherRow = (r) => r.orig && r.alt
+      ? `<tr><td>${esc(r.name)}</td><td class="num ${cls(r.alt.gdp - r.orig.gdp)}">${pct(r.orig.gdp, r.alt.gdp, 'gdp')}</td><td class="num ${cls(r.alt.pop - r.orig.pop)}">${pct(r.orig.pop, r.alt.pop, 'pop')}</td><td>${r.orig.regime === r.alt.regime ? esc(r.orig.regime) : `<span class="gold">${esc(r.orig.regime)} → ${esc(r.alt.regime)}</span>`}</td></tr>`
+      : `<tr><td>${esc(r.name)}</td><td colspan="3" class="gold">${r.alt ? '只存在於平行世界' : '只存在於原世界'}</td></tr>`;
     const reason = R.reasons[cid];
     // 因果帳的單位：GDP 用「億」（引擎內部是十億），人口用「萬」，穩定度是點數；同一項一律同一種精度
     const units = { gdp: (v) => { const x = Math.round(v * 10) + 0; return (x > 0 ? '+' : '') + x.toLocaleString('en-US') + ' 億'; }, population: (v) => U.sgnPop(v), stability: (v) => U.sgn(v) };
@@ -1412,7 +1461,8 @@
         ${c.why && c.why.length ? `<div class="dim">${c.kind === 'gone' ? '原世界的原因' : '原因'}：${c.why.map(esc).join('；')}</div>` : ''}
         ${c.compare && c.compare.length ? `<div class="dim">事後年度紀錄：${c.compare.map(esc).join('；')}</div>` : ''}
       </li>${i < R.chain.length - 1 ? '<li class="wi-arrow" aria-hidden="true">↓</li>' : ''}`).join('');
-    const evList = (list) => list.slice(0, 30).map((e) => `<li><span class="dim">${e.y}.${String(e.m).padStart(2, '0')}</span> ${esc(e.title)}</li>`).join('') || '<li class="dim">沒有</li>';
+    // 事件清單全部列出（三測：原本只列前 30 件、沒有說明）；太長時最多 300 件並寫出總數
+    const evList = (list) => list.slice(0, 300).map((e) => `<li><span class="dim">${e.y}.${String(e.m).padStart(2, '0')}</span> ${esc(e.title)}</li>`).join('') + (list.length > 300 ? `<li class="dim">只列出最早的 300 件（共 ${list.length} 件）</li>` : '') || '<li class="dim">沒有</li>';
     openModal(`<h2>平行世界：${esc(R.label)}</h2>
       <p class="dim">分岔於 ${R.y} 年 ${R.m} 月。${R.years > 1 ? `從 ${esc(R.from)} 重跑 ${R.years} 年到 ${R.now.y} 年 ${R.now.m} 月，只有這一件事不同，其他全部由引擎計算。` : `從 ${esc(R.from)} 重跑到 ${R.now.y} 年 ${R.now.m} 月（不到兩年），只有這一件事不同，其他全部由引擎計算。`}</p>
       ${wiExtNote(R, false)}
@@ -1433,9 +1483,7 @@
       <ul class="events wi-chain">${chain}</ul>
       ${R.onlyOrig.length + R.onlyAlt.length > R.chain.length - 1 ? '<p class="dim">只列出最早的幾步，完整清單在下方。</p>' : ''}
       ${why ? `<h3 class="wi-h">為什麼${esc(fc ? fc.name : '')}差這麼多（因果帳，分岔後累計）</h3><ul class="list-plain">${why}</ul>` : ''}
-      ${others.length ? `<h3 class="wi-h">其他國家的差異</h3><p class="dim">依 GDP 或人口差距（取百分比較大的一項）由大到小排列。</p><div class="table-wrap"><table><tr><th>國家</th><th>GDP</th><th>人口</th><th>制度（原→平行）</th></tr>${others.map((r) => r.orig && r.alt
-        ? `<tr><td>${esc(r.name)}</td><td class="num ${cls(r.alt.gdp - r.orig.gdp)}">${pct(r.orig.gdp, r.alt.gdp, 'gdp')}</td><td class="num ${cls(r.alt.pop - r.orig.pop)}">${pct(r.orig.pop, r.alt.pop, 'pop')}</td><td>${r.orig.regime === r.alt.regime ? esc(r.orig.regime) : `<span class="gold">${esc(r.orig.regime)} → ${esc(r.alt.regime)}</span>`}</td></tr>`
-        : `<tr><td>${esc(r.name)}</td><td colspan="3" class="gold">${r.alt ? '只存在於平行世界' : '只存在於原世界'}</td></tr>`).join('')}</table></div>` : ''}
+      ${others.length ? `<h3 class="wi-h">其他國家的差異</h3><p class="dim">依 GDP 或人口差距（取百分比較大的一項）由大到小排列。</p><div class="table-wrap"><table><tr><th>國家</th><th>GDP</th><th>人口</th><th>制度（原→平行）</th></tr>${others.map(otherRow).join('')}</table></div>${othersMore.length ? `<details class="qa"><summary>顯示其他 ${othersMore.length} 國</summary><div class="table-wrap"><table><tr><th>國家</th><th>GDP</th><th>人口</th><th>制度（原→平行）</th></tr>${othersMore.map(otherRow).join('')}</table></div></details>` : ''}` : ''}
       <details class="qa"><summary>只在原世界發生（${R.onlyOrig.length}）</summary><ul class="list-plain">${evList(R.onlyOrig)}</ul></details>
       <details class="qa"><summary>只在平行世界發生（${R.onlyAlt.length}）</summary><ul class="list-plain">${evList(R.onlyAlt)}</ul></details>
       ${R.failed.length ? `<p class="dim">你原本的 ${R.failed.length} 項決策在平行世界無法執行：${R.failed.map((f) => `${f.y}.${f.m} ${esc(f.text)}（${esc(f.reason)}）`).join('；')}</p>` : ''}
@@ -2107,7 +2155,7 @@
     return `<div class="card life-card"><h3>此刻的生活 <span class="dim" style="font-weight:400;font-size:12px">${esc(d.place)}・${esc(d.when)}</span></h3>
       <div class="wc-wrap life-wrap" id="life-slot"></div>
       <ul class="life-list">${d.items.map(([ic, tx]) => `<li><span class="ic">${ic}</span>${esc(tx)}</li>`).join('')}</ul>
-      ${d.modern ? '<p class="dim" style="margin:4px 0 0;font-size:12px">務農、工廠、服務業的百分比是就業人口的比例；「經濟」裡的農業、工業、服務是產值（GDP）的比例，兩者不同。</p>' : ''}
+      ${d.modern ? `<p class="dim" style="margin:4px 0 0;font-size:12px">${noMoney(W()) ? '務農、工廠、服務業的百分比是勞動人口的比例；「經濟」裡的農業、工業、服務是產出的比例，兩者不同。' : '務農、工廠、服務業的百分比是就業人口的比例；「經濟」裡的農業、工業、服務是產值（GDP）的比例，兩者不同。'}</p>` : ''}
       <p class="dim" style="margin:4px 0 0;font-size:12px">依模擬數據畫的動畫，不是真實影像：田、城市、獵人的多寡跟著人口比例變，工具跟著已普及的科技變。</p></div>`;
   }
   function mountLife() {
@@ -2485,7 +2533,7 @@
   // ======================= 動作 =======================
   function startWorld(setup) {
     const s = setup;
-    const rules = Object.assign({}, s.rules);
+    const rules = Object.assign({}, effRules(s));
     engine.create({
       mode: s.mode, difficulty: s.depth, focus: s.focus, scenario: s.scenario, intervention: s.intervention,
       // 種子留空＝每局都是新的世界（種子仍記錄在世界裡，「如果？」與存檔照樣可重跑）
@@ -2669,6 +2717,9 @@
           src = S.nlExample && S.nlExample.shown === S.nl.trim() ? S.nlExample.src : S.nl;
         }
         S.nlResult = WS.Rules.parseNL(src);
+        // 換一句話重新轉換時，先拿掉上一句套用、之後沒有手動改過的規則（三測：上一句的規則留著，畫面上「辨識到的規則」卻只列新的這句）
+        for (const k in S.nlApplied || {}) if (S.setup.rules[k] === S.nlApplied[k] && !(k in S.nlResult.set)) S.setup.rules[k] = RULE_DEFAULTS[k];
+        S.nlApplied = Object.assign({}, S.nlResult.set);
         Object.assign(S.setup.rules, S.nlResult.set);
         if (S.nlResult.direction) S.setup.direction = S.nlResult.direction;
         if (Object.keys(S.nlResult.set).length) { S.setup.civil = 'custom'; S.setup.ruleMode = 'modify'; }

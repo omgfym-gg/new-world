@@ -6,7 +6,7 @@
 
   Explain.METRIC_NAMES = {
     population: '人口', gdp: 'GDP', stability: '政治穩定度', legitimacy: '政府合法性', conflict: '社會衝突',
-    debt: '國債', food: '糧食庫存（月）', education: '教育水準', health: '醫療水準', research: '科研進度', energy: '能源供應'
+    debt: '國債', food: '糧食庫存（月）', education: '教育水準', health: '醫療水準', research: '科研進度', energy: '能源供應', corruption: '腐敗程度'
   };
   // 遠古時代（地區）的指標
   Explain.ANCIENT_METRICS = {
@@ -58,7 +58,7 @@
       sub: Object.entries(o.sub).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
     })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
     const total = factors.reduce((s, f) => s + f.v, 0);
-    return { metric, name: (anc ? Explain.ANCIENT_METRICS[metric] : Explain.METRIC_NAMES[metric]) || metric, label, total, factors };
+    return { metric, name: (anc ? Explain.ANCIENT_METRICS[metric] : !anc && metric === 'gdp' && w.rules.currency === false ? '產出（替代估值）' : Explain.METRIC_NAMES[metric]) || metric, label, total, factors };
   };
 
   const sign = (v, d = 1) => { const t = v.toFixed(d); return /^-?0(\.0+)?$/.test(t) ? t.replace('-', '') : (v > 0 ? '+' : '') + t; };
@@ -95,7 +95,9 @@
         q: `為什麼${c.name}的經濟${ch >= 0 ? '成長' : '衰退'}？`,
         a: `${m.label}，${c.name} GDP 由 ${U.fmtGdp(g0)} 變為 ${U.fmtGdp(g1)}（${sign(ch)}%，變動 ${sign(tot, 0)} 億）。按部門看：${sectors}。` +
           `按原因看，影響最大的是${top.map(([k, v]) => `「${k}」（${sign(v * 10, 0)} 億）`).join('、')}。` +
-          (wars.length ? `期間受到戰爭影響：${wars.slice(0, 3).join('；')}。` : ''),
+          (wars.length ? `期間受到戰爭影響：${wars.slice(0, 3).join('；')}。` : '') +
+          // 三測：這裡是年底結算的數字，總覽頁是這個月的現況；不是一月時寫出現況，玩家才知道兩個數字為什麼不同
+          (w.month !== 1 ? `（以上是 ${w.series.labels[n - 1] - 1} 年底結算的數字；${w.year} 年 ${w.month} 月的現況是 ${U.fmtGdp(c.econ.gdp)}。）` : ''),
         metric: 'gdp', scope: span
       });
     }

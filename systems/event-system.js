@@ -326,7 +326,7 @@
         Events.log(w, ctx, {
           type: 'newcountry', title: `新國家成立：${nc.name}`, countries: [nc.id, c.id], level: 3, parent: ev.id, major: c.id === w.focus,
           text: `「${rn}」脫離${c.name}，成為獨立政治實體。`, causes: ['地方勢力長期坐大', '中央政府無力控制'],
-          effects: [`人口約 ${U().fmt(U().popTotal(nc))} 百萬人移轉至新國家`]
+          effects: [`約 ${U().fmtPop(U().popTotal(nc))}人移轉至新國家`]
         });
         return [`${rn}脫離${c.name}`];
       }
@@ -342,7 +342,7 @@
       check: (w, c) => {
         const ec = w.params.economy, stress = (c.flags.debtStress || 0) >= (ec.debtStressMonths || Infinity);
         return cond([[w.rules.currency !== false, '存在貨幣與國債'], [c.fiscal.debt / c.econ.gdp > 1.5 || stress,
-          stress ? `利息連續 ${c.flags.debtStress} 個月超過稅收的 ${Math.round(ec.debtStressShare * 100)}%（每年利息 ${c.fiscal.interest.toFixed(2)}、稅收 ${c.fiscal.revenue.toFixed(2)}），政府幾乎沒有錢做其他事` : `國債／GDP ${(c.fiscal.debt / c.econ.gdp * 100).toFixed(0)}% > 150%`]]);
+          stress ? `利息連續 ${c.flags.debtStress} 個月超過稅收的 ${Math.round(ec.debtStressShare * 100)}%（每年利息 ${U().fmtGdp(c.fiscal.interest)}、稅收 ${U().fmtGdp(c.fiscal.revenue)}），政府幾乎沒有錢做其他事` : `國債／GDP ${(c.fiscal.debt / c.econ.gdp * 100).toFixed(0)}% > 150%`]]);
       },
       prob: 0.05,
       apply(w, c) {
@@ -684,7 +684,16 @@
             const ev = Events.log(w, ctx, { type: 'historical', defId: def.id, title: def.name, countries: [id], level: 3, major: id === w.focus || def.id === 'sarajevo', causes: chk.reasons.concat(forced ? ['平行世界設定：玩家強制讓這件事發生（之後的影響仍由引擎計算）'] : []), trigger: forced ? '玩家的「如果」設定強制發生' : '歷史時點到達且條件成立', parent: forced ? ov.eventId : undefined });
             ev.effects = def.apply(w, c, ctx, ev) || [];
           } else {
-            Events.log(w, ctx, { type: 'historical-missed', defId: def.id, title: `歷史事件「${def.name}」沒有發生`, countries: [id], level: 2, causes: chk.reasons, trigger: chk.ok ? '條件成立但機率未觸發' : '前置條件改變' });
+            // 「沒有發生」的原因只寫真正讓它沒發生的條件（✘）；成立的條件（✔）只是當時的背景，放在說明裡
+            // （三測：原因欄列出一排 ✔，看起來像是因為條件成立才沒有發生，因果反了）
+            const fail = chk.reasons.filter((x) => x.startsWith('✘'));
+            const held = chk.reasons.filter((x) => !x.startsWith('✘'));
+            Events.log(w, ctx, {
+              type: 'historical-missed', defId: def.id, title: `歷史事件「${def.name}」沒有發生`, countries: [id], level: 2,
+              causes: chk.ok ? [`條件都成立，但這個月沒有觸發（觸發機率 ${Math.round(def.prob * 100)}%）`] : fail,
+              text: held.length ? (chk.ok ? '當時成立的條件：' : '其他已經成立的條件：') + held.map((x) => x.replace(/^✔ /, '')).join('；') : undefined,
+              trigger: chk.ok ? '條件成立但機率未觸發' : '前置條件改變'
+            });
           }
           continue;
         }

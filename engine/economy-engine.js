@@ -257,6 +257,11 @@
           [s === 'agri' ? (WS.Divine && WS.Divine.harvestMult(c, w) < 1 ? '收成與氣候（含神之手旱災）' : '收成與氣候') : '能源供應']: Math.log(o.R / sec.R),
           '政治穩定與制度': Math.log(o.I / sec.I)
         };
+        // 世界規則「沒有貨幣」造成的生產誘因下降從制度項分出來，寫明原因（三測：後果沒有歸因說明）
+        const ruleM = w.rules.currency === false && s !== 'agri' ? e.noCurrencyEfficiency : 1;
+        const ruleD = Math.log(ruleM / (sec.ruleM || 1));
+        if (ruleD) { terms[ruleD < 0 ? '世界規則：沒有貨幣（生產誘因下降）' : '世界規則：恢復貨幣（生產誘因回升）'] = ruleD; terms['政治穩定與制度'] -= ruleD; }
+        if (ruleM !== 1) sec.ruleM = ruleM; else delete sec.ruleM;
         const gA = Math.log(sec.A / (sec.Aprev || sec.A)), gTot = tfp.know + tfp.catch;
         if (gA && gTot > 0) { terms['知識累積'] = gA * tfp.know / gTot; terms['追趕先進國家'] = gA * tfp.catch / gTot; }
         let tot = 0;

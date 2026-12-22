@@ -515,6 +515,17 @@
         u.cause(r, 'population', '遷移', -m, '農民移往' + t.name); u.cause(t, 'population', '遷移', m, '農民從' + r.name + '移入');
         const st = t.tech.crop_domestication || (t.tech.crop_domestication = { p: 0, done: false, a: 0 });
         st.p += pp.seedCarry * crop.cost * c;
+        // 三測：移民不只帶去作物，也帶去家鄉已普及的其他技術（陶器、儲糧、畜牧、金屬…）；前置科技與地理條件仍要符合
+        if (pp.techCarry) {
+          for (const k of Object.keys(r.tech)) {
+            if (k === 'crop_domestication' || !A.knows(w, r, k) || A.invented(t, k)) continue;
+            const d = TECH()[k];
+            if (!A.reqOk(w, t, d) || (d.adoptOnly && !d.adoptOnly(t))) continue;
+            const s2 = t.tech[k] || (t.tech[k] = { p: 0, done: false, a: 0 });
+            s2.p += pp.techCarry * d.cost * c * dt;
+            if (s2.p >= d.cost) A.invent(w, t, d, '隨移民傳入', ctx, [`${r.name}的移民帶來「${d.name}」`]);
+          }
+        }
         if (!t.flags.farmersFrom) {
           t.flags.farmersFrom = r.id;
           WS.Events.log(w, ctx, { type: 'migration', title: `${r.name}的農民移居${t.name}`, countries: [t.id, r.id], level: 2, causes: [`${r.name}農地人口壓力 ${(pressure * 100).toFixed(0)}%、糧食安全 ${(r.fs * 100).toFixed(0)}%`, `${t.name}可耕地比例 ${(t.arable * 100).toFixed(0)}%，尚未務農`], effects: ['移民帶去作物與種植知識'] });

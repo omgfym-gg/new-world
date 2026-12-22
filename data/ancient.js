@@ -97,6 +97,12 @@
   // scale：自行發明時成本依地理條件縮放（成本 ÷ 條件²，例如可馴化植物越少越難）；effects：見引擎；ref：考古參考年代（區間與可信度，只供對照，引擎不讀）。
   // 第十輪：冶金需要定居的村落（窯爐、礦場、專業工匠）：務農人口不到一成的採集社會不會自行發明、也不會引進（澳洲曾在務農 0% 時引進青銅）
   const METAL_OK = (r) => WS.Ancient.farmShare(r) >= WS.Ancient.FARM_START;
+  // 三測（發明順序怪）：
+  // - 陶器要定居的村落（開始務農）；西亞是先有農業才有陶器（前陶新石器）。東亞、日本繩文的採集者在起點就已經有陶器
+  // - 犁和車要有能拉車的大型牲畜（中美洲沒有，不會因為鄰近地區傳入家畜就用犁）
+  // - 航海只會傳到有海岸的地區（草原不會引進航海）
+  const POTTERY_OK = (r) => WS.Ancient.farmShare(r) >= WS.Ancient.FARM_START;
+  const DRAFT_OK = (r) => r.animals >= 0.15;
   const T = (id, name, field, cost, o) => Object.assign({ id, name, field, cost, req: [], effects: {} }, o);
   WS.Data.ancientTechs = {
     // 材料與生存
@@ -105,7 +111,7 @@
     cooking: T('cooking', '熟食', 'material', 0, { start: true, req: ['fire_use'], ref: '數十萬年前（可信度 C）', effects: { forage: 0.05 } }),
     stone_tools: T('stone_tools', '打製石器', 'material', 0, { start: true, ref: '約 330 萬年前（可信度 B）' }),
     microliths: T('microliths', '細石器與弓箭', 'material', 80, { req: ['stone_tools'], ref: '約西元前 4 萬–1 萬年（可信度 C）', effects: { forage: 0.15, military: 0.05 } }),
-    pottery: T('pottery', '陶器', 'material', 260, { req: ['fire_making'], ref: '東亞約西元前 1.8 萬年；西亞約西元前 7000 年（可信度 B）', effects: { storage: 0.08, forage: 0.04 } }),
+    pottery: T('pottery', '陶器', 'material', 260, { req: ['fire_making'], cond: POTTERY_OK, adoptOnly: POTTERY_OK, ref: '東亞約西元前 1.8 萬年；西亞約西元前 7000 年（可信度 B）', effects: { storage: 0.08, forage: 0.04 } }),
     copper: T('copper', '冶銅', 'material', 5000, { req: ['pottery'], cond: (r) => r.copper >= 0.2 && METAL_OK(r), adoptOnly: METAL_OK, scale: (r) => r.copper, ref: '西亞約西元前 5000 年（可信度 B）', effects: { farmY: 0.05, military: 0.2, urbanMax: 0.005 } }),
     bronze: T('bronze', '青銅', 'material', 7000, { req: ['copper'], cond: (r, w) => (r.tin >= 0.2 || WS.Ancient.neighborHas(w, r, 'tin')) && METAL_OK(r), adoptOnly: METAL_OK, ref: '西亞約西元前 3300 年；中國約西元前 2000 年（可信度 B）', effects: { farmY: 0.05, military: 0.5, urbanMax: 0.01 } }),
     iron: T('iron', '冶鐵', 'material', 14000, { req: ['bronze'], cond: (r) => r.iron >= 0.3 && METAL_OK(r), adoptOnly: METAL_OK, ref: '安那托利亞約西元前 1200 年普及（可信度 B）', effects: { farmY: 0.15, land: 1.5, military: 0.8 } }),
@@ -119,13 +125,13 @@
       ref: '綿羊、山羊約西元前 9000–8000 年；馬約西元前 3500 年（可信度 B）', effects: { herding: 0.8, land: 0.15, military: 0.15 } }),
     storage: T('storage', '儲糧（穀倉）', 'food', 400, { reqAny: ['pottery', 'crop_domestication'], ref: '西亞約西元前 9000 年（可信度 C）', effects: { storage: 0.25 } }),
     irrigation: T('irrigation', '灌溉', 'food', 4000, { req: ['crop_domestication'], cond: (r) => r.river >= 0.4, adoptOnly: (r) => r.river >= 0.3, ref: '兩河流域約西元前 6000 年（可信度 B）', effects: { irrigation: 1, urbanMax: 0.01 } }),
-    plough: T('plough', '犁耕', 'food', 12000, { req: ['crop_domestication', 'animal_domestication'], ref: '約西元前 4000 年（可信度 C）', effects: { land: 0.5, farmY: 0.15 } }),
+    plough: T('plough', '犁耕', 'food', 12000, { req: ['crop_domestication', 'animal_domestication'], cond: DRAFT_OK, adoptOnly: DRAFT_OK, ref: '約西元前 4000 年（可信度 C）', effects: { land: 0.5, farmY: 0.15 } }),
     // 組織與知識
     calendar: T('calendar', '季節紀錄（曆法）', 'org', 200, { reqAny: ['plant_management', 'animal_management', 'microliths'], ref: '約西元前 1 萬年以前（可信度 D）', effects: { land: 0.05, forage: 0.03 } }),
     counting: T('counting', '計數', 'org', 500, { req: ['calendar'], ref: '約西元前 8000 年（陶籌，可信度 C）', effects: { admin: 0.1 } }),
     accounting: T('accounting', '記帳（陶籌與印章）', 'org', 10000, { req: ['counting'], cond: (r) => WS.Ancient.farmShare(r) >= 0.5, adoptOnly: (r) => WS.Ancient.farmShare(r) >= 0.3, ref: '兩河流域約西元前 4000 年（可信度 B）', effects: { admin: 0.2, urbanMax: 0.015 } }),
-    sailing: T('sailing', '航海', 'org', 500, { req: ['calendar'], cond: (r) => r.coast >= 0.3, scale: (r) => Math.sqrt(r.coast), ref: '地中海約西元前 9000 年；南島語族約西元前 3000 年（可信度 C）', effects: { exchange: 6, forage: 0.05 } }),
-    wheel: T('wheel', '車輪與車輛', 'org', 16000, { req: ['animal_domestication', 'copper'], ref: '約西元前 3500 年（可信度 B）', effects: { exchange: 4, military: 0.2 } }),
+    sailing: T('sailing', '航海', 'org', 500, { req: ['calendar'], cond: (r) => r.coast >= 0.3, adoptOnly: (r) => r.coast >= 0.1, scale: (r) => Math.sqrt(r.coast), ref: '地中海約西元前 9000 年；南島語族約西元前 3000 年（可信度 C）', effects: { exchange: 6, forage: 0.05 } }),
+    wheel: T('wheel', '車輪與車輛', 'org', 16000, { req: ['animal_domestication', 'copper'], cond: DRAFT_OK, adoptOnly: DRAFT_OK, ref: '約西元前 3500 年（可信度 B）', effects: { exchange: 4, military: 0.2 } }),
     writing: T('writing', '文字', 'org', 4500, { req: ['accounting'], cond: (r) => WS.Ancient.urbanShare(r) >= 0.02, adoptOnly: (r) => WS.Ancient.urbanShare(r) >= 0.008, ref: '兩河流域約西元前 3200 年；中國約西元前 1250 年；中美洲約西元前 600 年（可信度 B）', effects: { admin: 0.3, exchange: 2, urbanMax: 0.02, research: 0.25 } }),
     administration: T('administration', '官僚行政', 'org', 6000, { req: ['writing'], ref: '約西元前 2500 年（可信度 C）', effects: { admin: 0.5, urbanMax: 0.02, land: 0.3 } }),
     roads: T('roads', '道路與驛站', 'org', 12000, { req: ['wheel', 'administration'], ref: '約西元前 2000–500 年（可信度 C）', effects: { exchange: 6, admin: 0.4, land: 0.4 } }),

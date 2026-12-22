@@ -107,7 +107,7 @@
         out.push({
           kind: 'metric', kicker: '經濟', countries: [id], metric: 'gdp', cid: id, score: 1 + Math.abs(dg) / p.headlineGdpPct,
           title: `${c.name}經濟一年${dg < 0 ? '萎縮' : '成長'} ${Math.abs(dg).toFixed(1)}%`,
-          lead: `GDP 由 ${WS.util.fmtGdp(v('gdp', 1))} 變為 ${WS.util.fmtGdp(v('gdp', 0))}。`,
+          lead: w.rules.currency === false ? `產出（替代估值）由 ${WS.util.fmtGdp(v('gdp', 1))} 變為 ${WS.util.fmtGdp(v('gdp', 0))}。` : `GDP 由 ${WS.util.fmtGdp(v('gdp', 1))} 變為 ${WS.util.fmtGdp(v('gdp', 0))}。`,
           // GDP 因果帳的單位是十億：寫成「億」（和畫面其他地方一致），四捨五入是 0 的原因不列
           why: (top.length ? top.map(([k, x]) => [k, x]) : why.slice(0, 2).map((r) => [r.name, r.v])).filter(([, x]) => Math.round(x * 10) !== 0).map(([k, x]) => `${k} ${sg(x * 10, 0)} 億`)
         });

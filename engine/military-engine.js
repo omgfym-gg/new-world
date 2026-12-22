@@ -250,7 +250,7 @@
     WS.Events.log(w, ctx, {
       type: 'war', title: `${war.name}結束：${label}`, countries: war.attackers.concat(war.defenders), level: 3,
       major: war.attackers.concat(war.defenders).includes(w.focus), parent: war.eventId,
-      text: `歷時 ${war.months} 個月。總傷亡約 ${U.fmt(Object.values(war.casualties).reduce((s, x) => s + x, 0), 2)} 百萬人。`,
+      text: `歷時 ${war.months} 個月。總傷亡約 ${U.fmtPop(Object.values(war.casualties).reduce((s, x) => s + x, 0))}人。`,
       causes: [`戰局分數 ${war.score.toFixed(0)}（正值＝進攻方占優）`, `最後一期兵力比 ${(war.lastRatio || 0.5).toFixed(2)}`],
       effects
     });
