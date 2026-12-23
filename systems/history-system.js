@@ -76,7 +76,7 @@
     const lines = [];
     const d = (k) => ser[k][i] - ser[k][j];
     const pct = (k) => (ser[k][j] ? (d(k) / ser[k][j]) * 100 : 0);
-    lines.push(`${c.name}人口 ${U.fmtPop(ser.pop[i])}（${U.sgn(pct('pop'))}%），GDP ${U.fmtGdp(ser.gdp[i])}（${U.sgn(pct('gdp'))}%），政治穩定 ${ser.stability[i].toFixed(0)}（${U.sgn(d('stability'))}）。`);
+    lines.push(`${c.name}人口 ${U.fmtPop(ser.pop[i])}（${U.sgn(pct('pop'))}%），${w.rules.currency === false ? '產出（替代估值）' : 'GDP'} ${U.fmtGdp(ser.gdp[i])}（${U.sgn(pct('gdp'))}%），政治穩定 ${ser.stability[i].toFixed(0)}（${U.sgn(d('stability'))}）。`);
     const yearCauses = c.causes.years.find((x) => x.year === y);
     const st = yearCauses && yearCauses.data.stability;
     if (st) {
@@ -112,7 +112,7 @@
       const lines = [];
       if (w.mode === 'global') {
         const wp = s.world.pop, wg = s.world.gdp;
-        lines.push(`世界人口 ${U.fmtPop(wp[n - 1])}（${U.sgn(((wp[n - 1] - wp[n - 2]) / wp[n - 2]) * 100)}%），世界 GDP ${U.fmtGdp(wg[n - 1])}（${U.sgn(((wg[n - 1] - wg[n - 2]) / wg[n - 2]) * 100)}%）。`);
+        lines.push(`世界人口 ${U.fmtPop(wp[n - 1])}（${U.sgn(((wp[n - 1] - wp[n - 2]) / wp[n - 2]) * 100)}%），${w.rules.currency === false ? '世界產出（替代估值）' : '世界 GDP'} ${U.fmtGdp(wg[n - 1])}（${U.sgn(((wg[n - 1] - wg[n - 2]) / wg[n - 2]) * 100)}%）。`);
       }
       History.eventLines(w, y, null, lines);
       text = lines.join('\n');

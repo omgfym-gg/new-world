@@ -252,7 +252,7 @@
         const dY = o.Y - sec.Y;
         const terms = {
           [ec.workMult != null && ec.workMult !== 1 ? `勞動力（${(o.M ? ['機器代替人力'] : []).concat(ec.workWhy.split('、')).join('、')}）` : '勞動力']: sp.alpha * Math.log(o.L / sec.L),
-          [sec.K < (sec.Kprev || sec.K) && c.flags.warDamage ? '戰爭破壞' : sec.K < (sec.Kprev || sec.K) && c.flags.capShock ? c.flags.capShock : '資本投資']: sp.beta * Math.log(sec.K / (sec.Kprev || sec.K)),
+          [sec.K < (sec.Kprev || sec.K) && c.flags.warDamage ? '戰爭破壞' : sec.K < (sec.Kprev || sec.K) && c.flags.capShock ? c.flags.capShock : (w.rules.capitalism === false || w.rules.currency === false ? '生產設備累積（計畫分配的投資）' : '資本投資')]: sp.beta * Math.log(sec.K / (sec.Kprev || sec.K)),
           '技術進步': Math.log(o.T / sec.T),
           [s === 'agri' ? (WS.Divine && WS.Divine.harvestMult(c, w) < 1 ? '收成與氣候（含神之手旱災）' : '收成與氣候') : '能源供應']: Math.log(o.R / sec.R),
           '政治穩定與制度': Math.log(o.I / sec.I)

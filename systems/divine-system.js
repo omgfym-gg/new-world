@@ -12,6 +12,17 @@
   const Divine = (WS.Divine = {});
   const U = () => WS.util;
 
+  // 分享科技：靠知識管道做完剩下的研究大約要幾個月（不含運氣與本國原本的研究），管道開放的月數
+  Divine.techNeed = function (w, c, t) {
+    const p = w.params.divine, def = WS.Data.techs[t];
+    const talent = Math.pow(Math.max(1, c.demo.edu) / 50, 0.8);
+    const left = Math.max(0, 1 - ((c.tech[t] && c.tech[t].progress) || 0) / def.cost);
+    return Math.max(1, Math.ceil(left / Math.max(1e-6, p.techMonthlyShare * talent)));
+  };
+  Divine.techDuration = function (w, c, t) {
+    const p = w.params.divine;
+    return Math.min(p.techMonthsMax || p.techMonths, Math.max(p.techMonths, Math.ceil(Divine.techNeed(w, c, t) * 1.1)));
+  };
   Divine.KINDS = {
     health: { name: '援助公共衛生', icon: '✚', short: '提高醫療水準的目標，幾年內逐漸見效' },
     tech: { name: '分享一項已知科技', icon: '✦', short: '把世界上已有的技術知識送進一個國家' },
@@ -97,9 +108,12 @@
       checks.push([!(st.tech && st.tech.until > w.tick), '這個國家沒有正在開放的知識管道']);
       checks.push([!!t && list.includes(t), t && WS.Data.techs[t] ? `「${WS.Data.techs[t].name}」已有國家掌握，且${c.name}具備前置科技` : '有可以分享的已知科技（別國已掌握、本國具備前置條件）']);
       if (t && WS.Data.techs[t]) {
-        const talent = Math.pow(Math.max(1, c.demo.edu) / 50, 0.8);
-        const months = Math.ceil(1 / Math.max(1e-6, p.techMonthlyShare * talent));
-        info.push(`知識管道開放 ${p.techMonths} 個月，教育 ${c.demo.edu.toFixed(0)} 時大約 ${months} 個月可完成研究`);
+        // 四測：條件全部打勾，但「管道 36 個月、需要 121 個月」根本做不完 → 管道開到大約做完為止（最長 techMonthsMax），
+        // 超過最長期限時這一項不成立，不能施展
+        const months = Divine.techNeed(w, c, t);
+        const dur = Divine.techDuration(w, c, t);
+        checks.push([months <= (p.techMonthsMax || p.techMonths), `教育 ${c.demo.edu.toFixed(0)} 時大約 ${months} 個月可完成研究（管道最長開放 ${p.techMonthsMax || p.techMonths} 個月）`]);
+        info.push(`知識管道開放 ${dur} 個月，教育 ${c.demo.edu.toFixed(0)} 時大約 ${months} 個月可完成研究`);
         info.push('完成研究後仍要依引擎慢慢普及，才會影響生產、醫療或軍事');
         risk.push(`吸收速度取決於教育水準（目前 ${c.demo.edu.toFixed(0)}），管道關閉前不一定來得及完成`);
         risk.push('實際速度還有運氣成分（由世界種子決定）');
@@ -187,11 +201,12 @@
       const def = WS.Data.techs[t];
       const talent = Math.pow(Math.max(1, c.demo.edu) / 50, 0.8);
       const rate = p.techMonthlyShare * talent * luck;
-      st.tech = { id: t, rate, start: w.tick, until: w.tick + p.techMonths, gain: 0, logId: entry.id };
+      const dur = Divine.techDuration(w, c, t);
+      st.tech = { id: t, rate, start: w.tick, until: w.tick + dur, gain: 0, logId: entry.id };
       const by = w.invented[t] && w.countries[w.invented[t].by] ? w.countries[w.invented[t].by].name : '世界上已有的知識';
       title = `神之手：把「${def.name}」的知識送進${c.name}`;
       causes.push(`這項技術已存在（${by}）`, `${c.name}教育 ${c.demo.edu.toFixed(0)} → 吸收倍率 ${talent.toFixed(2)}`, `運氣（世界種子）× ${luck.toFixed(2)}`);
-      effects = [`每月增加約 ${(rate * 100).toFixed(1)}% 的研究進度，持續 ${p.techMonths} 個月`, '完成後仍需時間普及'];
+      effects = [`每月增加約 ${(rate * 100).toFixed(1)}% 的研究進度，持續 ${dur} 個月`, '完成後仍需時間普及'];
       entry.label = `分享「${def.name}」給${c.name}`;
       entry.tech = t;
     } else if (kind === 'invent') {

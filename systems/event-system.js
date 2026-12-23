@@ -179,9 +179,13 @@
     return ev;
   };
 
+  // 四測：「地方勢力 62 > 62 ✔」——62.3 四捨五入後和門檻一樣，看起來邏輯錯誤。和門檻寫成同一個數字時多寫一位小數
+  function nv(v, t) { const a = v.toFixed(0); return +a === t ? v.toFixed(1) : a; }
   function cond(list) { // list of [boolean, text]
     const ok = list.every((x) => x[0]);
-    return { ok, reasons: list.map((x) => (x[0] ? '✔ ' : '✘ ') + x[1]) };
+    // 四測：「✘ 社會衝突 47 > 50」讀起來像寫錯不等式 → 沒成立的條件寫成「社會衝突 47（需要 > 50）」
+    const miss = (t) => String(t).replace(/([\d.,]+) ([<>]) ([\d.,]+)/g, '$1（需要 $2 $3）');
+    return { ok, reasons: list.map((x) => (x[0] ? '✔ ' + x[1] : '✘ ' + miss(x[1]))) };
   }
 
   // ---- 事件定義 ----
@@ -189,7 +193,7 @@
     // ===== 固定歷史事件（有條件，不強制發生）=====
     {
       id: 'wuchang', type: 'historical', name: '武昌起義', scenario: ['1911', '1911w'], date: [1911, 10], country: 'CHN',
-      check: (w, c) => cond([[c.regime === 'monarchy', '清廷仍為君主專制'], [c.pol.stability < 50, `政治穩定度 ${c.pol.stability.toFixed(0)} < 50`], [c.pol.legitimacy < 40, `政府合法性 ${c.pol.legitimacy.toFixed(0)} < 40`]]),
+      check: (w, c) => cond([[c.regime === 'monarchy', '清廷仍為君主專制'], [c.pol.stability < 50, `政治穩定度 ${nv(c.pol.stability, 50)} < 50`], [c.pol.legitimacy < 40, `政府合法性 ${nv(c.pol.legitimacy, 40)} < 40`]]),
       prob: 0.85,
       apply(w, c) { c.pol.conflict = Math.min(100, c.pol.conflict + 15); c.pol.revolutionPressure += 40; U().cause(c, 'conflict', '武昌起義', 15); return ['社會衝突 +15', '革命壓力大幅上升（之後數月革命機率提高）']; }
     },
@@ -225,7 +229,7 @@
     // ===== 條件事件 =====
     {
       id: 'revolution', type: 'conditional', name: '革命', cooldown: 36,
-      check: (w, c) => cond([[c.regime !== 'commune' && (c.regime !== 'republic' || c.pol.legitimacy < 20), c.regime === 'republic' ? '共和政府已失去合法性（< 20）' : '非民主共和或共治制度'], [c.pol.stability < 35 || c.pol.revolutionPressure > 20, `穩定度 ${c.pol.stability.toFixed(0)} < 35 或革命壓力高`], [c.pol.conflict > 50, `社會衝突 ${c.pol.conflict.toFixed(0)} > 50`], [c.pol.legitimacy < 40, `合法性 ${c.pol.legitimacy.toFixed(0)} < 40`]]),
+      check: (w, c) => cond([[c.regime !== 'commune' && (c.regime !== 'republic' || c.pol.legitimacy < 20), c.regime === 'republic' ? '共和政府已失去合法性（< 20）' : '非民主共和或共治制度'], [c.pol.stability < 35 || c.pol.revolutionPressure > 20, `穩定度 ${nv(c.pol.stability, 35)} < 35 或革命壓力高`], [c.pol.conflict > 50, `社會衝突 ${nv(c.pol.conflict, 50)} > 50`], [c.pol.legitimacy < 40, `合法性 ${nv(c.pol.legitimacy, 40)} < 40`]]),
       prob: (w, c) => w.params.events.revolutionBase + Math.max(0, 35 - c.pol.stability) * 0.002 + c.pol.revolutionPressure * 0.003,
       apply(w, c, ctx, ev) {
         const pol = c.pol;
@@ -251,7 +255,7 @@
           pol.legitimacy = 55; pol.stability = Math.max(15, pol.stability - 10); pol.conflict -= 15; pol.armyLoyalty = 50; pol.revolutionPressure = 0;
           for (const s in c.econ.sec) c.econ.sec[s].K *= 0.99;
           const e2 = Events.changeRegime(w, c, to, '革命成功', ['由革命直接造成'], ctx, ev.id);
-          if (born) Events.log(w, ctx, { type: 'newregime', title: '新的政治制度誕生：社會民主共和', countries: [c.id], level: 3, parent: e2.id, causes: [`教育 ${c.demo.edu.toFixed(0)} > 60`, `貧富差距 ${pol.inequality.toFixed(0)} > 55`, '民主參與與再分配要求結合，形成既有制度表中沒有的型態'] });
+          if (born) Events.log(w, ctx, { type: 'newregime', title: '新的政治制度誕生：社會民主共和', countries: [c.id], level: 3, parent: e2.id, causes: [`教育 ${nv(c.demo.edu, 60)} > 60`, `貧富差距 ${nv(pol.inequality, 55)} > 55`, '民主參與與再分配要求結合，形成既有制度表中沒有的型態'] });
           Events.changeLeader(w, c, '革命後新政權成立', ctx, e2.id);
           return ['革命成功', '舊政權被推翻'];
         }
@@ -262,7 +266,7 @@
     },
     {
       id: 'coup', type: 'conditional', name: '軍事政變', cooldown: 48,
-      check: (w, c) => cond([[w.rules.states !== false, '存在國家軍隊'], [c.pol.armyLoyalty < 35, `軍隊忠誠 ${c.pol.armyLoyalty.toFixed(0)} < 35`], [c.pol.stability < 45, `穩定度 ${c.pol.stability.toFixed(0)} < 45`]]),
+      check: (w, c) => cond([[w.rules.states !== false, '存在國家軍隊'], [c.pol.armyLoyalty < 35, `軍隊忠誠 ${nv(c.pol.armyLoyalty, 35)} < 35`], [c.pol.stability < 45, `穩定度 ${nv(c.pol.stability, 45)} < 45`]]),
       prob: (w) => w.params.events.coupBase,
       apply(w, c, ctx, ev) {
         let to = 'authoritarian';
@@ -278,7 +282,7 @@
     },
     {
       id: 'warlordism', type: 'conditional', name: '地方割據', cooldown: 60,
-      check: (w, c) => cond([[['republic', 'authoritarian', 'constitutional', 'socialdemocracy'].includes(c.regime), '中央政府存在但脆弱'], [c.pol.stability < 35, `穩定度 ${c.pol.stability.toFixed(0)} < 35`], [c.pol.localPower > 62, `地方勢力 ${c.pol.localPower.toFixed(0)} > 62`], [c.pol.admin < 40, `行政效率 ${c.pol.admin.toFixed(0)} < 40`]]),
+      check: (w, c) => cond([[['republic', 'authoritarian', 'constitutional', 'socialdemocracy'].includes(c.regime), '中央政府存在但脆弱'], [c.pol.stability < 35, `穩定度 ${nv(c.pol.stability, 35)} < 35`], [c.pol.localPower > 62, `地方勢力 ${nv(c.pol.localPower, 62)} > 62`], [c.pol.admin < 40, `行政效率 ${nv(c.pol.admin, 40)} < 40`]]),
       prob: 0.03,
       apply(w, c, ctx, ev) {
         c.pol.admin -= 8; c.pol.localPower = Math.min(100, c.pol.localPower + 10);
@@ -288,7 +292,7 @@
     },
     {
       id: 'reunification', type: 'conditional', name: '國家重新統一', cooldown: 24,
-      check: (w, c) => cond([[c.regime === 'warlord', '目前處於割據'], [c.pol.stability > 42, `穩定度 ${c.pol.stability.toFixed(0)} > 42`], [c.pol.localPower < 62, `地方勢力 ${c.pol.localPower.toFixed(0)} < 62`]]),
+      check: (w, c) => cond([[c.regime === 'warlord', '目前處於割據'], [c.pol.stability > 42, `穩定度 ${nv(c.pol.stability, 42)} > 42`], [c.pol.localPower < 62, `地方勢力 ${nv(c.pol.localPower, 62)} < 62`]]),
       prob: 0.04,
       apply(w, c, ctx, ev) {
         c.pol.legitimacy += 15; c.pol.localPower -= 10;
@@ -299,7 +303,7 @@
     },
     {
       id: 'democratization', type: 'conditional', name: '民主化', cooldown: 60,
-      check: (w, c) => cond([[['authoritarian', 'militarist', 'constitutional'].includes(c.regime), '非民主制度'], [c.demo.edu > 60, `教育 ${c.demo.edu.toFixed(0)} > 60`], [c.pol.support < 45, `民眾支持 ${c.pol.support.toFixed(0)} < 45`], [c.pol.conflict > 40, `社會衝突 ${c.pol.conflict.toFixed(0)} > 40`]]),
+      check: (w, c) => cond([[['authoritarian', 'militarist', 'constitutional'].includes(c.regime), '非民主制度'], [c.demo.edu > 60, `教育 ${nv(c.demo.edu, 60)} > 60`], [c.pol.support < 45, `民眾支持 ${nv(c.pol.support, 45)} < 45`], [c.pol.conflict > 40, `社會衝突 ${nv(c.pol.conflict, 40)} > 40`]]),
       prob: 0.006,
       apply(w, c, ctx, ev) {
         c.pol.legitimacy = Math.max(c.pol.legitimacy, 55); c.pol.conflict -= 10;
@@ -310,7 +314,7 @@
     },
     {
       id: 'secession', type: 'conditional', name: '分裂獨立', cooldown: 36,
-      check: (w, c) => cond([[w.rules.states !== false, '存在國家'], [c.regions.length >= 3, `擁有 ${c.regions.length} 個地區`], [c.pol.localPower > 68 || (c.flags.atWar && c.pol.exhaustion > 60), `地方勢力 ${c.pol.localPower.toFixed(0)} > 68 或戰爭耗竭`], [c.pol.stability < 30, `穩定度 ${c.pol.stability.toFixed(0)} < 30`]]),
+      check: (w, c) => cond([[w.rules.states !== false, '存在國家'], [c.regions.length >= 3, `擁有 ${c.regions.length} 個地區`], [c.pol.localPower > 68 || (c.flags.atWar && c.pol.exhaustion > 60), `地方勢力 ${nv(c.pol.localPower, 68)} > 68 或戰爭耗竭`], [c.pol.stability < 30, `穩定度 ${nv(c.pol.stability, 30)} < 30`]]),
       prob: (w, c) => w.params.events.secessionBase * (1 + Math.max(0, c.pol.localPower - 68) / 8),
       apply(w, c, ctx, ev) {
         const cand = c.regions.filter((r) => !w.regions[r].capital);
@@ -347,19 +351,23 @@
       prob: 0.05,
       apply(w, c) {
         c.flags.debtStress = 0;
-        const cut = c.fiscal.debt * 0.5; c.fiscal.debt -= cut; U().cause(c, 'debt', '債務違約重整', -cut);
+        // 四測（play1 中國 1924–1930 年仍付不起利息）：只減半時利息仍超過稅收，又要等 5 年冷卻 →
+        // 違約重整至少減到利息不超過稅收的一半（利息與國債成正比）
+        const share = c.fiscal.interest > 0 ? (c.fiscal.revenue * 0.5) / c.fiscal.interest : 1;
+        const cut = c.fiscal.debt * Math.max(0.5, Math.min(0.9, 1 - share)); c.fiscal.debt -= cut; U().cause(c, 'debt', '債務違約重整', -cut);
         c.pol.stability -= 10; c.pol.legitimacy -= 5; c.econ.openness = Math.max(0.1, c.econ.openness - 0.1);
         U().cause(c, 'stability', '債務危機', -10); U().cause(c, 'legitimacy', '債務違約，政府威信受損', -5);
-        return ['國債減半（違約）', '穩定度 −10', '政府合法性 −5', '貿易開放度下降', '利息負擔變輕，政府重新有錢投入教育、科研與軍隊'];
+        return [`國債減少 ${Math.round(cut / (c.fiscal.debt + cut) * 100)}%（違約重整）`, '穩定度 −10', '政府合法性 −5', '貿易開放度下降', '利息負擔變輕，政府重新有錢投入教育、科研與軍隊'];
       }
     },
     {
       id: 'protest', type: 'conditional', name: '大規模示威', cooldown: 12,
-      check: (w, c) => cond([[c.pol.support < 30, `民眾支持 ${c.pol.support.toFixed(0)} < 30`], [c.pol.conflict > 45, `社會衝突 ${c.pol.conflict.toFixed(0)} > 45`]]),
+      check: (w, c) => cond([[c.pol.support < 30, `民眾支持 ${nv(c.pol.support, 30)} < 30`], [c.pol.conflict > 45, `社會衝突 ${nv(c.pol.conflict, 45)} > 45`]]),
       prob: 0.04,
       apply(w, c, ctx, ev) {
         c.pol.stability -= 4; c.pol.conflict += 3; U().cause(c, 'stability', '大規模示威', -4);
-        if (U().regime(w, c.regime).elections && ctx.rng.chance(0.5)) Events.changeLeader(w, c, '示威迫使政府下台', ctx, ev.id);
+        // 四測：俄國革命那個月李沃夫剛上台，同月的示威又讓他下台 → 這個月才上台的領導人不會被示威逼下台
+        if (U().regime(w, c.regime).elections && c.leader.since !== w.tick && ctx.rng.chance(0.5)) Events.changeLeader(w, c, '示威迫使政府下台', ctx, ev.id);
         return ['穩定度 −4', '社會衝突 +3'];
       }
     },
@@ -597,13 +605,13 @@
       if (!c.overlord) return cond([[false, '不是殖民地或自治領']]);
       const O = w.countries[c.overlord];
       if (!O || !O.alive) return cond([[true, '宗主國已不存在']]);
-      if (c.subjectType === 'dominion') return cond([[w.rules.states !== false, '存在國家'], [c.demo.edu > 70, `教育 ${c.demo.edu.toFixed(0)} > 70，自治傳統成熟`], [c.pol.stability > 50, `穩定度 ${c.pol.stability.toFixed(0)} > 50`]]);
+      if (c.subjectType === 'dominion') return cond([[w.rules.states !== false, '存在國家'], [c.demo.edu > 70, `教育 ${nv(c.demo.edu, 70)} > 70，自治傳統成熟`], [c.pol.stability > 50, `穩定度 ${nv(c.pol.stability, 50)} > 50`]]);
       const weak = O.pol.exhaustion > 35 || O.pol.stability < 40, p = w.params.events;
       return cond([
         [w.rules.states !== false, '存在國家'],
-        [c.pol.legitimacy < 40, `殖民政府合法性 ${c.pol.legitimacy.toFixed(0)} < 40`],
+        [c.pol.legitimacy < 40, `殖民政府合法性 ${nv(c.pol.legitimacy, 40)} < 40`],
         [c.demo.edu > p.independenceNationEdu || c.demo.urban > 0.2, `民族意識形成：教育 ${c.demo.edu.toFixed(0)} > ${p.independenceNationEdu} 或都市化 ${(c.demo.urban * 100).toFixed(0)}% > 20%`],
-        [weak || c.demo.edu > p.independenceMovementEdu, `宗主國${O.name}力量衰退（戰爭耗竭 ${O.pol.exhaustion.toFixed(0)} > 35 或穩定度 ${O.pol.stability.toFixed(0)} < 40）或民族運動壯大（教育 > ${p.independenceMovementEdu}）`]
+        [weak || c.demo.edu > p.independenceMovementEdu, `宗主國${O.name}力量衰退（戰爭耗竭 ${nv(O.pol.exhaustion, 35)} > 35 或穩定度 ${nv(O.pol.stability, 40)} < 40）或民族運動壯大（教育 > ${p.independenceMovementEdu}）`]
       ].concat(wave(w) ? [[true, `民族自決風潮：已有 ${wave(w)} 個前殖民地獨立`]] : []));
     },
     prob(w, c) {

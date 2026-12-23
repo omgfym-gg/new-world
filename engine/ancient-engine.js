@@ -730,7 +730,7 @@
     r.flags.capSeen = r.flags.capSeen || {};
     if (!silent) for (const c in caps) if (caps[c] && !r.caps[c] && !r.flags.capSeen[c]) {
       // 能力開關第一次打開時記一筆（系統紀錄；重大的另有專屬事件）
-      if (['state', 'tax', 'currency', 'agriculture'].includes(c)) WS.Events.log(w, ctx, { type: 'era', title: `${r.name}出現「${NAMES[c]}」`, countries: [r.id], level: c === 'agriculture' || c === 'state' ? 2 : 1, causes: A.capWhy(w, r, c) });
+      if (['state', 'tax', 'currency', 'agriculture'].includes(c)) WS.Events.log(w, ctx, { type: 'era', title: c === 'agriculture' ? `${r.name}成為農業地區（務農人口超過三成）` : `${r.name}出現「${NAMES[c]}」`, countries: [r.id], level: c === 'agriculture' || c === 'state' ? 2 : 1, causes: A.capWhy(w, r, c) });
     }
     for (const c in caps) if (caps[c]) r.flags.capSeen[c] = true;   // 只在第一次出現時記一筆（務農比例在 30% 上下擺盪時不重複；第九輪：尼羅河農業出現三次）
     r.caps = caps;

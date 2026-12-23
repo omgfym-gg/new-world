@@ -109,7 +109,15 @@
           title: `${c.name}經濟一年${dg < 0 ? '萎縮' : '成長'} ${Math.abs(dg).toFixed(1)}%`,
           lead: w.rules.currency === false ? `產出（替代估值）由 ${WS.util.fmtGdp(v('gdp', 1))} 變為 ${WS.util.fmtGdp(v('gdp', 0))}。` : `GDP 由 ${WS.util.fmtGdp(v('gdp', 1))} 變為 ${WS.util.fmtGdp(v('gdp', 0))}。`,
           // GDP 因果帳的單位是十億：寫成「億」（和畫面其他地方一致），四捨五入是 0 的原因不列
-          why: (top.length ? top.map(([k, x]) => [k, x]) : why.slice(0, 2).map((r) => [r.name, r.v])).filter(([, x]) => Math.round(x * 10) !== 0).map(([k, x]) => `${k} ${sg(x * 10, 0)} 億`)
+          why: (() => {
+            const list = (top.length ? top.map(([k, x]) => [k, x]) : why.slice(0, 2).map((r) => [r.name, r.v])).filter(([, x]) => Math.round(x * 10) !== 0);
+            // 四測：列出的兩項合計 +212 億、實際只 +143 億，差額沒有說明 → 其餘因素合計另列一項，加起來剛好等於實際變化
+            const total = Math.round((v('gdp', 0) - v('gdp', 1)) * 10), shown = list.map(([, x]) => Math.round(x * 10));
+            const rest = total - shown.reduce((a, b) => a + b, 0);
+            const out = list.map(([k], i) => `${k} ${sg(shown[i], 0)} 億`);
+            if (rest) out.push(`其他因素合計 ${sg(rest, 0)} 億`);
+            return out;
+          })()
         });
       }
       const ds = v('stability', 0) - v('stability', 1);

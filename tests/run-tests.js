@@ -1074,14 +1074,12 @@ test('未來：相同種子 → 同樣的結局與年份；結局後世界停止
   assert.ok(ev && ev.type === 'ending' && ev.causes.length, '結局寫成事件並附原因');
 });
 test('未來：災難的死亡寫進因果帳；「如果？」可以阻止災難，原世界不變', () => {
-  // 種子 h19：1981 年德法核危機升級（世界線隨機制調整而改變：第九輪 h4 → h26，第十輪 → h3，第十一輪危機中容易開戰後 → h4，核嚇阻與核擴散變慢後 → h19）
-  const e = runTo(makeG('h19'), 1983);
+  // 種子 h19：1981 年德法核危機升級（世界線隨機制調整而改變：第九輪 h4 → h26，第十輪 → h3，第十一輪危機中容易開戰後 → h4，核嚇阻與核擴散變慢後 → h19，四測危機時先救命後 → h7 2040 年）
+  const e = runTo(makeG('h7'), 2041);
   const w = e.world;
   const cat = w.events.find((x) => x.type === 'catastrophe');
   assert.ok(cat, '2025 年前發生一場災難（核危機）');
-  const id = cat.countries[0];
-  const C = w.countries[id].causes;
-  const hit = C.years.map((y) => y.data).concat([C.cur]).some((d) => d.population && d.population['死亡'] && d.population['死亡'].sub['核子攻擊'] < 0);
+  const hit = cat.countries.filter((id) => w.countries[id]).some((id) => { const C = w.countries[id].causes; return C.years.map((y) => y.data).concat([C.cur]).some((d) => d.population && d.population['死亡'] && d.population['死亡'].sub['核子攻擊'] < 0); });
   assert.ok(hit, '核子攻擊的死亡寫在因果帳');
   const before = e.serialize();
   const opt = WS.WhatIf.options(w, cat)[0];
@@ -1729,7 +1727,7 @@ test('介面：自動播放用 Enter／空白鍵都能開關；推進中途停�
   assert.ok(/e\.key === ' ' \|\| e\.key === 'Enter'/.test(app), '鍵盤快捷鍵');
   assert.ok(/restoreFocus\(fk\)/.test(app), '重畫後焦點留在同一個按鈕');
   assert.ok(/會自動把剩下的 \$\{manual\.left\} 個月推進完/.test(app), '推進中途停下的說明');
-  assert.ok(/S\.resumeLeft = left > 0/.test(app) && /doAdvance\(left\)/.test(app), '推進中途被危機打斷：關掉視窗後自動推進剩下的月份');
+  assert.ok(/S\.resumeLeft = left > 0/.test(app) && /doAdvance\(left(, true)?\)/.test(app), '推進中途被危機打斷：關掉視窗後自動推進剩下的月份');
   assert.ok(/calm: w\.rules\.nukes !== false/.test(app) && /divineKinds\(w\)\.map/.test(app), '無核武世界不顯示化解核危機');
   assert.ok(/text-anchor="end">\$\{l\}/.test(app), '最右邊年份靠右對齊');
 });
@@ -2249,6 +2247,46 @@ test('三測：無貨幣不寫美元與國債且後果有原因、危機時先�
   assert.ok(/\(rules\[k\] \?\? d\.default\) === v/.test(app) && /effRules\(s\)/.test(app) && /S\.nlApplied/.test(app));
   // 7. 嵌在 itch 的手機不顯示遊戲自己的全螢幕鍵（避免 itch 把遊戲藏起來）
   assert.ok(/embeddedTouch/.test(app));
+});
+test('四測：條件文字不寫成 62 > 62、沒成立的條件寫「需要」、同月不換兩次領導人、危機時優先救命、神之手分享科技做不完不能施展、無貨幣改寫加稅、頭條原因加總等於實際變化、時代清單列出全部技術', () => {
+  const fs = require('fs'), path = require('path');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  // 1. 條件文字：62.3 和門檻 62 同時出現時多寫一位小數；沒成立的寫「需要 > 50」
+  const e = make({ scenario: '1911', seed: 's4a', mode: 'global' });
+  const c = e.w.countries.CHN;
+  c.regime = 'republic'; c.pol.stability = 20; c.pol.localPower = 62.3; c.pol.admin = 30;
+  const def = WS.Events.defs ? WS.Events.defs.find((d) => d.id === 'warlordism') : null;
+  if (def) {
+    const r = def.check(e.w, c).reasons.join('；');
+    assert.ok(/地方勢力 62\.3 > 62/.test(r), r);
+  }
+  c.pol.conflict = 47;
+  const rev = WS.Events.defs ? WS.Events.defs.find((d) => d.id === 'revolution') : null;
+  if (rev) assert.ok(rev.check(e.w, c).reasons.some((x) => /^✘ .*（需要 > 50）/.test(x)), rev.check(e.w, c).reasons.join('；'));
+  // 2. 新領導人這個月才上台時，不會同月再換一次
+  assert.ok(/c\.leader\.since !== w\.tick && ctx\.rng\.chance\(0\.5\)/.test(fs.readFileSync(path.join(__dirname, '..', 'systems/event-system.js'), 'utf8')), '剛上台的領導人不會同月被示威逼下台');
+  // 3. 危機程度很高時，有可行的救命政策就優先採取
+  const e2 = make({ scenario: '1911', seed: 's4b', mode: 'global' });
+  const k = e2.w.countries.CHN; k.goal = 'industrialize'; k.res.shortage = 0.6; k.pol.stability = 2; k.cooldown = {};
+  e2.w.tick = Math.ceil(e2.w.tick / 3) * 3;
+  WS.Agents.step(e2.w, ['CHN'], { rng: new WS.RNG(5), major: [] });
+  const last = k.decisions[k.decisions.length - 1];
+  assert.ok(WS.Agents.isSurvival(last.policy), '選了 ' + last.name);
+  // 4. 神之手分享科技：教育很低、管道期限內做不完時不能施展
+  const t = WS.Divine.techOptions(e2.w, k)[0];
+  if (t) {
+    k.demo.edu = 1;
+    const pv = WS.Divine.preview(e2.w, 'tech', 'CHN', t);
+    assert.ok(pv.checks.some(([ok, txt]) => !ok && /可完成研究/.test(txt)), JSON.stringify(pv.checks));
+  }
+  // 5. 無貨幣：加稅改叫提高公共撥用
+  e2.w.rules.currency = false;
+  assert.strictEqual(WS.Policies.nameOf('raise_tax', e2.w), '提高公共撥用');
+  assert.ok(WS.Agents.evaluate(k, e2.w).list.some((x) => x.name === '提高公共撥用'));
+  // 6. 時代清單列出全部技術；畫面標出統計時點
+  const st = WS.Future.progress(e.w).stages[0];
+  assert.strictEqual(st.goal.split('、').length, st.total);
+  assert.ok(/年底結算的人口/.test(app) && /其他因素合計/.test(fs.readFileSync(path.join(__dirname, '..', 'systems/headline-system.js'), 'utf8')));
 });
 
 // ---------- 輸出 ----------

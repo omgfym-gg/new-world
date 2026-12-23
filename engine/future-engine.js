@@ -698,7 +698,8 @@
     const stages = Future.STAGES.map((st) => {
       const list = st.techs.filter((t) => T[t]);
       const done = list.filter((t) => w.invented[t]);
-      return { name: st.name, goal: st.goal, total: list.length, done: done.length, year: done.length === list.length && list.length ? Math.max(...done.map((t) => w.invented[t].year)) : null, missing: list.filter((t) => !w.invented[t]) };
+      // 四測：「工業化 5/5」下面只寫 4 項（說明是挑幾個代表）→ 列出全部項目，完成的打勾
+      return { name: st.name, goal: list.map((t) => (w.invented[t] ? '✓' : '') + T[t].name).join('、'), total: list.length, done: done.length, year: done.length === list.length && list.length ? Math.max(...done.map((t) => w.invented[t].year)) : null, missing: list.filter((t) => !w.invented[t]) };
     });
     const cur = stages.findIndex((x) => x.done < x.total);
     // 下一批可能的突破：前置科技已在某國普及、世界上還沒有人完成

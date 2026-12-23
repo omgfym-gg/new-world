@@ -253,7 +253,8 @@
       crisisBoost: 0.5,
       crisisNoteFrom: 0.6,            // 危機程度超過這個值時，決策紀錄寫出救命政策為什麼沒有選
       emergencyPolicies: ['welfare', 'food_import', 'agri_invest'],
-      emergencyCooldown: 12,          // 救命政策的冷卻時間（月）；其他政策 cooldownMonths
+      emergencyCooldown: 12,          // 救命政策的冷卻時間（月）；其他政策 cooldownMonths（四測試過 6 個月：窮國一直救濟、百年停滯，維持 12）
+      crisisMustFrom: 0.85,          // 四測（示意值）：危機程度超過這個值時，有可行的救命政策就優先採取
       warPowerRatio: 1.3,
       warRelation: -40,
       warMinStability: 35,            // 穩定度低於這個值無力發動戰爭
@@ -355,7 +356,8 @@
       // 分享已知科技：開一條「知識管道」，每月給研究進度，速度取決於教育（吸收能力）
       techCost: 35,
       techMonthlyShare: 0.03,         // 每月相當於科技成本的比例（教育 50 時）
-      techMonths: 36,                 // 管道開放月數
+      techMonths: 36,                 // 管道最少開放月數
+      techMonthsMax: 180,             // 四測（示意值）：管道開到大約做完研究為止，最長這麼多個月；更久的不能施展
       // 啟發一項新發明（世界上還沒有人完成的技術；比分享已知科技慢、貴，停滯時讓玩家有事可做；示意值）
       inventCost: 45,
       inventMonthlyShare: 0.012,      // 每月相當於科技成本的比例（教育 50 時）

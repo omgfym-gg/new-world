@@ -93,11 +93,11 @@
       const wars = w.events.filter((e) => e.type === 'war' && e.countries.includes(cid) && e.y >= w.series.labels[n - 1 - span]).map((e) => e.title);
       qs.push({
         q: `為什麼${c.name}的經濟${ch >= 0 ? '成長' : '衰退'}？`,
-        a: `${m.label}，${c.name} GDP 由 ${U.fmtGdp(g0)} 變為 ${U.fmtGdp(g1)}（${sign(ch)}%，變動 ${sign(tot, 0)} 億）。按部門看：${sectors}。` +
+        a: `${m.label}，${c.name}${w.rules.currency === false ? '產出（替代估值）' : ' GDP'} 由 ${U.fmtGdp(g0)} 變為 ${U.fmtGdp(g1)}（${sign(ch)}%，變動 ${sign(tot, 0)} 億）。按部門看：${sectors}。` +
           `按原因看，影響最大的是${top.map(([k, v]) => `「${k}」（${sign(v * 10, 0)} 億）`).join('、')}。` +
           (wars.length ? `期間受到戰爭影響：${wars.slice(0, 3).join('；')}。` : '') +
           // 三測：這裡是年底結算的數字，總覽頁是這個月的現況；不是一月時寫出現況，玩家才知道兩個數字為什麼不同
-          (w.month !== 1 ? `（以上是 ${w.series.labels[n - 1] - 1} 年底結算的數字；${w.year} 年 ${w.month} 月的現況是 ${U.fmtGdp(c.econ.gdp)}。）` : ''),
+          `（以上是 ${w.series.labels[n - 1] - 1} 年底結算的數字；${w.year} 年 ${w.month} 月的現況是 ${U.fmtGdp(c.econ.gdp)}。）`,
         metric: 'gdp', scope: span
       });
     }

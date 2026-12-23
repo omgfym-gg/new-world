@@ -320,7 +320,11 @@
   }
   // 年度紀錄每一句各自一行（一個元素），整段不會因為太長被當成一大塊文字讀取或截斷
   const chronLines = (text) => String(text || '').split('\n').filter((l) => l.trim()).map((l) => `<span class="cl">${esc(l)}</span>`).join('');
+  // 四測：歷史頁的 GDP 和總覽差一點卻沒寫統計時點 → 開頭說明每年的數字是年底結算
   function chronicleHtml(w) {
+    return (isAnc() ? '' : '<p class="dim">每一年的人口、GDP 與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。</p>') + chronicleBody(w);
+  }
+  function chronicleBody(w) {
     // 國家模式：依目前在看的國家（國家頁選的國家，沒有就是觀察國家）重新整理每一年的紀錄（只讀年度數列、因果帳、事件紀錄）
     // 第九輪：換成鄂圖曼之後，歷史紀錄仍然只寫中國
     if (w.mode === 'country' && !isAnc()) {
@@ -431,7 +435,7 @@
     // 按「＋十年」等推進到一半被危機打斷：關掉視窗後把剩下的月份推進完（可能再遇到下一個危機）
     if (S.resumeLeft) {
       const left = S.resumeLeft; S.resumeLeft = 0;
-      if (S.screen === 'game' && !isAnc()) setTimeout(() => { if (modal.hidden && !S.auto) doAdvance(left); }, 0);
+      if (S.screen === 'game' && !isAnc()) setTimeout(() => { if (modal.hidden && !S.auto) doAdvance(left, true); }, 0);
     }
   }
 
@@ -642,7 +646,7 @@
           ${seg('depth', s.depth, [['simple', '簡易模式', '預設・推薦'], ['custom', '自訂模式', '修改少數規則'], ['advanced', '進階模式', '數據、公式、參數']])}
         </div>
         <div class="card">
-          <h3>${country ? '國家模式簡易設定' : '全球模式簡易設定'}</h3>
+          <h3>${s.depth === 'simple' ? (country ? '國家模式簡易設定' : '全球模式簡易設定') : '基本設定'}</h3>
           <div class="field"><label>模式</label>${seg('mode', s.mode, [['country', '國家模式'], ['global', '全球模式']])}</div>
           ${country ? `<div class="field"><label>國家</label>
             <select data-act="set-select" data-k="focus">${sc.countries.map((c) => `<option value="${c.id}" ${c.id === s.focus ? 'selected' : ''}>${esc(nameWithRegime(c, '', ' — '))}</option>`).join('')}</select></div>` : ''}
@@ -809,7 +813,7 @@
       <div class="content">${tabContent()}</div>
       <nav class="nav"><div class="nav-inner">
         ${[['overview', '◉', '總覽'], ['country', '⚑', '國家'], ['world', '◍', '世界'], ['history', '⟲', '歷史'], ['explain', '？', '為什麼'], ['system', '⚙', '系統']]
-          .map(([k, ic, l]) => `<button data-act="tab" data-v="${k}" class="${S.tab === k ? 'on' : ''}"><span class="ic">${ic}</span>${l}</button>`).join('')}
+          .map(([k, ic, l]) => `<button data-act="tab" data-v="${k}" class="${S.tab === k ? 'on' : ''}" aria-current="${S.tab === k ? 'page' : 'false'}"><span class="ic" aria-hidden="true">${ic}</span>${l}</button>`).join('')}
       </div></nav>`;
   }
 
@@ -827,12 +831,12 @@
 
   // ---------- 小元件 ----------
   function kpi(label, value, delta, why, cid) {
-    return `<div class="kpi">${why ? `<button class="why" data-act="why" data-c="${cid}" data-m="${why}" aria-label="為什麼會這樣">?</button>` : ''}
+    return `<div class="kpi">${why ? `<button class="why" data-act="why" data-c="${cid}" data-m="${why}" aria-label="為什麼：${label}">?</button>` : ''}
       <div class="k">${label}</div><div class="v num">${value}</div>${delta != null ? `<div class="d num ${cls(delta)}">${delta}</div>` : ''}</div>`;
   }
   function meter(label, v, why, cid) {
     return `<div class="meter"><span>${label}</span><div class="bar"><i style="width:${U.clamp(v, 0, 100)}%"></i></div><span class="num">${v.toFixed(0)}</span>
-      ${why ? `<button class="why" data-act="why" data-c="${cid}" data-m="${why}" aria-label="為什麼">?</button>` : '<span></span>'}</div>`;
+      ${why ? `<button class="why" data-act="why" data-c="${cid}" data-m="${why}" aria-label="為什麼：${label}">?</button>` : '<span></span>'}</div>`;
   }
   function yoy(id, k) {
     const s = W().series.c[id];
@@ -1028,7 +1032,7 @@
           ${kpi('政治穩定', c.pol.stability.toFixed(0), dS != null ? sg(dS) + '／年' : null, 'stability', id)}
           ${kpi('糧食庫存', c.res.foodStock.toFixed(1) + ' 月', c.res.shortage > 0 ? '短缺 ' + (c.res.shortage * 100).toFixed(0) + '%' : null, 'food', id)}
         </div>
-        ${nowNote(w)}
+        ${nowNote(w, id)}
         ${last ? `<p class="dim" style="margin:10px 0 0">最近決策（${last.y}.${last.m}）：<b style="color:var(--text)">${esc(last.name)}</b>${last.problems.length ? '・因為 ' + last.problems.map((p) => esc(p[0])).join('、') : ''}</p>` : ''}
       </div>`;
     } else {
@@ -1101,7 +1105,7 @@
             ${kpi('年成長', (c.econ.growth * 100).toFixed(1) + '%', null)}
             ${kpi('國債／GDP', (debtR * 100).toFixed(0) + '%', null, 'debt', id)}
           </div>
-          ${nowNote(w)}
+          ${nowNote(w, id)}
       <p class="dim"><span>${(([a, b, d]) => `產值（GDP）占比：農業 ${a}%・工業 ${b}%・服務 ${d}%`)(pct100([c.econ.sec.agri.Y, c.econ.sec.ind.Y, c.econ.sec.serv.Y]))}</span>・
             通膨 ${(c.econ.inflation * 100).toFixed(1)}%・失業 ${(c.demo.unemployment * 100).toFixed(1)}%・稅率 ${(c.fiscal.taxRate * 100).toFixed(1)}%</p>
           ${adv ? budgetTable(c) : ''}
@@ -1119,6 +1123,7 @@
         </div>
         <div class="card"><h3>科技 <button class="why" style="position:static" data-act="why" data-c="${id}" data-m="research" aria-label="為什麼">?</button></h3>
           <p>研究中：${techNow.map(esc).join('、') || '—'}</p>
+          ${(c.research.current || []).some((t) => w.invented[t] && w.invented[t].by !== id) ? `<p class="dim">世界上已經有人發明的技術（${(c.research.current || []).filter((t) => w.invented[t] && w.invented[t].by !== id).map((t) => esc(WS.Data.techs[t].name)).join('、')}），${esc(c.name)}還沒有掌握，研究是在學習引進；進度用的點數比自己發明少。</p>` : ''}
           <div>${adopted.slice(0, adv ? 30 : 8).map(([t, s]) => `<div class="meter"><span>${esc(WS.Data.techs[t].name)}</span><div class="bar"><i style="width:${s.adoption * 100}%"></i></div><span class="num">${(s.adoption * 100).toFixed(0)}%</span><span></span></div>`).join('')}</div>
           <p class="dim">普及度＝技術實際應用程度。發明之後仍需投資與人才才會普及。</p>
         </div>
@@ -1130,7 +1135,7 @@
         </div>
       </div>
       <div class="card"><h3>外交關係</h3><div class="table-wrap"><table>
-        <tr><th>國家</th><th>關係</th><th>互信</th><th>貿易</th><th>狀態</th><th></th></tr>
+        <tr><th>國家</th><th>關係</th><th>互信</th><th>${noMoney(w) ? '以物易物' : '貿易'}</th><th>狀態</th><th></th></tr>
         ${rels.map(([o, r]) => `<tr><td>${esc(w.countries[o].name)}</td><td class="num ${cls(r.rel)}">${r.rel.toFixed(0)}</td><td class="num">${r.trust.toFixed(0)}</td><td class="num">${(r.trade * 100).toFixed(0)}%</td>
           <td>${r.war ? '<span class="tag red">戰爭</span>' : r.alliance ? '<span class="tag blue">同盟</span>' : ''}</td><td><button class="link" data-act="why-rel" data-a="${id}" data-b="${o}">原因</button></td></tr>`).join('')}
       </table></div></div>
@@ -1139,13 +1144,14 @@
         ${(() => { const gs = decisionGroups(c.decisions).reverse(); const row = (g) => { const d = g.last; return `<div class="policy"><div><b>${g.n > 1 ? `${g.first.y}.${g.first.m}–${d.y}.${d.m}` : `${d.y}.${d.m}`}　${esc(d.name)}${g.n > 1 ? `<span class="dim" style="margin-inline-start:4px">（連續 ${g.n} 次）</span>` : ''}</b>
           <small>問題：${d.problems.map((p) => esc(p[0]) + ' ' + f2(p[1])).join('、') || '無明顯問題'}${d.alternatives.length ? '｜其他候選：' + d.alternatives.map((a) => esc(a[0]) + ' ' + f2(a[1])).join('、') : ''}</small>
           ${d.policy === null ? `<small class="why-lines">為什麼沒有行動：${(d.why ? d.why : (d.rejected && d.rejected.length ? d.rejected.map((r) => `「${r[0]}」無法執行：${r[1]}`) : [`評分最高的方案未達門檻 ${w.params.agents.minScore}`])).map((x) => `<span class="cl">${esc(x)}</span>`).join('')}</small>` : ''}
+          ${d.urgent ? `<small class="why-lines"><span class="cl">${esc(d.urgent)}</span></small>` : ''}
           ${d.crisis ? `<small class="why-lines">危機中，救命的政策這次沒有選：${d.crisis.map((x) => `<span class="cl">${esc(x)}</span>`).join('')}</small>` : ''}</div><span class="num dim">${typeof d.score === 'number' ? f2(d.score) : d.score}</span></div>`; };
           // 先列最近 6 列，更早的收在「顯示更早的紀錄」裡（第十一輪：只看得到 6 條，以為被截斷）
           return gs.slice(0, 6).map(row).join('') + (gs.length > 6 ? `<details class="more"><summary>顯示更早的 ${gs.length - 6} 列紀錄（只保留最近 40 次決策）</summary>${gs.slice(6).map(row).join('')}</details>` : ''); })()}
       </div>
       ${canAct ? `<div class="card"><h3>${c.controller === 'player' ? '你的政策（完全控制）' : '玩家介入'}</h3>
         <p class="dim">系統依目前問題對每個政策評分。政策仍須通過引擎檢查（制度、財政、世界規則、冷卻時間）。</p>
-        ${ev.list.map((p) => `<div class="policy"><div>${esc(p.name)} <span class="num dim">評分 ${f2(p.score)}</span><small>${esc(WS.Policies.defs[p.id].desc)}${p.feasible !== true ? '・<span class="bad">' + esc(p.feasible) + '</span>' : ''}</small></div>
+        ${ev.list.map((p) => `<div class="policy"><div>${esc(p.name)} <span class="num dim">評分 ${f2(p.score)}</span><small>${esc(WS.Policies.descOf(p.id, w))}${p.feasible !== true ? '・<span class="bad">' + esc(p.feasible) + '</span>' : ''}</small></div>
           <button class="btn small" data-act="policy" data-c="${id}" data-p="${p.id}" ${p.feasible !== true ? 'disabled' : ''}>執行</button></div>`).join('')}
       </div>` : ''}`;
   }
@@ -1165,9 +1171,21 @@
   const noMoney = (w) => w.rules.currency === false;
   // 三測（GDP 2,256／2,358／2,350 億對不上）：總覽與國家頁是「現在這個月」的數字，歷史紀錄、圖表、「為什麼」是每年年底結算的數字。
   // 不是一月時寫清楚，玩家才知道為什麼差一點；「／年」是和 12 個月前相比
-  function nowNote(w) {
-    if (w.month === 1) return '';
-    return `<p class="dim now-note">${noMoney(w) ? `這裡的人口與產出是 ${w.year} 年 ${w.month} 月的現況（產出旁的「／年」是和 12 個月前相比）；歷史紀錄、圖表與「為什麼」用每年年底結算的數字，所以會差一點。` : `這裡的人口與 GDP 是 ${w.year} 年 ${w.month} 月的現況（GDP 旁的「／年」是和 12 個月前相比）；歷史紀錄、圖表與「為什麼」用每年年底結算的數字，所以會差一點。`}</p>`;
+  // 四測：一月時 note 不出現，玩家看到 2,320／2,301／2,350 億仍不知道差在哪。現在一律寫出統計時點，並把年底結算的數字一起列出
+  function nowNote(w, id) {
+    const s = w.series, n = s.labels.length;
+    const word = noMoney(w) ? '產出' : 'GDP';
+    const ser = id ? s.c[id] : s.world;
+    const last = (k) => (ser && ser[k] && n > 0 ? ser[k][n - 1] : null);
+    const g = last('gdp'), g0 = ser && ser.gdp && n > 1 ? ser.gdp[n - 2] : null, pp = last('pop');
+    const yEnd = n ? s.labels[n - 1] - 1 : null;   // 年度數列在每年一月記下「上一年年底」的數字（標籤是新的一年）
+    const ids = U.ids(w);
+    const now = id ? w.countries[id].econ.gdp : ids.reduce((a, k) => a + w.countries[k].econ.gdp, 0);
+    const popNow = id ? U.popTotal(w.countries[id]) : ids.reduce((a, k) => a + U.popTotal(w.countries[k]), 0);
+    const endTxt = g != null && n > 1 ? `歷史紀錄、圖表與「為什麼」寫的是 ${yEnd} 年底結算的人口 ${fPop(pp)}、${word} ${fGdp(g)}（全年 ${U.sgn(g0 ? (g / g0 - 1) * 100 : 0)}%）。` : '歷史紀錄、圖表與「為什麼」寫的是每年年底結算的數字。';
+    // 一月和前一年年底常差很多：農業產出每年一月依當年收成（天氣）重新計算
+    const jan = w.month === 1 && g != null && Math.abs(now / g - 1) >= 0.01 ? `一月依 ${w.year} 年的收成重新計算農業產出，所以和去年年底差 ${U.sgn((now / g - 1) * 100)}%。` : '';
+    return `<p class="dim now-note">這裡的人口 ${fPop(popNow)}、${word} ${fGdp(now)} 是 ${w.year} 年 ${w.month} 月的現況，「／年」是和 12 個月前相比；${endTxt}${jan}</p>`;
   }
   function noMoneyEcon(w, c, id, adv) {
     const e = w.params.economy;
@@ -1179,6 +1197,7 @@
         ${kpi('年成長', (c.econ.growth * 100).toFixed(1) + '%', null)}
         ${kpi('公共撥用比例', (c.fiscal.taxRate * 100).toFixed(1) + '%', null)}
       </div>
+      ${nowNote(w, id)}
       <p class="dim"><span>${(([a, b, d]) => `產出占比：農業 ${a}%・工業 ${b}%・服務 ${d}%`)(pct100([c.econ.sec.agri.Y, c.econ.sec.ind.Y, c.econ.sec.serv.Y]))}</span>・<span>沒有分配到工作的勞動力 ${(c.demo.unemployment * 100).toFixed(1)}%</span></p>
       <p class="dim">沒有貨幣，所以沒有價格、通貨膨脹、國債與利息。產出是把各種實物產出用同一把尺折算的「替代估值」，只用來和其他國家、其他年份比較，不是錢。政府只能使用當期撥用的產出（公共撥用比例），不能借貸。</p>
       <details class="qa"><summary>「沒有貨幣」實際改變了什麼</summary><ul class="list-plain">
@@ -1293,7 +1312,7 @@
           ${q.metric ? `<p><button class="link" data-act="why" data-c="${id}" data-m="${q.metric}" data-s="${q.scope}">展開完整原因 ›</button></p>` : ''}
           ${q.eventId ? `<p><button class="link" data-act="event" data-id="${q.eventId}">查看事件 ›</button></p>` : ''}</div></details>`).join('')}
       </div>
-      <div class="card"><h3>查詢任一指標</h3><div class="row">${Object.entries(WS.Explain.METRIC_NAMES).map(([m, n]) => `<button class="btn small" data-act="why" data-c="${id}" data-m="${m}">${n}</button>`).join('')}</div></div>`;
+      <div class="card"><h3>查詢任一指標</h3><div class="row">${Object.entries(WS.Explain.METRIC_NAMES).filter(([m]) => !(noMoney(w) && m === 'debt')).map(([m, n]) => `<button class="btn small" data-act="why" data-c="${id}" data-m="${m}">${noMoney(w) && m === 'gdp' ? '產出（替代估值）' : n}</button>`).join('')}</div></div>`;
   }
 
   function whyModal(cid, metric, scope) {
@@ -1445,7 +1464,8 @@
     ], { h: 180, label: metricLabel(w, metric), unit: METRIC_UNIT[metric] }) : '';
     // 和重點摘要同一種排序：GDP 或人口百分比差距大的在前（制度改變的國家也列出）
     // 先列差距最大的 6 國，其餘收在「顯示其他 n 國」裡（三測：報告只列 6 國，看起來被截斷）
-    const othersAll = R.rows.filter((r) => r.id !== R.focus && (r.mag == null || r.mag >= 1 || r.regimeChanged));
+    // 四測：差距不到 1% 的國家原本不列（8 國劇本只看到 4 國，像是缺了德法英）→ 全部列出，差距小的排在後面
+    const othersAll = R.rows.filter((r) => r.id !== R.focus);
     const others = othersAll.slice(0, 6), othersMore = othersAll.slice(6);
     const otherRow = (r) => r.orig && r.alt
       ? `<tr><td>${esc(r.name)}</td><td class="num ${cls(r.alt.gdp - r.orig.gdp)}">${pct(r.orig.gdp, r.alt.gdp, 'gdp')}</td><td class="num ${cls(r.alt.pop - r.orig.pop)}">${pct(r.orig.pop, r.alt.pop, 'pop')}</td><td>${r.orig.regime === r.alt.regime ? esc(r.orig.regime) : `<span class="gold">${esc(r.orig.regime)} → ${esc(r.alt.regime)}</span>`}</td></tr>`
@@ -1558,11 +1578,12 @@
     const crit = evs.some((e) => WS.Events.isCritical(w, e));
     openModal(`<h2>${crit ? '重大危機' : '重要事件'}：要介入嗎？</h2>
       ${S.resumeAuto ? '<p class="dim" style="margin:0 0 8px">自動播放已暫停。選好後關掉這個視窗，世界會自動繼續運轉。</p>' : ''}
+      ${manual && manual.n > 1 ? `<p class="gold" style="margin:0 0 6px">已經繼續推進，又遇到新的危機（這次推進的第 ${manual.n} 個）。</p>` : ''}
       ${manual ? `<p class="dim" style="margin:0 0 8px">推進時遇到重大危機，世界先停在 ${w.year} 年 ${w.month} 月，讓你決定要不要介入。關掉這個視窗後，會自動把剩下的 ${manual.left} 個月推進完。不想被打斷，可以在下方改成「全部交由系統」。</p>` : ''}
       ${pic ? mediaHtml(pic) : ''}
       <ul class="events">${evs.map(eventItem).join('')}</ul>
       ${ev ? `<h3 style="color:var(--blue);font-size:14px;margin:12px 0 6px">${esc(focus.name)}可採取的政策（系統評分）</h3>
-        ${ev.list.filter((p) => p.feasible === true).slice(0, 5).map((p) => `<div class="policy"><div>${esc(p.name)} <span class="num dim">評分 ${f2(p.score)}</span><small>${esc(WS.Policies.defs[p.id].desc)}</small></div><button class="btn small" data-act="policy" data-c="${focus.id}" data-p="${p.id}" data-close="1">執行</button></div>`).join('')}`
+        ${ev.list.filter((p) => p.feasible === true).slice(0, 5).map((p) => `<div class="policy"><div>${esc(p.name)} <span class="num dim">評分 ${f2(p.score)}</span><small>${esc(WS.Policies.descOf(p.id, w))}</small></div><button class="btn small" data-act="policy" data-c="${focus.id}" data-p="${p.id}" data-close="1">執行</button></div>`).join('')}`
         : eventDivineHtml(evs)}
       <div class="row" style="margin-top:14px"><button class="btn primary" data-act="close-modal">交由系統處理，繼續</button>${S.resumeAuto || manual ? '<button class="btn" data-act="stay-paused">先停在這裡</button>' : ''}</div>
       <div class="pause-pick">${pauseSetting(true)}</div>`);
@@ -1604,9 +1625,9 @@
     const s = w.series, a = s.labels.indexOf(year), b = s.labels.indexOf(year + 1);
     if (a < 0 || b < 0) return [];
     const pc = (arr) => (arr[a] ? ((arr[b] - arr[a]) / arr[a]) * 100 : 0);
-    const out = [`世界人口 ${fPop(s.world.pop[b])}（${U.sgn(pc(s.world.pop))}%），世界 GDP ${fGdp(s.world.gdp[b])}（${U.sgn(pc(s.world.gdp))}%）`];
+    const out = [`世界人口 ${fPop(s.world.pop[b])}（${U.sgn(pc(s.world.pop))}%），${noMoney(w) ? '世界產出（替代估值）' : '世界 GDP'} ${fGdp(s.world.gdp[b])}（${U.sgn(pc(s.world.gdp))}%）`];
     const c = w.countries[w.focus], ser = s.c[w.focus];
-    if (c && ser && ser.pop[a] != null && ser.pop[b] != null) out.push(`${c.name}人口 ${U.sgn(pc(ser.pop))}%、GDP ${U.sgn(pc(ser.gdp))}%`);
+    if (c && ser && ser.pop[a] != null && ser.pop[b] != null) out.push(`${c.name}人口 ${U.sgn(pc(ser.pop))}%、${noMoney(w) ? '產出' : 'GDP'} ${U.sgn(pc(ser.gdp))}%`);
     return out;
   }
   // ---------- 年度摘要：沒有上頭條的事件依類別收在這裡（每件都能點開追查原因） ----------
@@ -1714,9 +1735,10 @@
     const r = engine.divine(st.kind, st.cid, st.opt || undefined);
     if (!r.ok) { toast('無法施展：' + r.reason); divineModal(); return; }
     autosave();
-    closeModal(); render();
+    render();
     // 全部效果都列出來（衛生援助：目標提高多少、實際預計累計多少），和紀錄裡寫的一致
-    toast('已施展：' + r.effects.join('；'), 9000);
+    // 四測：提示條太長，數字被切掉（「…預計累計提高」）→ 改成視窗，每一項一行，玩家自己關
+    openModal(`<h2>已施展神之手</h2><ul class="list-plain">${r.effects.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="dim">之後的變化寫在神之手紀錄裡。</p><div class="row"><button class="btn primary" data-act="close-modal">知道了</button></div>`);
   }
   function divineLogModal() {
     const w = W();
@@ -2004,6 +2026,7 @@
           ${langSetting()}
           ${themeSetting()}
           ${verText() ? `<p class="dim" style="margin:8px 0 0">版本 ${verText()}（回報問題時請一起附上；版本不同代表瀏覽器還在用舊檔案，請重新整理）</p>` : ''}
+          <p class="dim" style="margin:4px 0 0">這個世界的種子：<b translate="no">${esc(w.seed)}</b>（開新世界時填同一個種子，可以從同樣的起點重玩）</p>
         </div>
         ${helpCard()}
         <details class="card dev-info"><summary>開發者資訊（一般玩家不需要看）</summary>
@@ -2519,7 +2542,7 @@
       <div class="content">${tab()}</div>
       <nav class="nav"><div class="nav-inner">
         ${[['overview', '◉', '總覽'], ['country', '⛰', '地區'], ['world', '✦', '科技'], ['history', '⟲', '歷史'], ['explain', '？', '為什麼'], ['system', '⚙', '系統']]
-          .map(([k, ic, l]) => `<button data-act="tab" data-v="${k}" class="${S.tab === k ? 'on' : ''}"><span class="ic">${ic}</span>${l}</button>`).join('')}
+          .map(([k, ic, l]) => `<button data-act="tab" data-v="${k}" class="${S.tab === k ? 'on' : ''}" aria-current="${S.tab === k ? 'page' : 'false'}"><span class="ic" aria-hidden="true">${ic}</span>${l}</button>`).join('')}
       </div></nav>`;
   }
   function startAncient(seed) {
@@ -2544,7 +2567,9 @@
     render(); window.scrollTo(0, 0);
   }
 
-  function doAdvance(months) {
+  function doAdvance(months, chained) {
+    // 四測：危機很多的世界（例如人們不需要工作的饑荒）按「繼續」後下個月又遇到危機，視窗看起來沒關，像按鈕沒反應 → 寫出這是第幾個
+    S.chainN = chained ? (S.chainN || 1) + 1 : 1;
     if (ended()) { endingModal(); return { stopped: true, ended: true }; }
     const res = engine.advance(months);
     autosave();
@@ -2553,7 +2578,7 @@
     if (res.stopped) {
       stopAuto();
       const left = months - res.advanced;
-      decisionModal(res.events, left > 0 ? { left } : null);
+      decisionModal(res.events, left > 0 ? { left, n: S.chainN } : null);
       S.resumeLeft = left > 0 ? left : 0;
     }
     return res;
