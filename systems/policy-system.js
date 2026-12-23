@@ -65,14 +65,14 @@
     raise_tax: {
       name: '加稅', desc: '提高稅率以改善財政。',
       effects: { fiscal: 0.8 }, costs: { stability: 0.3 },
-      feasible: (c) => c.fiscal.taxRate < 0.35 ? true : '稅率已高',
-      apply(c) { c.fiscal.taxRate += 0.015; c.pol.support -= 4; U().cause(c, 'stability', '政策：加稅', -1); c.pol.stability -= 1; return ['稅率 +1.5%', '民眾支持 −4']; }
+      feasible: (c, w) => c.fiscal.taxRate < 0.35 ? true : w.rules.currency === false ? '公共撥用比例已高' : '稅率已高',
+      apply(c, w) { c.fiscal.taxRate += 0.015; c.pol.support -= 4; U().cause(c, 'stability', '政策：' + P.nameOf('raise_tax', w), -1); c.pol.stability -= 1; return [(w.rules.currency === false ? '公共撥用比例' : '稅率') + ' +1.5%', '民眾支持 −4']; }
     },
     cut_tax: {
       name: '減稅', desc: '降低稅率，刺激經濟與支持度。',
       effects: { growth: 0.3, stability: 0.2 }, costs: { fiscal: 0.5 },
-      feasible: (c, w) => (w.rules.currency === false || c.fiscal.debt / c.econ.gdp < 0.5) && c.fiscal.taxRate > 0.03 ? true : c.fiscal.taxRate <= 0.03 ? '稅率已低' : '債務過高',
-      apply(c) { c.fiscal.taxRate -= 0.015; c.pol.support += 3; return ['稅率 −1.5%', '民眾支持 +3']; }
+      feasible: (c, w) => (w.rules.currency === false || c.fiscal.debt / c.econ.gdp < 0.5) && c.fiscal.taxRate > 0.03 ? true : c.fiscal.taxRate <= 0.03 ? (w.rules.currency === false ? '公共撥用比例已低' : '稅率已低') : '債務過高',
+      apply(c, w) { c.fiscal.taxRate -= 0.015; c.pol.support += 3; return [(w.rules.currency === false ? '公共撥用比例' : '稅率') + ' −1.5%', '民眾支持 +3']; }
     },
     austerity: {
       name: '財政緊縮', desc: '降低可容忍的赤字。',
@@ -243,6 +243,10 @@
     }
   };
 
+  // 沒有貨幣的世界沒有「稅」：加稅、減稅寫成提高／降低公共撥用比例（四測：決策候選仍寫加稅、減稅）
+  const NO_MONEY_NAMES = { raise_tax: ['提高公共撥用', '提高政府撥用的產出比例以改善公共資源。'], cut_tax: ['降低公共撥用', '降低政府撥用的產出比例，刺激生產與支持度。'] };
+  P.nameOf = (id, w) => (w && w.rules.currency === false && NO_MONEY_NAMES[id] ? NO_MONEY_NAMES[id][0] : P.defs[id].name);
+  P.descOf = (id, w) => (w && w.rules.currency === false && NO_MONEY_NAMES[id] ? NO_MONEY_NAMES[id][1] : P.defs[id].desc);
   // 檢查政策是否可執行（玩家與 AI 共用）
   P.check = function (c, w, id) {
     const d = P.defs[id];

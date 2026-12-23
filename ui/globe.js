@@ -483,7 +483,8 @@
         [L.x - tw / 2, L.y - L.r - 3 - th]
       ];
       let box = null;
-      for (const [bx, by] of tries) { const b = [bx, by, tw, th]; if (!hit(b)) { box = b; break; } }
+      // 四測：地球右邊緣的國名被切掉（衣索比亞）→ 超出畫面的位置不用
+      for (const [bx, by] of tries) { const b = [bx, by, tw, th]; if (bx >= 2 && bx + tw <= this.cw - 2 && by >= 2 && !hit(b)) { box = b; break; } }
       if (!box) continue;
       placed.push(box);
       ctx.globalAlpha = L.a;
