@@ -847,7 +847,7 @@
   }
   function eventItem(e) {
     if (isAnc()) return aEventItem(e); // 遠古一期好幾年，日期寫成「西元前 … 年」
-    const cl = (e.type === 'war' ? 'war ' : '') + (e.level >= 3 ? 'l3 ' : '') + (e.type === 'historical-missed' ? 'missed ' : '') + (e.type === 'whatif' ? 'wi' : '');
+    const cl = (e.type === 'war' ? 'war ' : '') + (e.level >= 3 ? 'l3 ' : '') + (/的機器率先接手/.test(e.title) ? 'machine ' : '') + (e.type === 'historical-missed' ? 'missed ' : '') + (e.type === 'whatif' ? 'wi' : '');
     const can = WS.WhatIf.options(W(), e).length > 0;
     return `<li class="${cl}" data-act="event" data-id="${e.id}">${can ? `<button class="wi-chip" data-act="whatif" data-id="${e.id}" aria-label="如果這件事改寫了？">如果？</button>` : ''}<div class="when">${e.y}.${String(e.m).padStart(2, '0')}・${typeLabel(e.type)}</div>${esc(e.title)}</li>`;
   }
@@ -935,12 +935,12 @@
     const w = W();
     const ids = U.ids(w);
     const toggle = `<div class="seg mini">${[['globe', '球體'], ['flat', '平面']].map(([v, l]) => `<button data-act="map-view" data-v="${v}" class="${S.mapView === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-    if (S.mapView === 'flat' || !globe) return `<div class="card"><h3>世界地圖 ${toggle}</h3>${mapSvg()}</div>`;
+    if (S.mapView === 'flat' || !globe) return `<div class="card"><h3>世界地圖 ${toggle}</h3>${machineLine()}${mapSvg()}</div>`;
     const pop = ids.reduce((s, id) => s + U.popTotal(w.countries[id]), 0);
     const gdp = ids.reduce((s, id) => s + w.countries[id].econ.gdp, 0);
     const wars = w.wars.filter((x) => !x.ended).length;
     const allies = Object.values(w.relations).filter((r) => r.alliance && !r.war).length;
-    return `<div class="card observatory"><h3>行星觀測窗 ${toggle}</h3>
+    return `<div class="card observatory"><h3>行星觀測窗 ${toggle}</h3>${machineLine()}
       <div class="globe-slot" id="globe-slot">
         <div class="hud-tag tl"><i class="live">即時</i><b>${w.year}</b>.${String(w.month).padStart(2, '0')}<span>世界線：${esc(w.branch.name)}</span></div>
         <div class="hud-tag tr">人口<b class="num">${fPop(pop)}</b></div>
@@ -1182,6 +1182,14 @@
   function machineMeter(label, v) {
     return `<div class="meter machine"><span>${label}</span><div class="bar"><i style="width:${U.clamp(v * 100, 0, 100)}%"></i></div><b class="num">${machinePct(v)}</b></div>`;
   }
+  // 第一屏的一行摘要，點了捲到「機器接手工作」卡片（冥冥 2026-12-30：不捲下去看不到卡片）
+  function machineLine() {
+    const w = W();
+    if (isAnc() || w.rules.work !== 'postwork') return '';
+    const E = WS.Economy, top = U.ids(w).map((id) => w.countries[id]).sort((a, b) => E.machineShare(b, w) - E.machineShare(a, w))[0];
+    const v = top ? E.machineShare(top, w) : 0, next = (w.params.rules.machineSteps || []).find((x) => v < x);
+    return `<button class="machine-line" data-act="machine-card"><b>機器接手工作</b><span>全世界平均</span><b class="num">${machinePct(E.worldMachineShare(w))}</b>${v >= 0.0005 ? `<span>${esc(top.name)}</span><b class="num">${machinePct(v)}</b>` : ''}${next ? `<span>下個里程碑 ${Math.round(next * 100)}%</span>` : ''}</button>`;
+  }
   // 總覽：這條規則現在作用到哪裡（冥冥 2026-12-30：前幾十年看不出規則有作用）
   function machineCard() {
     const w = W();
@@ -1191,7 +1199,7 @@
     const f = w.mode === 'country' && w.countries[w.focus];
     const m = w.params.rules.machines, seen = [...new Set(Object.values(m).flatMap((x) => Object.keys(x)))];
     const next = (w.params.rules.machineSteps || []).find((x) => E.machineShare(top, w) < x);
-    return `<div class="card"><h3>機器接手工作 <span class="tag gold">人們不需要工作</span></h3>
+    return `<div class="card" id="machine-card"><h3>機器接手工作 <span class="tag gold">人們不需要工作</span></h3>
       ${machineMeter('全世界平均', all)}
       ${f ? machineMeter(esc(f.name), E.machineShare(f, w)) : ''}
       ${top && top !== f && E.machineShare(top, w) >= 0.0005 ? machineMeter(esc(top.name), E.machineShare(top, w)) : ''}
@@ -2741,6 +2749,7 @@
     const a = t.dataset.act, v = t.dataset.v;
     switch (a) {
       case 'close-modal': closeModal(); break;
+      case 'machine-card': { const el2 = document.getElementById('machine-card'); if (el2) window.scrollTo({ top: el2.getBoundingClientRect().top + window.scrollY - (document.querySelector('.topbar') ? document.querySelector('.topbar').offsetHeight : 60) - 8, behavior: 'smooth' }); break; }
       case 'more-rules': ev.preventDefault(); S.moreRules = !S.moreRules; if (S.screen === 'setup') renderSetup(); else render(); break;
       case 'fullscreen': toggleFullscreen(); break;
       case 'intro': case 'feedback': S.resumeAuto = false; S.resumeLeft = 0; if (S.auto) { stopAuto(); render(); } if (a === 'intro') introModal(); else feedbackModal(); break;

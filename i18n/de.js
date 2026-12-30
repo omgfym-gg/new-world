@@ -4102,6 +4102,7 @@
     "{0}的機器率先接手 {1}% 的工作": "Maschinen in {0} übernehmen als erste {1}% der Arbeit",
     "人們不需要工作的世界：機器接手多少工作，就有多少人可以不用工作。": "In einer Welt, in der niemand arbeiten muss, können so viele aufhören, wie Maschinen ersetzen.",
     "「{0}」普及 {1}%，接手約 {2}% 的工作": "„{0}“ zu {1}% verbreitet, übernimmt etwa {2}% der Arbeit",
+    "下個里程碑 {0}%": "Nächster Meilenstein {0}%",
     "機器接手工作": "Arbeit durch Maschinen",
     "機器接手多少工作，就有多少人可以不用工作；其餘的工作仍由人來做。": "So viele Menschen können aufhören zu arbeiten, wie Maschinen ersetzen; den Rest erledigen weiterhin Menschen.",
     "失業比例只算仍然參與工作的人，主要跟著景氣和社會衝突變動，和機器接手多少無關。": "Der Arbeitslosenanteil zählt nur Menschen, die noch am Arbeitsleben teilnehmen; er folgt vor allem Konjunktur und sozialen Konflikten, nicht den Maschinen.",
