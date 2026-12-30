@@ -4087,6 +4087,19 @@
     "需要 < {0}": "serve < {0}",
     "為什麼：{0}": "Perché: {0}",
     "國債減少 {0}%（違約重整）": "Debito pubblico ridotto del {0}% (default e ristrutturazione)",
-    "一月依 {0} 年的收成重新計算農業產出，所以和去年年底差 {1}%。": "A gennaio la produzione agricola viene ricalcolata in base al raccolto {0}, quindi differisce del {1}% dalla fine dell'anno scorso."
+    "一月依 {0} 年的收成重新計算農業產出，所以和去年年底差 {1}%。": "A gennaio la produzione agricola viene ricalcolata in base al raccolto {0}, quindi differisce del {1}% dalla fine dell'anno scorso.",
+    "危機程度 {0}：評分最高的「{1}」{2} 會占用救急的資源，危機緩和前先不做": "Livello di crisi {0}: «{1}» ({2}), l’opzione col punteggio più alto, sottrarrebbe risorse d’emergenza; rinviata finché la crisi non si attenua",
+    "條件已經全部成立，但革命不會立刻發生：每個月約有 {0}% 的機率爆發，到現在還沒有遇上。": "Tutte le condizioni sono soddisfatte, ma la rivoluzione non scoppia subito: c’è circa il {0}% di probabilità al mese e finora non è successo.",
+    "獨立前就算一個政治實體，所以世界的國家總數不變": "Contava già come entità politica prima dell’indipendenza, quindi il numero di paesi del mondo non cambia",
+    "{0}可耕地比例 {1}%，務農人口只有 {2}%": "{0}: terra coltivabile {1}%, solo il {2}% della popolazione coltiva",
+    "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "Qui si vive di caccia e raccolta e la popolazione è vicina al massimo che il cibo selvatico può sostenere, perciò da millenni quasi non cresce.",
+    "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "Popolazione, produzione e stabilità di ogni anno sono i valori di fine anno; tra parentesi il confronto con la fine dell’anno precedente (il primo anno, con l’inizio del mondo).",
+    "仍想工作但沒有分配到工作的人 {0}%": "Persone che vogliono ancora lavorare ma senza lavoro assegnato: {0}%",
+    "這個世界的人不需要工作：上面的比例只算仍然參與工作的人，不是全部人口。": "In questo mondo non serve lavorare: la percentuale sopra conta solo chi partecipa ancora al lavoro, non tutta la popolazione.",
+    "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "Per formare un’alleanza: relazione tra i due superiore a 15, questo paese ha un nemico con relazione inferiore a −30 e anche la relazione dell’altro paese con quel nemico è inferiore a 0.",
+    "同盟的關係降到 0 以下就瓦解。": "L’alleanza si scioglie se la relazione scende sotto 0.",
+    "新世界": "Nuovo mondo",
+    "{0}・自訂世界": "{0} · Mondo personalizzato",
+    "起始年代越早，能代替人力的機器越少：從 1911 年開始，前幾十年可能有很多國家缺糧、政局動盪，之後才慢慢恢復": "Prima si comincia, meno macchine possono sostituire le persone: dal 1911 molti paesi possono soffrire carestie e instabilità nei primi decenni, per poi riprendersi lentamente"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

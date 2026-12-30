@@ -322,7 +322,7 @@
   const chronLines = (text) => String(text || '').split('\n').filter((l) => l.trim()).map((l) => `<span class="cl">${esc(l)}</span>`).join('');
   // 四測：歷史頁的 GDP 和總覽差一點卻沒寫統計時點 → 開頭說明每年的數字是年底結算
   function chronicleHtml(w) {
-    return (isAnc() ? '' : '<p class="dim">每一年的人口、GDP 與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。</p>') + chronicleBody(w);
+    return (isAnc() ? '' : noMoney(w) ? '<p class="dim">每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。</p>' : '<p class="dim">每一年的人口、GDP 與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。</p>') + chronicleBody(w);
   }
   function chronicleBody(w) {
     // 國家模式：依目前在看的國家（國家頁選的國家，沒有就是觀察國家）重新整理每一年的紀錄（只讀年度數列、因果帳、事件紀錄）
@@ -640,7 +640,7 @@
     const summary = buildSummary(s);
     app.innerHTML = `
       <div class="setup">
-        <div class="setup-head"><button class="btn small" data-act="home">‹ 返回</button><h2>${country ? '國家模式' : '全球模式'}・新世界</h2></div>
+        <div class="setup-head"><button class="btn small" data-act="home">‹ 返回</button><h2>${country ? '國家模式' : '全球模式'}・${s.depth === 'simple' ? '新世界' : '自訂世界'}</h2></div>
         <div class="card">
           <h3>設定深度</h3>
           ${seg('depth', s.depth, [['simple', '簡易模式', '預設・推薦'], ['custom', '自訂模式', '修改少數規則'], ['advanced', '進階模式', '數據、公式、參數']])}
@@ -1051,7 +1051,7 @@
       <div class="row" style="margin-top:10px">${Object.keys(w.rules).map((k) => `<span class="tag ${w.rules[k] !== RULE_DEFAULTS[k] ? 'gold' : ''}">${esc(WS.Data.rules[k].name)}：${esc(WS.Rules.describe(k, w.rules[k]))}</span>`).join('')}</div></div>`;
     }
     // 全球模式只列重要事件（領導人更替、各國政策等收進年度摘要）
-    const evAll = w.events.filter((e) => e.level >= 3 || (w.mode === 'country' && e.level >= 2 && e.countries.includes(w.focus)));
+    const evAll = WS.History.mergeCauses(w.events.filter((e) => e.level >= 3 || (w.mode === 'country' && e.level >= 2 && e.countries.includes(w.focus))));
     const evs = evAll.slice(-12).reverse();
     // 總覽只放最近的一部分，明白寫出來並指向完整紀錄（第十一輪：玩家以為更早的內容被截斷了）
     const evMore = evAll.length > evs.length ? `<p class="dim more-note">這裡只列最近 ${evs.length} 件（共 ${evAll.length} 件）；更早的事件在「歷史」頁的時間線。</p>` : '';
@@ -1134,7 +1134,9 @@
           ${adv && c.mil.parts ? `<p class="dim">能力＝100 × 人員 ${c.mil.parts.personnel.toFixed(2)} × 訓練 ${c.mil.parts.training.toFixed(2)} × 裝備 ${c.mil.parts.equipment.toFixed(2)} × 指揮 ${c.mil.parts.command.toFixed(2)} × 後勤 ${c.mil.parts.logistics.toFixed(2)} × 科技 ${c.mil.parts.tech.toFixed(2)}</p>` : ''}
         </div>
       </div>
-      <div class="card"><h3>外交關係</h3><div class="table-wrap"><table>
+      <div class="card"><h3>外交關係</h3>
+        <p class="dim">結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。同盟的關係降到 0 以下就瓦解。</p>
+        <div class="table-wrap"><table>
         <tr><th>國家</th><th>關係</th><th>互信</th><th>${noMoney(w) ? '以物易物' : '貿易'}</th><th>狀態</th><th></th></tr>
         ${rels.map(([o, r]) => `<tr><td>${esc(w.countries[o].name)}</td><td class="num ${cls(r.rel)}">${r.rel.toFixed(0)}</td><td class="num">${r.trust.toFixed(0)}</td><td class="num">${(r.trade * 100).toFixed(0)}%</td>
           <td>${r.war ? '<span class="tag red">戰爭</span>' : r.alliance ? '<span class="tag blue">同盟</span>' : ''}</td><td><button class="link" data-act="why-rel" data-a="${id}" data-b="${o}">原因</button></td></tr>`).join('')}
@@ -1145,6 +1147,7 @@
           <small>問題：${d.problems.map((p) => esc(p[0]) + ' ' + f2(p[1])).join('、') || '無明顯問題'}${d.alternatives.length ? '｜其他候選：' + d.alternatives.map((a) => esc(a[0]) + ' ' + f2(a[1])).join('、') : ''}</small>
           ${d.policy === null ? `<small class="why-lines">為什麼沒有行動：${(d.why ? d.why : (d.rejected && d.rejected.length ? d.rejected.map((r) => `「${r[0]}」無法執行：${r[1]}`) : [`評分最高的方案未達門檻 ${w.params.agents.minScore}`])).map((x) => `<span class="cl">${esc(x)}</span>`).join('')}</small>` : ''}
           ${d.urgent ? `<small class="why-lines"><span class="cl">${esc(d.urgent)}</span></small>` : ''}
+          ${d.held ? `<small class="why-lines"><span class="cl">${esc(d.held)}</span></small>` : ''}
           ${d.crisis ? `<small class="why-lines">危機中，救命的政策這次沒有選：${d.crisis.map((x) => `<span class="cl">${esc(x)}</span>`).join('')}</small>` : ''}</div><span class="num dim">${typeof d.score === 'number' ? f2(d.score) : d.score}</span></div>`; };
           // 先列最近 6 列，更早的收在「顯示更早的紀錄」裡（第十一輪：只看得到 6 條，以為被截斷）
           return gs.slice(0, 6).map(row).join('') + (gs.length > 6 ? `<details class="more"><summary>顯示更早的 ${gs.length - 6} 列紀錄（只保留最近 40 次決策）</summary>${gs.slice(6).map(row).join('')}</details>` : ''); })()}
@@ -1198,7 +1201,8 @@
         ${kpi('公共撥用比例', (c.fiscal.taxRate * 100).toFixed(1) + '%', null)}
       </div>
       ${nowNote(w, id)}
-      <p class="dim"><span>${(([a, b, d]) => `產出占比：農業 ${a}%・工業 ${b}%・服務 ${d}%`)(pct100([c.econ.sec.agri.Y, c.econ.sec.ind.Y, c.econ.sec.serv.Y]))}</span>・<span>沒有分配到工作的勞動力 ${(c.demo.unemployment * 100).toFixed(1)}%</span></p>
+      <p class="dim"><span>${(([a, b, d]) => `產出占比：農業 ${a}%・工業 ${b}%・服務 ${d}%`)(pct100([c.econ.sec.agri.Y, c.econ.sec.ind.Y, c.econ.sec.serv.Y]))}</span>・<span>${w.rules.work === 'postwork' ? `仍想工作但沒有分配到工作的人 ${(c.demo.unemployment * 100).toFixed(1)}%` : `沒有分配到工作的勞動力 ${(c.demo.unemployment * 100).toFixed(1)}%`}</span></p>
+      ${w.rules.work === 'postwork' ? '<p class="dim">這個世界的人不需要工作：上面的比例只算仍然參與工作的人，不是全部人口。</p>' : ''}
       <p class="dim">沒有貨幣，所以沒有價格、通貨膨脹、國債與利息。產出是把各種實物產出用同一把尺折算的「替代估值」，只用來和其他國家、其他年份比較，不是錢。政府只能使用當期撥用的產出（公共撥用比例），不能借貸。</p>
       <details class="qa"><summary>「沒有貨幣」實際改變了什麼</summary><ul class="list-plain">
         <li>工業與服務業的生產誘因下降：生產效率乘上 ${e.noCurrencyEfficiency}（「為什麼」裡寫成「世界規則：沒有貨幣」）</li>
@@ -1260,7 +1264,7 @@
     }
     let evs = w.events.slice().reverse();
     // 國家模式：觀察國家的領導人更替也算大事（第十一輪：1916 年袁世凱 → 孫文沒有出現在大事裡）
-    if (S.histFilter === 'major') evs = evs.filter((e) => e.level >= 3 || e.type === 'historical-missed' || (w.mode === 'country' && e.type === 'leader' && e.countries.includes(w.focus)));
+    if (S.histFilter === 'major') evs = WS.History.mergeCauses(evs.filter((e) => e.level >= 3 || e.type === 'historical-missed' || (w.mode === 'country' && e.type === 'leader' && e.countries.includes(w.focus))));
     if (S.histFilter === 'focus') evs = evs.filter((e) => e.countries.includes(w.focus));
     // 只列同一個時代（遠古／近代）的存檔，內容相同的（同名、同世界線、同年月）只列最新的一個
     const seen = new Set();
