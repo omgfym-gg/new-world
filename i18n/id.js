@@ -4102,6 +4102,7 @@
     "{0}的機器率先接手 {1}% 的工作": "Mesin di {0} pertama kali mengambil alih {1}% pekerjaan",
     "人們不需要工作的世界：機器接手多少工作，就有多少人可以不用工作。": "Di dunia tanpa keharusan bekerja, sebanyak pekerjaan yang diambil alih mesin, sebanyak itu orang boleh berhenti.",
     "「{0}」普及 {1}%，接手約 {2}% 的工作": "“{0}” tersebar {1}%, mengambil alih sekitar {2}% pekerjaan",
+    "下個里程碑 {0}%": "Tonggak berikutnya {0}%",
     "機器接手工作": "Pekerjaan oleh mesin",
     "機器接手多少工作，就有多少人可以不用工作；其餘的工作仍由人來做。": "Sebanyak pekerjaan yang diambil alih mesin, sebanyak itu orang boleh tidak bekerja; sisanya masih dikerjakan manusia.",
     "失業比例只算仍然參與工作的人，主要跟著景氣和社會衝突變動，和機器接手多少無關。": "Pengangguran hanya menghitung mereka yang masih ikut bekerja; terutama mengikuti ekonomi dan konflik sosial, bukan mesin.",

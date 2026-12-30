@@ -4102,6 +4102,7 @@
     "{0}的機器率先接手 {1}% 的工作": "{0}: makineler dünyada ilk kez işin %{1} kadarını devraldı",
     "人們不需要工作的世界：機器接手多少工作，就有多少人可以不用工作。": "Kimsenin çalışmasının gerekmediği dünyada, makineler ne kadar iş devralırsa o kadar insan çalışmayabilir.",
     "「{0}」普及 {1}%，接手約 {2}% 的工作": "“{0}” yaygınlığı %{1}, işin yaklaşık %{2} kadarını devralıyor",
+    "下個里程碑 {0}%": "Sonraki dönüm noktası %{0}",
     "機器接手工作": "Makinelerin yaptığı iş",
     "機器接手多少工作，就有多少人可以不用工作；其餘的工作仍由人來做。": "Makineler ne kadar iş devralırsa o kadar insan çalışmayabilir; gerisini hâlâ insanlar yapar.",
     "失業比例只算仍然參與工作的人，主要跟著景氣和社會衝突變動，和機器接手多少無關。": "İşsizlik oranı yalnızca hâlâ çalışma hayatına katılanları sayar; makinelere değil, çoğunlukla ekonomiye ve toplumsal çatışmaya bağlıdır.",
