@@ -3190,10 +3190,10 @@
     "工作的人略減（勞動參與 ×0.95），儲蓄率略降": "Slightly fewer people work (labor participation ×0.95) and the savings rate dips",
     "貧富差距目標下降、民眾支持上升": "Inequality target falls and public support rises",
     "變化逐年發生，不是一夕之間": "Changes happen year by year, not overnight",
-    "人們不再需要工作：大部分人離開工作崗位（勞動參與逐年降到約一成）": "People no longer need to work: most leave their jobs (labor participation falls to about 10% over the years)",
-    "空出來的工作只能由機器補上：補得了多少取決於農業機械、自動化、電腦、AI 普及程度": "The jobs they leave can only be filled by machines: how many depends on how widespread farm machinery, automation, computers and AI are",
-    "機器不夠時產出會下降；糧食不足時，人們會被迫回到田裡": "Without enough machines, output falls; when food runs short, people are forced back to the fields",
-    "空閒時間讓教育與知識累積加快，貧富差距縮小": "Free time speeds up education and knowledge, and inequality narrows",
+    "機器接手多少工作，就有多少人可以不用工作（全部自動化後，仍有約一成的人自願工作）": "As many people can stop working as machines can replace (even with full automation, about 10% still choose to work)",
+    "機器能接手多少，取決於農業機械、自動化、電腦、AI 在每個國家的普及程度": "How much machines can take over depends on how widespread farm machinery, automation, computers and AI are in each country",
+    "人離開的工作由機器補上，所以產出不會因此崩潰": "Machines fill the jobs people leave, so output does not collapse",
+    "空閒的人越多，教育與知識累積越快、貧富差距越小": "The more people have free time, the faster education and knowledge grow and the smaller inequality becomes",
     "石油與煤": "Oil and coal",
     "地底有石油與煤": "Oil and coal underground",
     "地球沒有石油與煤": "No oil or coal on Earth",
@@ -4134,11 +4134,13 @@
     "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "People here live by hunting and gathering, and the population is close to the most that wild food can support, so it has barely grown for thousands of years.",
     "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "Each year's population, output and stability are the year-end figures; brackets compare with the end of the previous year (the first year compares with the start of the world).",
     "仍想工作但沒有分配到工作的人 {0}%": "People who still want work but have none assigned: {0}%",
-    "這個世界的人不需要工作：上面的比例只算仍然參與工作的人，不是全部人口。": "People in this world do not need to work: the share above counts only those who still take part in work, not the whole population.",
+    "失業比例只算仍然參與工作的人，不是全部人口。": "The unemployment share counts only those who still take part in work, not the whole population.",
     "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "To form an alliance: relations between the two above 15, this country has an enemy with relations below −30, and the other country's relations with that enemy are also below 0.",
     "同盟的關係降到 0 以下就瓦解。": "An alliance breaks up when relations fall below 0.",
     "新世界": "New world",
     "{0}・自訂世界": "{0} · Custom World",
-    "起始年代越早，能代替人力的機器越少：從 1911 年開始，前幾十年可能有很多國家缺糧、政局動盪，之後才慢慢恢復": "The earlier the start, the fewer machines can replace people: starting in 1911, many countries may face food shortages and unrest for the first decades before slowly recovering"
+    "機器接手多少工作，就有多少人可以不用工作。": "As many people can stop working as machines can replace.",
+    "目前這個國家的機器能接手約 {0}% 的工作，其餘仍由人來做。": "Machines in this country can currently take over about {0}% of the work; people still do the rest.",
+    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "The earlier the start, the fewer the machines: from 1911, most people still have to work for the first decades, then fewer and fewer"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

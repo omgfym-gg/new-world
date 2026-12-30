@@ -3185,10 +3185,10 @@
     "工作的人略減（勞動參與 ×0.95），儲蓄率略降": "Yang bekerja sedikit berkurang (partisipasi ×0,95) dan tabungan sedikit turun",
     "貧富差距目標下降、民眾支持上升": "Target ketimpangan turun dan dukungan rakyat naik",
     "變化逐年發生，不是一夕之間": "Perubahan terjadi tahun demi tahun, bukan dalam semalam",
-    "人們不再需要工作：大部分人離開工作崗位（勞動參與逐年降到約一成）": "Orang tidak perlu bekerja lagi: sebagian besar meninggalkan pekerjaan (partisipasi turun bertahun-tahun hingga sekitar 10%)",
-    "空出來的工作只能由機器補上：補得了多少取決於農業機械、自動化、電腦、AI 普及程度": "Pekerjaan yang kosong hanya bisa diisi mesin: berapa banyak tergantung sebaran mesin pertanian, otomatisasi, komputer, dan AI",
-    "機器不夠時產出會下降；糧食不足時，人們會被迫回到田裡": "Tanpa cukup mesin, produksi turun; saat pangan kurang, orang terpaksa kembali ke sawah",
-    "空閒時間讓教育與知識累積加快，貧富差距縮小": "Waktu luang mempercepat pendidikan dan pengetahuan, dan ketimpangan menyempit",
+    "機器接手多少工作，就有多少人可以不用工作（全部自動化後，仍有約一成的人自願工作）": "Sebanyak pekerjaan yang diambil alih mesin, sebanyak itu orang boleh tidak bekerja (dengan otomasi penuh pun sekitar 10% tetap bekerja sukarela)",
+    "機器能接手多少，取決於農業機械、自動化、電腦、AI 在每個國家的普及程度": "Seberapa banyak yang diambil alih mesin bergantung pada penyebaran mesin pertanian, otomasi, komputer, dan AI di tiap negara",
+    "人離開的工作由機器補上，所以產出不會因此崩潰": "Mesin mengisi pekerjaan yang ditinggalkan orang, jadi produksi tidak runtuh",
+    "空閒的人越多，教育與知識累積越快、貧富差距越小": "Makin banyak orang punya waktu luang, makin cepat pendidikan dan pengetahuan tumbuh dan makin kecil ketimpangan",
     "石油與煤": "Minyak dan batu bara",
     "地底有石油與煤": "Ada minyak dan batu bara di bawah tanah",
     "地球沒有石油與煤": "Bumi tidak punya minyak dan batu bara",
@@ -4095,11 +4095,13 @@
     "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "Penduduk di sini hidup dari berburu dan meramu, dan jumlahnya sudah mendekati batas yang bisa dihidupi pangan liar, sehingga hampir tidak bertambah selama ribuan tahun.",
     "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "Penduduk, output, dan stabilitas tiap tahun adalah angka akhir tahun; dalam kurung dibandingkan dengan akhir tahun sebelumnya (tahun pertama dengan awal dunia).",
     "仍想工作但沒有分配到工作的人 {0}%": "Orang yang masih ingin bekerja tetapi belum mendapat pekerjaan: {0}%",
-    "這個世界的人不需要工作：上面的比例只算仍然參與工作的人，不是全部人口。": "Di dunia ini orang tidak perlu bekerja: persentase di atas hanya menghitung mereka yang masih ikut bekerja, bukan seluruh penduduk.",
+    "失業比例只算仍然參與工作的人，不是全部人口。": "Persentase pengangguran hanya menghitung mereka yang masih ikut bekerja, bukan seluruh penduduk.",
     "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "Syarat aliansi: hubungan kedua negara di atas 15, negara ini punya musuh dengan hubungan di bawah −30, dan hubungan negara lain itu dengan musuh tersebut juga di bawah 0.",
     "同盟的關係降到 0 以下就瓦解。": "Aliansi bubar jika hubungan turun di bawah 0.",
     "新世界": "Dunia baru",
     "{0}・自訂世界": "{0} · Dunia kustom",
-    "起始年代越早，能代替人力的機器越少：從 1911 年開始，前幾十年可能有很多國家缺糧、政局動盪，之後才慢慢恢復": "Makin awal dimulai, makin sedikit mesin yang bisa menggantikan manusia: mulai dari 1911, banyak negara bisa kekurangan pangan dan tidak stabil selama beberapa dekade pertama sebelum pulih perlahan"
+    "機器接手多少工作，就有多少人可以不用工作。": "Sebanyak pekerjaan yang diambil alih mesin, sebanyak itu orang boleh tidak bekerja.",
+    "目前這個國家的機器能接手約 {0}% 的工作，其餘仍由人來做。": "Mesin di negara ini sekarang bisa mengambil alih sekitar {0}% pekerjaan; sisanya masih dikerjakan manusia.",
+    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Makin awal dimulai, makin sedikit mesin: sejak 1911, kebanyakan orang masih bekerja pada dekade-dekade awal, lalu perlahan berkurang"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

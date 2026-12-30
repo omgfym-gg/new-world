@@ -220,22 +220,33 @@ test('新世界規則：預設值與舊版完全相同（不影響沒改規則�
   assert.strictEqual(JSON.stringify(a.world.countries), JSON.stringify(b.world.countries));
   assert.strictEqual(JSON.stringify(a.world.events), JSON.stringify(b.world.events));
 });
-test('人們不需要工作：沒有機器時產出下降，原因寫進因果帳；同種子結果相同', () => {
+test('人們不需要工作：跟著機器普及程度走，1911 年沒有機器時照常工作、不會崩潰；同種子結果相同', () => {
   const base = runRules({}), pw = runRules({ work: 'postwork' });
-  assert.ok(worldSum(pw, (c) => c.econ.gdp) < worldSum(base, (c) => c.econ.gdp) * 0.8, '1911 年沒有自動化，人們不工作時產出應明顯下降');
-  const c = pw.countries.USA;
-  assert.ok(c.econ.workMult < 0.5);
-  const e = make({ mode: 'global', seed: 'rules', rules: { work: 'postwork' } }); e.advance(2, { stopOnMajor: false });
+  const ratio = worldSum(pw, (c) => c.econ.gdp) / worldSum(base, (c) => c.econ.gdp);
+  assert.ok(ratio > 0.85 && ratio < 1.15, '機器還少時大多數人仍在工作，產出不應崩潰：' + ratio);
+  for (const id of WS.util.ids(pw)) {
+    const c = pw.countries[id];
+    assert.ok(1 - (c.econ.workMult ?? 1) <= WS.Economy.machineShare(c, pw) + 0.02, id + '：離開工作的人不應超過機器能接手的比例');
+  }
+  const e = make({ mode: 'global', seed: 'rules', rules: { work: 'postwork' } });
+  e.world.countries.USA.tech.assembly = { progress: 1e9, adoption: 1, done: true };
+  e.advance(2, { stopOnMajor: false });
   assert.ok(Object.values(e.world.countries.USA.causes.cur.gdp).some((f) => Object.keys(f.sub).some((k) => /人們不需要工作/.test(k))), '產出變化的原因要寫明');
   assert.strictEqual(JSON.stringify(runRules({ work: 'postwork' }, 5)), JSON.stringify(runRules({ work: 'postwork' }, 5)));
 });
 test('人們不需要工作：機器（自動化、AI）普及時能補上空出來的工作', () => {
   const w = runRules({ work: 'postwork' }, 1);
   const c = w.countries.USA;
-  const before = WS.Economy.computeSectors(c, w).ind.L;
+  assert.ok(WS.Economy.workTarget(c, w).t > 0.95, '1911 年機器很少，幾乎人人仍要工作');
+  assert.strictEqual(WS.Economy.postworkLearning(c, w) < 1.02, true, '沒有空閒的人就沒有教育加成');
+  const lab = () => { const o = WS.Economy.computeSectors(c, w); return o.agri.L + o.ind.L + o.serv.L; };
+  const before = lab();
   for (const t of ['assembly', 'automation', 'ai', 'agi']) c.tech[t] = { progress: 1e9, adoption: 1, done: true };
-  const after = WS.Economy.computeSectors(c, w).ind.L;
-  assert.ok(after > before * 1.2, '機器普及後有效勞動應增加');
+  for (const t of ['tractor', 'green', 'asi', 'computing', 'internet']) c.tech[t] = { progress: 1e9, adoption: 1, done: true };
+  c.econ.workMult = WS.Economy.workTarget(c, w).t;
+  assert.ok(Math.abs(c.econ.workMult - 0.1) < 1e-9, '全部自動化後約一成的人自願工作');
+  assert.ok(Math.abs(lab() / before - 1) < 0.03, '空出來的工作應由機器補滿');
+  assert.ok(WS.Economy.postworkLearning(c, w) > 1.29);
   assert.ok(WS.Economy.machineLevel(c, w, 'ind') > 0.9);
 });
 test('全民基本收入：貧富差距下降、民眾支持上升', () => {

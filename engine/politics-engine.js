@@ -20,11 +20,11 @@
   };
 
   // 世界規則對民眾支持目標的影響（基本收入、不需要工作、一胎化；預設為 0）
-  Pol.ruleSupport = function (w) {
+  Pol.ruleSupport = function (c, w) {
     const r = w.params.rules;
     let s = 0;
     if (w.rules.work === 'ubi') s += r.ubiSupport;
-    if (w.rules.work === 'postwork') s += r.postworkSupport;
+    s += r.postworkSupport * WS.Economy.freed(c, w);
     if (w.rules.birth === 'one') s += r.birthOneSupport;
     return s;
   };
@@ -71,7 +71,7 @@
 
       // ---- 民眾支持 ----
       const supT = U.clamp(50 + 300 * ec.growth - 40 * c.res.shortage - 200 * Math.max(0, ec.inflation - 0.05)
-        + 100 * (f.budget.welfare - 0.1) - 0.5 * (c.demo.unemployment * 100 - 5) - 0.2 * pol.exhaustion + Pol.ruleSupport(w), 5, 95);
+        + 100 * (f.budget.welfare - 0.1) - 0.5 * (c.demo.unemployment * 100 - 5) - 0.2 * pol.exhaustion + Pol.ruleSupport(c, w), 5, 95);
       pol.support += (supT - pol.support) * pp.supportAdjust * dt;
 
       // ---- 合法性 ----
