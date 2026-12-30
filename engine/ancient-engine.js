@@ -528,7 +528,7 @@
         }
         if (!t.flags.farmersFrom) {
           t.flags.farmersFrom = r.id;
-          WS.Events.log(w, ctx, { type: 'migration', title: `${r.name}的農民移居${t.name}`, countries: [t.id, r.id], level: 2, causes: [`${r.name}農地人口壓力 ${(pressure * 100).toFixed(0)}%、糧食安全 ${(r.fs * 100).toFixed(0)}%`, `${t.name}可耕地比例 ${(t.arable * 100).toFixed(0)}%，尚未務農`], effects: ['移民帶去作物與種植知識'] });
+          WS.Events.log(w, ctx, { type: 'migration', title: `${r.name}的農民移居${t.name}`, countries: [t.id, r.id], level: 2, causes: [`${r.name}農地人口壓力 ${(pressure * 100).toFixed(0)}%、糧食安全 ${(r.fs * 100).toFixed(0)}%`, A.farmShare(t) >= 0.01 ? `${t.name}可耕地比例 ${(t.arable * 100).toFixed(0)}%，務農人口只有 ${(A.farmShare(t) * 100).toFixed(0)}%` : `${t.name}可耕地比例 ${(t.arable * 100).toFixed(0)}%，尚未務農`], effects: ['移民帶去作物與種植知識'] });
         }
         if (!st.done && st.p >= crop.cost) {
           for (const pre of ['plant_management', 'seed_selection']) if (!A.invented(t, pre)) t.tech[pre] = { p: TECH()[pre].cost, done: true, a: 0.5, year: w.year, how: '隨移民傳入' };

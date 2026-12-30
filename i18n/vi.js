@@ -4087,6 +4087,19 @@
     "需要 < {0}": "cần < {0}",
     "為什麼：{0}": "Tại sao: {0}",
     "國債減少 {0}%（違約重整）": "Nợ công giảm {0}% (vỡ nợ và tái cơ cấu)",
-    "一月依 {0} 年的收成重新計算農業產出，所以和去年年底差 {1}%。": "Tháng 1 sản lượng nông nghiệp được tính lại theo vụ mùa năm {0}, nên chênh {1}% so với cuối năm ngoái."
+    "一月依 {0} 年的收成重新計算農業產出，所以和去年年底差 {1}%。": "Tháng 1 sản lượng nông nghiệp được tính lại theo vụ mùa năm {0}, nên chênh {1}% so với cuối năm ngoái.",
+    "危機程度 {0}：評分最高的「{1}」{2} 會占用救急的資源，危機緩和前先不做": "Mức khủng hoảng {0}: “{1}” ({2}) có điểm cao nhất nhưng sẽ chiếm nguồn lực cứu trợ, nên hoãn đến khi khủng hoảng dịu đi",
+    "條件已經全部成立，但革命不會立刻發生：每個月約有 {0}% 的機率爆發，到現在還沒有遇上。": "Mọi điều kiện đã đủ nhưng cách mạng không nổ ra ngay: mỗi tháng có khoảng {0}% khả năng và đến nay vẫn chưa xảy ra.",
+    "獨立前就算一個政治實體，所以世界的國家總數不變": "Trước khi độc lập đã được tính là một thực thể chính trị, nên tổng số quốc gia trên thế giới không đổi",
+    "{0}可耕地比例 {1}%，務農人口只有 {2}%": "{0}: đất canh tác {1}%, chỉ {2}% dân số làm nông",
+    "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "Người dân ở đây sống bằng săn bắt hái lượm, dân số đã gần mức tối đa mà thức ăn hoang dã nuôi được, nên hàng nghìn năm hầu như không tăng.",
+    "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "Dân số, sản lượng và độ ổn định mỗi năm là số liệu cuối năm; trong ngoặc là so với cuối năm trước (năm đầu so với lúc thế giới bắt đầu).",
+    "仍想工作但沒有分配到工作的人 {0}%": "Người vẫn muốn làm việc nhưng chưa được phân công: {0}%",
+    "這個世界的人不需要工作：上面的比例只算仍然參與工作的人，不是全部人口。": "Trong thế giới này con người không cần làm việc: tỷ lệ trên chỉ tính những người vẫn tham gia làm việc, không phải toàn bộ dân số.",
+    "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "Điều kiện liên minh: quan hệ giữa hai nước trên 15, nước này có kẻ thù với quan hệ dưới −30, và quan hệ của nước kia với kẻ thù đó cũng dưới 0.",
+    "同盟的關係降到 0 以下就瓦解。": "Liên minh tan rã khi quan hệ xuống dưới 0.",
+    "新世界": "Thế giới mới",
+    "{0}・自訂世界": "{0} · Thế giới tùy chỉnh",
+    "起始年代越早，能代替人力的機器越少：從 1911 年開始，前幾十年可能有很多國家缺糧、政局動盪，之後才慢慢恢復": "Bắt đầu càng sớm thì càng ít máy móc thay được con người: từ năm 1911, nhiều nước có thể thiếu lương thực và bất ổn trong vài thập kỷ đầu rồi mới dần hồi phục"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

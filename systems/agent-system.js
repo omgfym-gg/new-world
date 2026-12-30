@@ -147,11 +147,17 @@
       let best = top[0];
       // 四測：糧食與穩定壓力 1.00 時，6 次決策只有 1 次救濟，其餘是工業投資、集權、維持現狀。
       // 危機程度超過 crisisMustFrom 時，只要有可以執行、評分為正的救命政策，就優先採取（係數 params.agents，示意值）
-      let urgent = false;
+      let urgent = false, held = null;
       // 只在真的危急時（正在缺糧，或政局快要崩潰）：窮國長期「糧食壓力」高，若一直只救濟，百年都不會發展
       if (ev.crisis >= (ap.crisisMustFrom ?? 1.1) && (c.res.shortage > 0.05 || c.pol.stability < 15) && best && !Agents.isSurvival(best.id)) {
         const sv = top.find((x) => Agents.isSurvival(x.id) && x.score > 0);
         if (sv) { best = sv; urgent = true; }
+        else {
+          // 五測：救命政策都在冷卻時，糧食 0、穩定 0 的國家改選工業投資或擴軍，等於把資源從救命挪走。
+          // 這時不選會加重危機的長期投資與（沒有戰爭時的）擴軍，改選其他能幫上忙的政策，或等救命政策生效
+          const drop = (x) => (ap.crisisHold || []).includes(x.id) && !(x.id === 'military_build' && c.flags.atWar);
+          if (drop(best)) { held = best; best = top.find((x) => !drop(x)); }
+        }
       }
       const topProblems = Object.entries(ev.probs).filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).slice(0, 3);
       const rec = {
@@ -166,6 +172,7 @@
         if (st.length) rec.crisis = st.slice(0, 3);
       }
       if (urgent) rec.urgent = `危機程度 ${ev.crisis.toFixed(2)}：先採取救命政策（評分最高的「${top[0].name}」${top[0].score.toFixed(2)} 留到危機緩和後）`;
+      if (held) rec.held = `危機程度 ${ev.crisis.toFixed(2)}：評分最高的「${held.name}」${held.score.toFixed(2)} 會占用救急的資源，危機緩和前先不做`;
       if (!best || (best.score < ap.minScore && !urgent)) {
         rec.policy = null; rec.name = '維持現行政策'; rec.score = best ? +best.score.toFixed(2) : 0;
         // 為什麼不採取行動：最好的可行方案評分不到門檻；評分更高的方案目前無法執行（冷卻中、財政不足、制度不允許……）

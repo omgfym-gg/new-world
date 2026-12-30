@@ -131,8 +131,10 @@
         eventId: last.id
       });
     } else {
-      const rv = WS.Events.defs.find((d) => d.id === 'revolution').check(w, c);
-      qs.push({ q: `${c.name}為什麼還沒有發生革命或政變？`, a: `目前的革命條件檢查：${rv.reasons.join('；')}。只要有一項不成立，革命就不會被觸發。` });
+      const def = WS.Events.defs.find((d) => d.id === 'revolution'), rv = def.check(w, c);
+      // 五測：條件全部 ✔ 卻寫「還沒有革命」，看起來互相矛盾 → 條件都成立時寫出每個月的機率
+      const p = rv.ok ? Math.min(1, def.prob(w, c)) * 100 : 0;
+      qs.push({ q: `${c.name}為什麼還沒有發生革命或政變？`, a: `目前的革命條件檢查：${rv.reasons.join('；')}。` + (rv.ok ? `條件已經全部成立，但革命不會立刻發生：每個月約有 ${p.toFixed(1)}% 的機率爆發，到現在還沒有遇上。` : '只要有一項不成立，革命就不會被觸發。') });
     }
 
     // 4. 戰爭
@@ -200,7 +202,8 @@
     qs.push({ q: '為什麼人口這樣變化？', metric: 'population', scope: 10,
       a: `${pm.label}人口合計變動 ${WS.util.sgnPop(pm.total)}。主要因素：${top || '沒有明顯變化'}。目前糧食安全 ${pct(r.fs)}（100% 表示剛好夠吃）` +
         `，狩獵採集 ${A.popOf(r) ? pct(r.pop.F / A.popOf(r)) : '0%'}、農民 ${A.popOf(r) ? pct(r.pop.A / A.popOf(r)) : '0%'}、城市 ${pct(A.urbanShare(r))}。` +
-        (r.cap.farm > 0 ? `農地承載力約 ${A.people(r.cap.farm)}，野生食物約可養活 ${A.people(r.cap.forage)}。` : `野生食物約可養活 ${A.people(r.cap.forage)}。`) });
+        (r.cap.farm > 0 ? `農地承載力約 ${A.people(r.cap.farm)}，野生食物約可養活 ${A.people(r.cap.forage)}。` : `野生食物約可養活 ${A.people(r.cap.forage)}。`) +
+        (A.farmShare(r) < 0.05 && r.cap.forage > 0 && r.pop.F / r.cap.forage > 0.8 ? '這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。' : '') });
     // 2. 農業
     if (A.invented(r, 'crop_domestication')) {
       qs.push({ q: '這裡怎麼開始務農的？', metric: 'farming', scope: 10,

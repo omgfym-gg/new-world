@@ -255,6 +255,8 @@
       emergencyPolicies: ['welfare', 'food_import', 'agri_invest'],
       emergencyCooldown: 12,          // 救命政策的冷卻時間（月）；其他政策 cooldownMonths（四測試過 6 個月：窮國一直救濟、百年停滯，維持 12）
       crisisMustFrom: 0.85,          // 四測（示意值）：危機程度超過這個值時，有可行的救命政策就優先採取
+      // 五測（示意值）：危急而救命政策都在冷卻時，先不做的政策（把資源移往長期投資或軍備；交戰中仍可擴軍）
+      crisisHold: ['industrialize', 'research', 'education', 'military_build'],
       warPowerRatio: 1.3,
       warRelation: -40,
       warMinStability: 35,            // 穩定度低於這個值無力發動戰爭

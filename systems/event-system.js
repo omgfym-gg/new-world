@@ -631,7 +631,7 @@
       c.pol.legitimacy = u.clamp(c.pol.legitimacy + 25, 0, 100); u.cause(c, 'legitimacy', '獨立建國', 25);
       c.pol.support = u.clamp(c.pol.support + 10, 0, 100); u.cause(c, 'support', '獨立建國', 10);
       const r = u.relation(w, c.id, oid);
-      const out = [`${oldName}脫離${O ? O.name : '宗主國'}獨立`, '合法性 +25', '民眾支持 +10'];
+      const out = [`${oldName}脫離${O ? O.name : '宗主國'}獨立`, '合法性 +25', '民眾支持 +10', '獨立前就算一個政治實體，所以世界的國家總數不變'];
       if (kind === 'dominion') { r.base = 40; r.baseWhy = '和平取得完全主權的前母國'; out.push('與前母國維持友好'); }
       else {
         r.base = -10; r.baseWhy = '前殖民宗主國'; WS.Diplomacy.remember(w, c.id, oid, -20, '殖民統治結束');

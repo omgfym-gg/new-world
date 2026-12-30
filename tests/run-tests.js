@@ -2289,6 +2289,43 @@ test('四測：條件文字不寫成 62 > 62、沒成立的條件寫「需要」
   assert.ok(/年底結算的人口/.test(app) && /其他因素合計/.test(fs.readFileSync(path.join(__dirname, '..', 'systems/headline-system.js'), 'utf8')));
 });
 
+test('五測：危急時不選工業投資與擴軍、革命條件都成立時寫出機率、同一場革命不列兩次、獨立說明國家總數、肥沃月彎最早務農', () => {
+  const fs = require('fs'), path = require('path');
+  // 1. 糧食 0、穩定 0，救命政策都在冷卻：不改做工業投資、科研、教育、擴軍（交戰中仍可擴軍）
+  const e = make({ scenario: '1911', seed: 's5a', mode: 'global' });
+  const k = e.w.countries.CHN; k.goal = 'industrialize'; k.regime = 'republic'; k.res.shortage = 0.4; k.res.foodStock = 0; k.pol.stability = 0; k.econ.growth = -0.05; k.pol.corruption = 20; k.pol.localPower = 30;
+  k.cooldown = {}; for (const id in WS.Policies.defs) if (WS.Agents.isSurvival(id)) k.cooldown[id] = e.w.tick + 999;
+  e.w.tick = Math.ceil(e.w.tick / 3) * 3;
+  const hold = e.w.params.agents.crisisHold;
+  const ev = WS.Agents.evaluate(k, e.w), first = ev.list.find((x) => x.feasible === true);
+  assert.ok(hold.includes(first.id), '前提：評分最高的是會占用資源的政策（' + first.name + '）');
+  WS.Agents.step(e.w, ['CHN'], { rng: new WS.RNG(5), major: [] });
+  const last = k.decisions[k.decisions.length - 1];
+  assert.ok(!hold.includes(last.policy) && /危機緩和前先不做/.test(last.held), last.name + '／' + last.held);
+  // 2. 革命條件全部成立：寫出每月機率，不再說「只要有一項不成立」
+  const e2 = make({ scenario: '1911', seed: 's5b', mode: 'global' });
+  const c = e2.w.countries.CHN; c.pol.stability = 10; c.pol.conflict = 80; c.pol.legitimacy = 10;
+  const ok = WS.Events.defs.find((d) => d.id === 'revolution').check(e2.w, c).ok;
+  assert.ok(ok);
+  const qa = () => WS.Explain.questions(e2.w, 'CHN').find((x) => /還沒有發生革命/.test(x.q));
+  assert.ok(/每個月約有 [\d.]+% 的機率/.test(qa().a) && !/只要有一項不成立/.test(qa().a), qa().a);
+  c.pol.conflict = 10;
+  assert.ok(/只要有一項不成立/.test(qa().a));
+  // 3. 革命與它造成的制度轉變只列結果；沒有結果（革命失敗）時照列
+  const list = [{ id: 'a', type: 'conditional', title: '革命' }, { id: 'b', type: 'regime', parent: 'a' }, { id: 'c', type: 'conditional', title: '革命（失敗）' }];
+  assert.deepStrictEqual(WS.History.mergeCauses(list).map((x) => x.id), ['b', 'c']);
+  // 4. 遠古：肥沃月彎最早務農，西元前 8000 年務農比例不低於黃河
+  for (const seed of ['a', 'c', 'd']) {
+    const a = make({ mode: 'global', scenario: 'bc10000', seed });
+    while (a.world.year < -8000) a.advance(1, { stopOnMajor: false });
+    const R = a.world.ancient.regions;
+    assert.strictEqual(a.world.ancient.firsts.crop_domestication.region, 'FER');
+    assert.ok(WS.Ancient.farmShare(R.FER) > WS.Ancient.farmShare(R.YEL) && WS.Ancient.farmShare(R.FER) > WS.Ancient.farmShare(R.YAN), seed);
+  }
+  // 5. 獨立事件說明國家總數為什麼不變
+  assert.ok(/國家總數不變/.test(fs.readFileSync(path.join(__dirname, '..', 'systems/event-system.js'), 'utf8')));
+});
+
 // ---------- 輸出 ----------
 Promise.all(pending).then(() => {
   let fail = 0;

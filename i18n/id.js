@@ -4087,6 +4087,19 @@
     "需要 < {0}": "perlu < {0}",
     "為什麼：{0}": "Mengapa: {0}",
     "國債減少 {0}%（違約重整）": "Utang negara berkurang {0}% (gagal bayar dan restrukturisasi)",
-    "一月依 {0} 年的收成重新計算農業產出，所以和去年年底差 {1}%。": "Pada Januari output pertanian dihitung ulang dari panen {0}, jadi berbeda {1}% dari akhir tahun lalu."
+    "一月依 {0} 年的收成重新計算農業產出，所以和去年年底差 {1}%。": "Pada Januari output pertanian dihitung ulang dari panen {0}, jadi berbeda {1}% dari akhir tahun lalu.",
+    "危機程度 {0}：評分最高的「{1}」{2} 會占用救急的資源，危機緩和前先不做": "Tingkat krisis {0}: “{1}” ({2}) yang bernilai tertinggi akan menyedot sumber daya darurat, jadi ditunda sampai krisis mereda",
+    "條件已經全部成立，但革命不會立刻發生：每個月約有 {0}% 的機率爆發，到現在還沒有遇上。": "Semua syarat terpenuhi, tetapi revolusi tidak langsung pecah: peluangnya sekitar {0}% tiap bulan dan sampai sekarang belum terjadi.",
+    "獨立前就算一個政治實體，所以世界的國家總數不變": "Sebelum merdeka sudah dihitung sebagai satu entitas politik, jadi jumlah negara di dunia tidak berubah",
+    "{0}可耕地比例 {1}%，務農人口只有 {2}%": "{0}: lahan garapan {1}%, hanya {2}% penduduk yang bertani",
+    "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "Penduduk di sini hidup dari berburu dan meramu, dan jumlahnya sudah mendekati batas yang bisa dihidupi pangan liar, sehingga hampir tidak bertambah selama ribuan tahun.",
+    "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "Penduduk, output, dan stabilitas tiap tahun adalah angka akhir tahun; dalam kurung dibandingkan dengan akhir tahun sebelumnya (tahun pertama dengan awal dunia).",
+    "仍想工作但沒有分配到工作的人 {0}%": "Orang yang masih ingin bekerja tetapi belum mendapat pekerjaan: {0}%",
+    "這個世界的人不需要工作：上面的比例只算仍然參與工作的人，不是全部人口。": "Di dunia ini orang tidak perlu bekerja: persentase di atas hanya menghitung mereka yang masih ikut bekerja, bukan seluruh penduduk.",
+    "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "Syarat aliansi: hubungan kedua negara di atas 15, negara ini punya musuh dengan hubungan di bawah −30, dan hubungan negara lain itu dengan musuh tersebut juga di bawah 0.",
+    "同盟的關係降到 0 以下就瓦解。": "Aliansi bubar jika hubungan turun di bawah 0.",
+    "新世界": "Dunia baru",
+    "{0}・自訂世界": "{0} · Dunia kustom",
+    "起始年代越早，能代替人力的機器越少：從 1911 年開始，前幾十年可能有很多國家缺糧、政局動盪，之後才慢慢恢復": "Makin awal dimulai, makin sedikit mesin yang bisa menggantikan manusia: mulai dari 1911, banyak negara bisa kekurangan pangan dan tidak stabil selama beberapa dekade pertama sebelum pulih perlahan"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);
