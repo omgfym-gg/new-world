@@ -4095,13 +4095,21 @@
     "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "Burada insanlar avcılık ve toplayıcılıkla yaşıyor; nüfus yabani gıdanın besleyebileceği üst sınıra yakın olduğundan binlerce yıldır neredeyse hiç artmıyor.",
     "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "Her yılın nüfusu, üretimi ve istikrarı yıl sonu değerleridir; parantez içi bir önceki yıl sonuyla (ilk yıl dünyanın başlangıcıyla) karşılaştırmadır.",
     "仍想工作但沒有分配到工作的人 {0}%": "Hâlâ çalışmak isteyen ama iş verilmeyen kişiler: %{0}",
-    "失業比例只算仍然參與工作的人，不是全部人口。": "İşsizlik oranı yalnızca hâlâ çalışma hayatına katılanları sayar, tüm nüfusu değil.",
     "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "İttifak koşulları: iki ülke arasındaki ilişki 15’in üzerinde olmalı, bu ülkenin ilişkisi −30’un altında olan bir düşmanı bulunmalı ve diğer ülkenin o düşmanla ilişkisi de 0’ın altında olmalı.",
     "同盟的關係降到 0 以下就瓦解。": "İlişki 0’ın altına düşerse ittifak dağılır.",
     "新世界": "Yeni dünya",
     "{0}・自訂世界": "{0} · Özel dünya",
+    "{0}的機器率先接手 {1}% 的工作": "{0}: makineler dünyada ilk kez işin %{1} kadarını devraldı",
+    "人們不需要工作的世界：機器接手多少工作，就有多少人可以不用工作。": "Kimsenin çalışmasının gerekmediği dünyada, makineler ne kadar iş devralırsa o kadar insan çalışmayabilir.",
+    "「{0}」普及 {1}%，接手約 {2}% 的工作": "“{0}” yaygınlığı %{1}, işin yaklaşık %{2} kadarını devralıyor",
+    "機器接手工作": "Makinelerin yaptığı iş",
+    "機器接手多少工作，就有多少人可以不用工作；其餘的工作仍由人來做。": "Makineler ne kadar iş devralırsa o kadar insan çalışmayabilir; gerisini hâlâ insanlar yapar.",
+    "失業比例只算仍然參與工作的人，主要跟著景氣和社會衝突變動，和機器接手多少無關。": "İşsizlik oranı yalnızca hâlâ çalışma hayatına katılanları sayar; makinelere değil, çoğunlukla ekonomiye ve toplumsal çatışmaya bağlıdır.",
+    "全世界平均": "Dünya ortalaması",
+    "現在機器還很少，所以大多數人照常工作；機器變多以後，工作的人才會慢慢減少。": "Henüz az makine var, bu yüzden çoğu insan her zamanki gibi çalışıyor; makineler arttıkça çalışanlar giderek azalacak.",
+    "下一個里程碑：第一個國家達到 {0}%。": "Sonraki dönüm noktası: %{0} düzeyine ulaşan ilk ülke.",
+    "能接手工作的發明（亮起來的已經出現）：": "İş devralabilen buluşlar (yananlar artık var):",
     "機器接手多少工作，就有多少人可以不用工作。": "Makineler ne kadar iş devralırsa o kadar insan çalışmayabilir.",
-    "目前這個國家的機器能接手約 {0}% 的工作，其餘仍由人來做。": "Bu ülkedeki makineler şu anda işin yaklaşık %{0} kadarını devralabilir; gerisini hâlâ insanlar yapıyor.",
     "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Başlangıç ne kadar erkense makine o kadar az: 1911'den başlayınca ilk on yıllarda çoğu insan hâlâ çalışır, sonra giderek azalır"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

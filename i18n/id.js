@@ -4095,13 +4095,21 @@
     "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "Penduduk di sini hidup dari berburu dan meramu, dan jumlahnya sudah mendekati batas yang bisa dihidupi pangan liar, sehingga hampir tidak bertambah selama ribuan tahun.",
     "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "Penduduk, output, dan stabilitas tiap tahun adalah angka akhir tahun; dalam kurung dibandingkan dengan akhir tahun sebelumnya (tahun pertama dengan awal dunia).",
     "仍想工作但沒有分配到工作的人 {0}%": "Orang yang masih ingin bekerja tetapi belum mendapat pekerjaan: {0}%",
-    "失業比例只算仍然參與工作的人，不是全部人口。": "Persentase pengangguran hanya menghitung mereka yang masih ikut bekerja, bukan seluruh penduduk.",
     "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "Syarat aliansi: hubungan kedua negara di atas 15, negara ini punya musuh dengan hubungan di bawah −30, dan hubungan negara lain itu dengan musuh tersebut juga di bawah 0.",
     "同盟的關係降到 0 以下就瓦解。": "Aliansi bubar jika hubungan turun di bawah 0.",
     "新世界": "Dunia baru",
     "{0}・自訂世界": "{0} · Dunia kustom",
+    "{0}的機器率先接手 {1}% 的工作": "Mesin di {0} pertama kali mengambil alih {1}% pekerjaan",
+    "人們不需要工作的世界：機器接手多少工作，就有多少人可以不用工作。": "Di dunia tanpa keharusan bekerja, sebanyak pekerjaan yang diambil alih mesin, sebanyak itu orang boleh berhenti.",
+    "「{0}」普及 {1}%，接手約 {2}% 的工作": "“{0}” tersebar {1}%, mengambil alih sekitar {2}% pekerjaan",
+    "機器接手工作": "Pekerjaan oleh mesin",
+    "機器接手多少工作，就有多少人可以不用工作；其餘的工作仍由人來做。": "Sebanyak pekerjaan yang diambil alih mesin, sebanyak itu orang boleh tidak bekerja; sisanya masih dikerjakan manusia.",
+    "失業比例只算仍然參與工作的人，主要跟著景氣和社會衝突變動，和機器接手多少無關。": "Pengangguran hanya menghitung mereka yang masih ikut bekerja; terutama mengikuti ekonomi dan konflik sosial, bukan mesin.",
+    "全世界平均": "Rata-rata dunia",
+    "現在機器還很少，所以大多數人照常工作；機器變多以後，工作的人才會慢慢減少。": "Mesin masih sedikit, jadi kebanyakan orang bekerja seperti biasa; saat mesin bertambah, pekerja perlahan berkurang.",
+    "下一個里程碑：第一個國家達到 {0}%。": "Tonggak berikutnya: negara pertama yang mencapai {0}%.",
+    "能接手工作的發明（亮起來的已經出現）：": "Penemuan yang bisa mengambil alih pekerjaan (yang menyala sudah ada):",
     "機器接手多少工作，就有多少人可以不用工作。": "Sebanyak pekerjaan yang diambil alih mesin, sebanyak itu orang boleh tidak bekerja.",
-    "目前這個國家的機器能接手約 {0}% 的工作，其餘仍由人來做。": "Mesin di negara ini sekarang bisa mengambil alih sekitar {0}% pekerjaan; sisanya masih dikerjakan manusia.",
     "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Makin awal dimulai, makin sedikit mesin: sejak 1911, kebanyakan orang masih bekerja pada dekade-dekade awal, lalu perlahan berkurang"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

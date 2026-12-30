@@ -4134,13 +4134,21 @@
     "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "People here live by hunting and gathering, and the population is close to the most that wild food can support, so it has barely grown for thousands of years.",
     "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "Each year's population, output and stability are the year-end figures; brackets compare with the end of the previous year (the first year compares with the start of the world).",
     "仍想工作但沒有分配到工作的人 {0}%": "People who still want work but have none assigned: {0}%",
-    "失業比例只算仍然參與工作的人，不是全部人口。": "The unemployment share counts only those who still take part in work, not the whole population.",
     "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "To form an alliance: relations between the two above 15, this country has an enemy with relations below −30, and the other country's relations with that enemy are also below 0.",
     "同盟的關係降到 0 以下就瓦解。": "An alliance breaks up when relations fall below 0.",
     "新世界": "New world",
     "{0}・自訂世界": "{0} · Custom World",
+    "{0}的機器率先接手 {1}% 的工作": "Machines in {0} are first to take over {1}% of the work",
+    "人們不需要工作的世界：機器接手多少工作，就有多少人可以不用工作。": "In a world where nobody needs to work, as many people can stop working as machines can replace.",
+    "「{0}」普及 {1}%，接手約 {2}% 的工作": "“{0}” {1}% adopted, taking over about {2}% of the work",
+    "機器接手工作": "Work done by machines",
+    "機器接手多少工作，就有多少人可以不用工作；其餘的工作仍由人來做。": "As many people can stop working as machines can replace; people still do the rest.",
+    "失業比例只算仍然參與工作的人，主要跟著景氣和社會衝突變動，和機器接手多少無關。": "The unemployment share counts only people who still take part in work; it mostly follows the economy and social conflict, not how much machines take over.",
+    "全世界平均": "World average",
+    "現在機器還很少，所以大多數人照常工作；機器變多以後，工作的人才會慢慢減少。": "There are still few machines, so most people work as usual; as machines spread, fewer and fewer people will work.",
+    "下一個里程碑：第一個國家達到 {0}%。": "Next milestone: the first country to reach {0}%.",
+    "能接手工作的發明（亮起來的已經出現）：": "Inventions that can take over work (lit ones already exist):",
     "機器接手多少工作，就有多少人可以不用工作。": "As many people can stop working as machines can replace.",
-    "目前這個國家的機器能接手約 {0}% 的工作，其餘仍由人來做。": "Machines in this country can currently take over about {0}% of the work; people still do the rest.",
     "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "The earlier the start, the fewer the machines: from 1911, most people still have to work for the first decades, then fewer and fewer"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

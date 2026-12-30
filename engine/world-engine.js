@@ -66,6 +66,7 @@
       WS.Population.step(w, ids, ctx);
       WS.Environment.step(w, ids, ctx);
       WS.Economy.step(w, ids, ctx);
+      WS.Economy.machineMilestone(w, ids, ctx);
       WS.Politics.step(w, ids, ctx);
       WS.Technology.step(w, ids, ctx);
       WS.Diplomacy.step(w, ids, ctx);

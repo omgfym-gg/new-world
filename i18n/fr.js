@@ -4095,13 +4095,21 @@
     "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "On vit ici de chasse et de cueillette, et la population approche du maximum que la nourriture sauvage peut nourrir ; elle n’a donc presque pas augmenté depuis des millénaires.",
     "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "La population, la production et la stabilité de chaque année sont les chiffres de fin d’année ; entre parenthèses, la comparaison avec la fin de l’année précédente (la première année, avec le début du monde).",
     "仍想工作但沒有分配到工作的人 {0}%": "Personnes qui veulent encore travailler mais sans travail attribué : {0} %",
-    "失業比例只算仍然參與工作的人，不是全部人口。": "Le taux de chômage ne compte que ceux qui participent encore au travail, pas toute la population.",
     "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "Pour former une alliance : relation entre les deux pays supérieure à 15, ce pays a un ennemi avec une relation inférieure à −30, et la relation de l’autre pays avec cet ennemi est aussi inférieure à 0.",
     "同盟的關係降到 0 以下就瓦解。": "L’alliance se rompt si la relation passe sous 0.",
     "新世界": "Nouveau monde",
     "{0}・自訂世界": "{0} · Monde personnalisé",
+    "{0}的機器率先接手 {1}% 的工作": "Les machines de {0} sont les premières à assurer {1}% du travail",
+    "人們不需要工作的世界：機器接手多少工作，就有多少人可以不用工作。": "Dans un monde où personne n'a besoin de travailler, autant de gens peuvent arrêter que les machines remplacent.",
+    "「{0}」普及 {1}%，接手約 {2}% 的工作": "« {0} » adopté à {1}%, assure environ {2}% du travail",
+    "機器接手工作": "Travail fait par les machines",
+    "機器接手多少工作，就有多少人可以不用工作；其餘的工作仍由人來做。": "Autant de gens peuvent cesser de travailler que les machines remplacent ; le reste est encore fait par des personnes.",
+    "失業比例只算仍然參與工作的人，主要跟著景氣和社會衝突變動，和機器接手多少無關。": "Le chômage ne compte que ceux qui participent encore au travail ; il suit surtout l'économie et les conflits sociaux, pas la part des machines.",
+    "全世界平均": "Moyenne mondiale",
+    "現在機器還很少，所以大多數人照常工作；機器變多以後，工作的人才會慢慢減少。": "Il y a encore peu de machines, donc la plupart des gens travaillent comme d'habitude ; quand elles se répandront, ils seront de moins en moins nombreux.",
+    "下一個里程碑：第一個國家達到 {0}%。": "Prochaine étape : le premier pays à atteindre {0}%.",
+    "能接手工作的發明（亮起來的已經出現）：": "Inventions capables d'assurer du travail (celles allumées existent déjà) :",
     "機器接手多少工作，就有多少人可以不用工作。": "Autant de gens peuvent cesser de travailler que les machines remplacent.",
-    "目前這個國家的機器能接手約 {0}% 的工作，其餘仍由人來做。": "Les machines de ce pays peuvent actuellement assurer environ {0}% du travail ; le reste est encore fait par des personnes.",
     "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Plus on commence tôt, moins il y a de machines : depuis 1911, la plupart des gens travaillent encore les premières décennies, puis de moins en moins"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

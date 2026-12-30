@@ -249,6 +249,24 @@ test('人們不需要工作：機器（自動化、AI）普及時能補上空出
   assert.ok(WS.Economy.postworkLearning(c, w) > 1.29);
   assert.ok(WS.Economy.machineLevel(c, w, 'ind') > 0.9);
 });
+test('人們不需要工作：機器接手比例達到門檻時記一件事，不影響模擬，也不補報舊的門檻', () => {
+  const e = make({ mode: 'global', seed: 'ms', rules: { work: 'postwork' } });
+  e.advance(1, { stopOnMajor: false });
+  const c = e.world.countries.USA, hits = () => e.world.events.filter((x) => /率先接手/.test(x.title));
+  assert.strictEqual(hits().length, 0);
+  c.tech.assembly = { progress: 1e9, adoption: 1, done: true };
+  e.advance(1, { stopOnMajor: false });
+  assert.strictEqual(hits().length, 1);
+  assert.ok(/美國的機器率先接手 1% 的工作/.test(hits()[0].title) && hits()[0].causes.some((x) => /流水線生產/.test(x)), JSON.stringify(hits()[0]));
+  assert.strictEqual(WS.Events.shouldPause(e.world, hits()[0], 'all'), false, '只通知，不打斷自動播放');
+  e.advance(1, { stopOnMajor: false });
+  assert.strictEqual(hits().length, 1, '同一個門檻只記一次');
+  const run = (steps) => { const x = make({ mode: 'global', seed: 'ms', rules: { work: 'postwork' } }); x.world.params.rules.machineSteps = steps; x.world.countries.USA.tech.assembly = { progress: 1e9, adoption: 0.2, done: true }; x.advance(120, { stopOnMajor: false }); return JSON.stringify(x.world.countries); };
+  assert.strictEqual(run([]), run([0.01, 0.02]), '里程碑只做紀錄，國家數值應完全相同');
+  const off = make({ mode: 'global', seed: 'ms' }); off.advance(1, { stopOnMajor: false });
+  assert.strictEqual(off.world.machineStep, undefined);
+  assert.ok(WS.Economy.worldMachineShare(e.world) > 0 && WS.Economy.worldMachineShare(e.world) < WS.Economy.machineShare(c, e.world));
+});
 test('全民基本收入：貧富差距下降、民眾支持上升', () => {
   const base = runRules({}), ubi = runRules({ work: 'ubi' });
   const avg = (w, f) => worldSum(w, f) / WS.util.ids(w).length;
