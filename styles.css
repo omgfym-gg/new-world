@@ -153,10 +153,17 @@ tr.click { cursor: pointer; } tr.click:hover td { background: rgba(56, 189, 248,
 .events li:hover { border-color: var(--blue); }
 .events li.l3 { border-left-color: var(--gold); }
 .events li.war { border-left-color: var(--bad); }
-.events li.machine { border-left-color: var(--good, #34d399); }
+/* 各時代風格會重設 .events li 的邊線顏色，選擇器要夠強才會維持綠色 */
+body .events li.machine.machine.machine { border-left-color: var(--good, #34d399); }
 .events li.machine .when::before { content: '⚙ '; color: var(--good, #34d399); }
 .machine-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; width: 100%; margin: 0 0 8px; padding: 8px 10px; text-align: start; font: inherit; font-size: 13px; color: var(--text); background: transparent; border: 1px solid var(--line2); border-radius: 8px; cursor: pointer; }
 .machine-line .num { color: var(--gold); }
+.machine-line::after { content: '›'; margin-inline-start: auto; font-size: 18px; line-height: 1; color: var(--gold); }
+[dir="rtl"] .machine-line::after { content: '‹'; }
+.machine-line:hover { border-color: var(--gold); }
+.meter.machine .bar > i.some { min-width: 4px; }
+.tag.got::before { content: '✓ '; }
+.card h3:has(> .link) { flex-wrap: wrap; }
 .events li.missed { border-left-color: var(--dim); opacity: .8; }
 .events .when { font-size: 12px; color: var(--muted); }
 

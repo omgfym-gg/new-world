@@ -4109,7 +4109,7 @@
     "全世界平均": "Moyenne mondiale",
     "現在機器還很少，所以大多數人照常工作；機器變多以後，工作的人才會慢慢減少。": "Il y a encore peu de machines, donc la plupart des gens travaillent comme d'habitude ; quand elles se répandront, ils seront de moins en moins nombreux.",
     "下一個里程碑：第一個國家達到 {0}%。": "Prochaine étape : le premier pays à atteindre {0}%.",
-    "能接手工作的發明（亮起來的已經出現）：": "Inventions capables d'assurer du travail (celles allumées existent déjà) :",
+    "能接手工作的發明（打 ✓ 的已經出現）：": "Inventions capables d'assurer du travail (✓ = existe déjà) :",
     "機器接手多少工作，就有多少人可以不用工作。": "Autant de gens peuvent cesser de travailler que les machines remplacent.",
     "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Plus on commence tôt, moins il y a de machines : depuis 1911, la plupart des gens travaillent encore les premières décennies, puis de moins en moins"
   } };

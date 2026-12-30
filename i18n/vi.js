@@ -4109,7 +4109,7 @@
     "全世界平均": "Trung bình thế giới",
     "現在機器還很少，所以大多數人照常工作；機器變多以後，工作的人才會慢慢減少。": "Máy móc còn ít nên đa số vẫn làm việc như thường; khi máy móc nhiều hơn, số người làm việc sẽ giảm dần.",
     "下一個里程碑：第一個國家達到 {0}%。": "Cột mốc tiếp theo: nước đầu tiên đạt {0}%.",
-    "能接手工作的發明（亮起來的已經出現）：": "Phát minh có thể đảm nhận công việc (cái sáng lên đã xuất hiện):",
+    "能接手工作的發明（打 ✓ 的已經出現）：": "Phát minh có thể đảm nhận công việc (✓ = đã xuất hiện):",
     "機器接手多少工作，就有多少人可以不用工作。": "Máy móc đảm nhận bao nhiêu việc thì bấy nhiêu người có thể không cần làm.",
     "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Bắt đầu càng sớm, máy móc càng ít: từ năm 1911, đa số người vẫn phải làm việc trong những thập kỷ đầu, rồi giảm dần"
   } };

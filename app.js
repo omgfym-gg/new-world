@@ -1180,7 +1180,7 @@
   // 10% 以下寫到小數一位，慢慢增加時看得出來
   const machinePct = (v) => (v * 100).toFixed(v < 0.0995 ? 1 : 0) + '%';
   function machineMeter(label, v) {
-    return `<div class="meter machine"><span>${label}</span><div class="bar"><i style="width:${U.clamp(v * 100, 0, 100)}%"></i></div><b class="num">${machinePct(v)}</b></div>`;
+    return `<div class="meter machine"><span>${label}</span><div class="bar"><i class="${v >= 0.0005 ? 'some' : ''}" style="width:${U.clamp(v * 100, 0, 100)}%"></i></div><b class="num">${machinePct(v)}</b></div>`;
   }
   // 第一屏的一行摘要，點了捲到「機器接手工作」卡片（冥冥 2026-12-30：不捲下去看不到卡片）
   function machineLine() {
@@ -1204,8 +1204,8 @@
       ${f ? machineMeter(esc(f.name), E.machineShare(f, w)) : ''}
       ${top && top !== f && E.machineShare(top, w) >= 0.0005 ? machineMeter(esc(top.name), E.machineShare(top, w)) : ''}
       <p class="dim">機器接手多少工作，就有多少人可以不用工作。${all < 0.05 ? '現在機器還很少，所以大多數人照常工作；機器變多以後，工作的人才會慢慢減少。' : ''}${next ? `下一個里程碑：第一個國家達到 ${Math.round(next * 100)}%。` : ''}</p>
-      <p class="dim" style="margin-bottom:4px">能接手工作的發明（亮起來的已經出現）：</p>
-      <div class="row">${seen.map((t) => `<span class="tag ${w.invented[t] ? 'gold' : ''}">${esc(WS.Data.techs[t].name)}</span>`).join('')}</div></div>`;
+      <p class="dim" style="margin-bottom:4px">能接手工作的發明（打 ✓ 的已經出現）：</p>
+      <div class="row">${seen.map((t) => `<span class="tag ${w.invented[t] ? 'gold got' : ''}">${esc(WS.Data.techs[t].name)}</span>`).join('')}</div></div>`;
   }
   // 「人們不需要工作」：寫出這個國家的機器能接手多少工作，玩家才知道為什麼還有很多人在工作
   function workNote(w, c) {
