@@ -152,6 +152,7 @@
       postworkInequality: 15,         // 以下三項依實際空閒下來的人口比例打折
       postworkSupport: 5,
       postworkLearning: 1.3,          // 空閒時間：教育推廣與知識累積倍數
+      machineSteps: [0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.95],   // 第一個國家的機器接手比例達到這些門檻時記一件事（只做紀錄，不影響模擬）
       // 機器能補上多少空出來的工作（各科技普及 100% 時的貢獻，加總上限 1）
       machines: {
         agri: { tractor: 0.25, green: 0.15, ai: 0.2, agi: 0.3, asi: 0.4 },

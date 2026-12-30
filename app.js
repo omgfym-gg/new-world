@@ -1061,6 +1061,7 @@
     const chronMore = chronN > chron.length && chron.length ? `<p class="dim more-note">這裡只列最近 ${chron.length} 年；全部 ${chronN} 年的紀錄在「歷史」頁。</p>` : '';
     return observatory() + head + `
       ${endingBanner()}
+      ${machineCard()}
       <div class="grid g2">${headlinesCard()}${divineCard()}</div>
       ${summaryCard()}
       ${progressCard()}
@@ -1176,10 +1177,33 @@
   // 三測（GDP 2,256／2,358／2,350 億對不上）：總覽與國家頁是「現在這個月」的數字，歷史紀錄、圖表、「為什麼」是每年年底結算的數字。
   // 不是一月時寫清楚，玩家才知道為什麼差一點；「／年」是和 12 個月前相比
   // 四測：一月時 note 不出現，玩家看到 2,320／2,301／2,350 億仍不知道差在哪。現在一律寫出統計時點，並把年底結算的數字一起列出
+  // 10% 以下寫到小數一位，慢慢增加時看得出來
+  const machinePct = (v) => (v * 100).toFixed(v < 0.0995 ? 1 : 0) + '%';
+  function machineMeter(label, v) {
+    return `<div class="meter machine"><span>${label}</span><div class="bar"><i style="width:${U.clamp(v * 100, 0, 100)}%"></i></div><b class="num">${machinePct(v)}</b></div>`;
+  }
+  // 總覽：這條規則現在作用到哪裡（冥冥 2026-12-30：前幾十年看不出規則有作用）
+  function machineCard() {
+    const w = W();
+    if (isAnc() || w.rules.work !== 'postwork') return '';
+    const E = WS.Economy, all = E.worldMachineShare(w);
+    const top = U.ids(w).map((id) => w.countries[id]).sort((a, b) => E.machineShare(b, w) - E.machineShare(a, w))[0];
+    const f = w.mode === 'country' && w.countries[w.focus];
+    const m = w.params.rules.machines, seen = [...new Set(Object.values(m).flatMap((x) => Object.keys(x)))];
+    const next = (w.params.rules.machineSteps || []).find((x) => E.machineShare(top, w) < x);
+    return `<div class="card"><h3>機器接手工作 <span class="tag gold">人們不需要工作</span></h3>
+      ${machineMeter('全世界平均', all)}
+      ${f ? machineMeter(esc(f.name), E.machineShare(f, w)) : ''}
+      ${top && top !== f && E.machineShare(top, w) >= 0.0005 ? machineMeter(esc(top.name), E.machineShare(top, w)) : ''}
+      <p class="dim">機器接手多少工作，就有多少人可以不用工作。${all < 0.05 ? '現在機器還很少，所以大多數人照常工作；機器變多以後，工作的人才會慢慢減少。' : ''}${next ? `下一個里程碑：第一個國家達到 ${Math.round(next * 100)}%。` : ''}</p>
+      <p class="dim" style="margin-bottom:4px">能接手工作的發明（亮起來的已經出現）：</p>
+      <div class="row">${seen.map((t) => `<span class="tag ${w.invented[t] ? 'gold' : ''}">${esc(WS.Data.techs[t].name)}</span>`).join('')}</div></div>`;
+  }
   // 「人們不需要工作」：寫出這個國家的機器能接手多少工作，玩家才知道為什麼還有很多人在工作
   function workNote(w, c) {
     if (w.rules.work !== 'postwork') return '';
-    return `<p class="dim">機器接手多少工作，就有多少人可以不用工作。目前這個國家的機器能接手約 ${Math.round(WS.Economy.machineShare(c, w) * 100)}% 的工作，其餘仍由人來做。失業比例只算仍然參與工作的人，不是全部人口。</p>`;
+    return `${machineMeter('機器接手工作', WS.Economy.machineShare(c, w))}
+      <p class="dim">機器接手多少工作，就有多少人可以不用工作；其餘的工作仍由人來做。失業比例只算仍然參與工作的人，主要跟著景氣和社會衝突變動，和機器接手多少無關。</p>`;
   }
   function nowNote(w, id) {
     const s = w.series, n = s.labels.length;

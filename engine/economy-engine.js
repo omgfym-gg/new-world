@@ -47,6 +47,37 @@
     return Math.min(1, v);
   };
 
+  // 全世界平均：依各國勞動人口加權
+  Econ.worldMachineShare = function (w) {
+    let a = 0, b = 0;
+    for (const id of WS.util.ids(w)) { const c = w.countries[id], n = Econ.workforceBase(c, w); a += n * Econ.machineShare(c, w); b += n; }
+    return b ? a / b : 0;
+  };
+  // 各項發明在這個國家接手了多少工作（由大到小）
+  Econ.machineParts = function (c, w) {
+    const m = w.params.rules.machines, v = {};
+    for (const s of SECTORS) for (const t in m[s]) v[t] = (v[t] || 0) + c.econ.lab[s] * WS.util.adopt(c, t) * m[s][t];
+    return Object.keys(v).filter((t) => v[t] > 0).sort((x, y) => v[y] - v[x]).map((t) => ({ id: t, v: v[t], adopt: WS.util.adopt(c, t) }));
+  };
+  // 里程碑：第一個國家的機器接手比例達到門檻時記一件事。只做紀錄，不用亂數、不改變世界
+  Econ.machineMilestone = function (w, ids, ctx) {
+    if (w.rules.work !== 'postwork') return;
+    const steps = w.params.rules.machineSteps || [];
+    let top = null, best = -1;
+    for (const id of ids) { const v = Econ.machineShare(w.countries[id], w); if (v > best) { best = v; top = w.countries[id]; } }
+    const n = steps.filter((x) => best >= x).length;
+    // 規則中途才改、或舊存檔：從現在的程度開始算，不補報以前的門檻
+    if (w.machineStep == null) { w.machineStep = n; return; }
+    if (n <= w.machineStep) return;
+    w.machineStep = n;
+    const p = Math.round(steps[n - 1] * 100);
+    WS.Events.log(w, ctx, {
+      type: 'tech', title: `${top.name}的機器率先接手 ${p}% 的工作`, countries: [top.id], level: 3,
+      text: '人們不需要工作的世界：機器接手多少工作，就有多少人可以不用工作。',
+      causes: Econ.machineParts(top, w).slice(0, 4).map((x) => `「${WS.Data.techs[x.id].name}」普及 ${Math.round(x.adopt * 100)}%，接手約 ${(x.v * 100).toFixed(1)}% 的工作`)
+    });
+  };
+
   // 「人們不需要工作」實際讓多少人有空閒時間（0–1；其他規則為 0）
   Econ.freed = function (c, w) {
     if (w.rules.work !== 'postwork') return 0;

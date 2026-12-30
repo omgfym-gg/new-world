@@ -4095,13 +4095,21 @@
     "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "Người dân ở đây sống bằng săn bắt hái lượm, dân số đã gần mức tối đa mà thức ăn hoang dã nuôi được, nên hàng nghìn năm hầu như không tăng.",
     "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "Dân số, sản lượng và độ ổn định mỗi năm là số liệu cuối năm; trong ngoặc là so với cuối năm trước (năm đầu so với lúc thế giới bắt đầu).",
     "仍想工作但沒有分配到工作的人 {0}%": "Người vẫn muốn làm việc nhưng chưa được phân công: {0}%",
-    "失業比例只算仍然參與工作的人，不是全部人口。": "Tỷ lệ thất nghiệp chỉ tính những người vẫn tham gia làm việc, không phải toàn bộ dân số.",
     "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "Điều kiện liên minh: quan hệ giữa hai nước trên 15, nước này có kẻ thù với quan hệ dưới −30, và quan hệ của nước kia với kẻ thù đó cũng dưới 0.",
     "同盟的關係降到 0 以下就瓦解。": "Liên minh tan rã khi quan hệ xuống dưới 0.",
     "新世界": "Thế giới mới",
     "{0}・自訂世界": "{0} · Thế giới tùy chỉnh",
+    "{0}的機器率先接手 {1}% 的工作": "Máy móc ở {0} đầu tiên đảm nhận {1}% công việc",
+    "人們不需要工作的世界：機器接手多少工作，就有多少人可以不用工作。": "Trong thế giới không ai cần làm việc, máy móc đảm nhận bao nhiêu việc thì bấy nhiêu người có thể nghỉ.",
+    "「{0}」普及 {1}%，接手約 {2}% 的工作": "“{0}” phổ biến {1}%, đảm nhận khoảng {2}% công việc",
+    "機器接手工作": "Việc do máy móc làm",
+    "機器接手多少工作，就有多少人可以不用工作；其餘的工作仍由人來做。": "Máy móc đảm nhận bao nhiêu việc thì bấy nhiêu người có thể không cần làm; phần còn lại vẫn do con người làm.",
+    "失業比例只算仍然參與工作的人，主要跟著景氣和社會衝突變動，和機器接手多少無關。": "Tỷ lệ thất nghiệp chỉ tính người vẫn tham gia làm việc; chủ yếu theo kinh tế và xung đột xã hội, không theo máy móc.",
+    "全世界平均": "Trung bình thế giới",
+    "現在機器還很少，所以大多數人照常工作；機器變多以後，工作的人才會慢慢減少。": "Máy móc còn ít nên đa số vẫn làm việc như thường; khi máy móc nhiều hơn, số người làm việc sẽ giảm dần.",
+    "下一個里程碑：第一個國家達到 {0}%。": "Cột mốc tiếp theo: nước đầu tiên đạt {0}%.",
+    "能接手工作的發明（亮起來的已經出現）：": "Phát minh có thể đảm nhận công việc (cái sáng lên đã xuất hiện):",
     "機器接手多少工作，就有多少人可以不用工作。": "Máy móc đảm nhận bao nhiêu việc thì bấy nhiêu người có thể không cần làm.",
-    "目前這個國家的機器能接手約 {0}% 的工作，其餘仍由人來做。": "Máy móc ở nước này hiện có thể đảm nhận khoảng {0}% công việc; phần còn lại vẫn do con người làm.",
     "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Bắt đầu càng sớm, máy móc càng ít: từ năm 1911, đa số người vẫn phải làm việc trong những thập kỷ đầu, rồi giảm dần"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);
