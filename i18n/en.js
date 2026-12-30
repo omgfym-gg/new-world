@@ -4148,7 +4148,7 @@
     "全世界平均": "World average",
     "現在機器還很少，所以大多數人照常工作；機器變多以後，工作的人才會慢慢減少。": "There are still few machines, so most people work as usual; as machines spread, fewer and fewer people will work.",
     "下一個里程碑：第一個國家達到 {0}%。": "Next milestone: the first country to reach {0}%.",
-    "能接手工作的發明（亮起來的已經出現）：": "Inventions that can take over work (lit ones already exist):",
+    "能接手工作的發明（打 ✓ 的已經出現）：": "Inventions that can take over work (✓ = already exists):",
     "機器接手多少工作，就有多少人可以不用工作。": "As many people can stop working as machines can replace.",
     "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "The earlier the start, the fewer the machines: from 1911, most people still have to work for the first decades, then fewer and fewer"
   } };

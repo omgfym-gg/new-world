@@ -4109,7 +4109,7 @@
     "全世界平均": "Rata-rata dunia",
     "現在機器還很少，所以大多數人照常工作；機器變多以後，工作的人才會慢慢減少。": "Mesin masih sedikit, jadi kebanyakan orang bekerja seperti biasa; saat mesin bertambah, pekerja perlahan berkurang.",
     "下一個里程碑：第一個國家達到 {0}%。": "Tonggak berikutnya: negara pertama yang mencapai {0}%.",
-    "能接手工作的發明（亮起來的已經出現）：": "Penemuan yang bisa mengambil alih pekerjaan (yang menyala sudah ada):",
+    "能接手工作的發明（打 ✓ 的已經出現）：": "Penemuan yang bisa mengambil alih pekerjaan (✓ = sudah ada):",
     "機器接手多少工作，就有多少人可以不用工作。": "Sebanyak pekerjaan yang diambil alih mesin, sebanyak itu orang boleh tidak bekerja.",
     "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Makin awal dimulai, makin sedikit mesin: sejak 1911, kebanyakan orang masih bekerja pada dekade-dekade awal, lalu perlahan berkurang"
   } };

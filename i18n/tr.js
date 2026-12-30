@@ -4109,7 +4109,7 @@
     "全世界平均": "Dünya ortalaması",
     "現在機器還很少，所以大多數人照常工作；機器變多以後，工作的人才會慢慢減少。": "Henüz az makine var, bu yüzden çoğu insan her zamanki gibi çalışıyor; makineler arttıkça çalışanlar giderek azalacak.",
     "下一個里程碑：第一個國家達到 {0}%。": "Sonraki dönüm noktası: %{0} düzeyine ulaşan ilk ülke.",
-    "能接手工作的發明（亮起來的已經出現）：": "İş devralabilen buluşlar (yananlar artık var):",
+    "能接手工作的發明（打 ✓ 的已經出現）：": "İş devralabilen buluşlar (✓ = artık var):",
     "機器接手多少工作，就有多少人可以不用工作。": "Makineler ne kadar iş devralırsa o kadar insan çalışmayabilir.",
     "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Başlangıç ne kadar erkense makine o kadar az: 1911'den başlayınca ilk on yıllarda çoğu insan hâlâ çalışır, sonra giderek azalır"
   } };
