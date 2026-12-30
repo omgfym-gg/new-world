@@ -3185,10 +3185,10 @@
     "工作的人略減（勞動參與 ×0.95），儲蓄率略降": "Biraz daha az kişi çalışır (katılım ×0,95) ve tasarruf oranı biraz düşer",
     "貧富差距目標下降、民眾支持上升": "Eşitsizlik hedefi düşer, halk desteği artar",
     "變化逐年發生，不是一夕之間": "Değişim bir gecede değil, yıldan yıla olur",
-    "人們不再需要工作：大部分人離開工作崗位（勞動參與逐年降到約一成）": "İnsanların artık çalışmasına gerek yok: çoğu işini bırakır (katılım yıllar içinde yaklaşık %10'a iner)",
-    "空出來的工作只能由機器補上：補得了多少取決於農業機械、自動化、電腦、AI 普及程度": "Boşalan işleri yalnızca makineler doldurabilir: ne kadarını dolduracakları tarım makinelerinin, otomasyonun, bilgisayarların ve yapay zekânın yaygınlığına bağlı",
-    "機器不夠時產出會下降；糧食不足時，人們會被迫回到田裡": "Yeterli makine yoksa üretim düşer; yiyecek yetmezse insanlar tarlalara dönmek zorunda kalır",
-    "空閒時間讓教育與知識累積加快，貧富差距縮小": "Boş zaman eğitimi ve bilgi birikimini hızlandırır, eşitsizlik azalır",
+    "機器接手多少工作，就有多少人可以不用工作（全部自動化後，仍有約一成的人自願工作）": "Makineler ne kadar iş devralırsa o kadar insan çalışmayabilir (tam otomasyonda bile yaklaşık %10 gönüllü çalışır)",
+    "機器能接手多少，取決於農業機械、自動化、電腦、AI 在每個國家的普及程度": "Makinelerin ne kadar iş devralacağı, her ülkede tarım makineleri, otomasyon, bilgisayar ve yapay zekânın yaygınlığına bağlıdır",
+    "人離開的工作由機器補上，所以產出不會因此崩潰": "İnsanların bıraktığı işleri makineler doldurur, bu yüzden üretim çökmez",
+    "空閒的人越多，教育與知識累積越快、貧富差距越小": "Boş zamanı olan insan arttıkça eğitim ve bilgi daha hızlı büyür, eşitsizlik azalır",
     "石油與煤": "Petrol ve kömür",
     "地底有石油與煤": "Yer altında petrol ve kömür var",
     "地球沒有石油與煤": "Dünya'da petrol ve kömür yok",
@@ -4095,11 +4095,13 @@
     "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "Burada insanlar avcılık ve toplayıcılıkla yaşıyor; nüfus yabani gıdanın besleyebileceği üst sınıra yakın olduğundan binlerce yıldır neredeyse hiç artmıyor.",
     "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "Her yılın nüfusu, üretimi ve istikrarı yıl sonu değerleridir; parantez içi bir önceki yıl sonuyla (ilk yıl dünyanın başlangıcıyla) karşılaştırmadır.",
     "仍想工作但沒有分配到工作的人 {0}%": "Hâlâ çalışmak isteyen ama iş verilmeyen kişiler: %{0}",
-    "這個世界的人不需要工作：上面的比例只算仍然參與工作的人，不是全部人口。": "Bu dünyada insanların çalışması gerekmiyor: yukarıdaki oran yalnızca hâlâ çalışma hayatına katılanları sayar, tüm nüfusu değil.",
+    "失業比例只算仍然參與工作的人，不是全部人口。": "İşsizlik oranı yalnızca hâlâ çalışma hayatına katılanları sayar, tüm nüfusu değil.",
     "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "İttifak koşulları: iki ülke arasındaki ilişki 15’in üzerinde olmalı, bu ülkenin ilişkisi −30’un altında olan bir düşmanı bulunmalı ve diğer ülkenin o düşmanla ilişkisi de 0’ın altında olmalı.",
     "同盟的關係降到 0 以下就瓦解。": "İlişki 0’ın altına düşerse ittifak dağılır.",
     "新世界": "Yeni dünya",
     "{0}・自訂世界": "{0} · Özel dünya",
-    "起始年代越早，能代替人力的機器越少：從 1911 年開始，前幾十年可能有很多國家缺糧、政局動盪，之後才慢慢恢復": "Başlangıç ne kadar erkense insanın yerini alacak makine o kadar azdır: 1911’den başlarsa birçok ülke ilk on yıllarda gıda kıtlığı ve istikrarsızlık yaşayabilir, sonra yavaşça toparlanır"
+    "機器接手多少工作，就有多少人可以不用工作。": "Makineler ne kadar iş devralırsa o kadar insan çalışmayabilir.",
+    "目前這個國家的機器能接手約 {0}% 的工作，其餘仍由人來做。": "Bu ülkedeki makineler şu anda işin yaklaşık %{0} kadarını devralabilir; gerisini hâlâ insanlar yapıyor.",
+    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Başlangıç ne kadar erkense makine o kadar az: 1911'den başlayınca ilk on yıllarda çoğu insan hâlâ çalışır, sonra giderek azalır"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

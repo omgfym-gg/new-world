@@ -1108,6 +1108,7 @@
           ${nowNote(w, id)}
       <p class="dim"><span>${(([a, b, d]) => `產值（GDP）占比：農業 ${a}%・工業 ${b}%・服務 ${d}%`)(pct100([c.econ.sec.agri.Y, c.econ.sec.ind.Y, c.econ.sec.serv.Y]))}</span>・
             通膨 ${(c.econ.inflation * 100).toFixed(1)}%・失業 ${(c.demo.unemployment * 100).toFixed(1)}%・稅率 ${(c.fiscal.taxRate * 100).toFixed(1)}%</p>
+          ${workNote(w, c)}
           ${adv ? budgetTable(c) : ''}
         </div>`}
         <div class="card"><h3>人口與社會</h3>
@@ -1175,6 +1176,11 @@
   // 三測（GDP 2,256／2,358／2,350 億對不上）：總覽與國家頁是「現在這個月」的數字，歷史紀錄、圖表、「為什麼」是每年年底結算的數字。
   // 不是一月時寫清楚，玩家才知道為什麼差一點；「／年」是和 12 個月前相比
   // 四測：一月時 note 不出現，玩家看到 2,320／2,301／2,350 億仍不知道差在哪。現在一律寫出統計時點，並把年底結算的數字一起列出
+  // 「人們不需要工作」：寫出這個國家的機器能接手多少工作，玩家才知道為什麼還有很多人在工作
+  function workNote(w, c) {
+    if (w.rules.work !== 'postwork') return '';
+    return `<p class="dim">機器接手多少工作，就有多少人可以不用工作。目前這個國家的機器能接手約 ${Math.round(WS.Economy.machineShare(c, w) * 100)}% 的工作，其餘仍由人來做。失業比例只算仍然參與工作的人，不是全部人口。</p>`;
+  }
   function nowNote(w, id) {
     const s = w.series, n = s.labels.length;
     const word = noMoney(w) ? '產出' : 'GDP';
@@ -1202,7 +1208,7 @@
       </div>
       ${nowNote(w, id)}
       <p class="dim"><span>${(([a, b, d]) => `產出占比：農業 ${a}%・工業 ${b}%・服務 ${d}%`)(pct100([c.econ.sec.agri.Y, c.econ.sec.ind.Y, c.econ.sec.serv.Y]))}</span>・<span>${w.rules.work === 'postwork' ? `仍想工作但沒有分配到工作的人 ${(c.demo.unemployment * 100).toFixed(1)}%` : `沒有分配到工作的勞動力 ${(c.demo.unemployment * 100).toFixed(1)}%`}</span></p>
-      ${w.rules.work === 'postwork' ? '<p class="dim">這個世界的人不需要工作：上面的比例只算仍然參與工作的人，不是全部人口。</p>' : ''}
+      ${workNote(w, c)}
       <p class="dim">沒有貨幣，所以沒有價格、通貨膨脹、國債與利息。產出是把各種實物產出用同一把尺折算的「替代估值」，只用來和其他國家、其他年份比較，不是錢。政府只能使用當期撥用的產出（公共撥用比例），不能借貸。</p>
       <details class="qa"><summary>「沒有貨幣」實際改變了什麼</summary><ul class="list-plain">
         <li>工業與服務業的生產誘因下降：生產效率乘上 ${e.noCurrencyEfficiency}（「為什麼」裡寫成「世界規則：沒有貨幣」）</li>

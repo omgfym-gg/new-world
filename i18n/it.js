@@ -3185,10 +3185,10 @@
     "工作的人略減（勞動參與 ×0.95），儲蓄率略降": "Lavora un po' meno gente (partecipazione ×0,95) e il risparmio cala leggermente",
     "貧富差距目標下降、民眾支持上升": "L'obiettivo di disuguaglianza scende e il consenso popolare sale",
     "變化逐年發生，不是一夕之間": "I cambiamenti avvengono anno dopo anno, non da un giorno all'altro",
-    "人們不再需要工作：大部分人離開工作崗位（勞動參與逐年降到約一成）": "Nessuno ha più bisogno di lavorare: la maggior parte lascia il lavoro (la partecipazione scende negli anni a circa il 10%)",
-    "空出來的工作只能由機器補上：補得了多少取決於農業機械、自動化、電腦、AI 普及程度": "I posti lasciati liberi possono coprirli solo le macchine: quanti dipende dalla diffusione di macchine agricole, automazione, computer e IA",
-    "機器不夠時產出會下降；糧食不足時，人們會被迫回到田裡": "Senza abbastanza macchine la produzione cala; quando manca il cibo, la gente è costretta a tornare nei campi",
-    "空閒時間讓教育與知識累積加快，貧富差距縮小": "Il tempo libero accelera istruzione e conoscenza, e la disuguaglianza si riduce",
+    "機器接手多少工作，就有多少人可以不用工作（全部自動化後，仍有約一成的人自願工作）": "Può smettere di lavorare tanta gente quanta ne sostituiscono le macchine (anche con automazione totale, circa il 10% lavora per scelta)",
+    "機器能接手多少，取決於農業機械、自動化、電腦、AI 在每個國家的普及程度": "Quanto possono fare le macchine dipende dalla diffusione di macchine agricole, automazione, computer e IA in ogni paese",
+    "人離開的工作由機器補上，所以產出不會因此崩潰": "Le macchine coprono i posti lasciati dalle persone, quindi la produzione non crolla",
+    "空閒的人越多，教育與知識累積越快、貧富差距越小": "Più persone hanno tempo libero, più in fretta crescono istruzione e conoscenza e più si riduce la disuguaglianza",
     "石油與煤": "Petrolio e carbone",
     "地底有石油與煤": "Petrolio e carbone nel sottosuolo",
     "地球沒有石油與煤": "Sulla Terra non ci sono petrolio né carbone",
@@ -4095,11 +4095,13 @@
     "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "Qui si vive di caccia e raccolta e la popolazione è vicina al massimo che il cibo selvatico può sostenere, perciò da millenni quasi non cresce.",
     "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "Popolazione, produzione e stabilità di ogni anno sono i valori di fine anno; tra parentesi il confronto con la fine dell’anno precedente (il primo anno, con l’inizio del mondo).",
     "仍想工作但沒有分配到工作的人 {0}%": "Persone che vogliono ancora lavorare ma senza lavoro assegnato: {0}%",
-    "這個世界的人不需要工作：上面的比例只算仍然參與工作的人，不是全部人口。": "In questo mondo non serve lavorare: la percentuale sopra conta solo chi partecipa ancora al lavoro, non tutta la popolazione.",
+    "失業比例只算仍然參與工作的人，不是全部人口。": "La percentuale di disoccupazione conta solo chi partecipa ancora al lavoro, non tutta la popolazione.",
     "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "Per formare un’alleanza: relazione tra i due superiore a 15, questo paese ha un nemico con relazione inferiore a −30 e anche la relazione dell’altro paese con quel nemico è inferiore a 0.",
     "同盟的關係降到 0 以下就瓦解。": "L’alleanza si scioglie se la relazione scende sotto 0.",
     "新世界": "Nuovo mondo",
     "{0}・自訂世界": "{0} · Mondo personalizzato",
-    "起始年代越早，能代替人力的機器越少：從 1911 年開始，前幾十年可能有很多國家缺糧、政局動盪，之後才慢慢恢復": "Prima si comincia, meno macchine possono sostituire le persone: dal 1911 molti paesi possono soffrire carestie e instabilità nei primi decenni, per poi riprendersi lentamente"
+    "機器接手多少工作，就有多少人可以不用工作。": "Può smettere di lavorare tanta gente quanta ne sostituiscono le macchine.",
+    "目前這個國家的機器能接手約 {0}% 的工作，其餘仍由人來做。": "Le macchine di questo paese possono svolgere oggi circa il {0}% del lavoro; il resto lo fanno ancora le persone.",
+    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Prima si comincia, meno macchine ci sono: dal 1911 la maggior parte lavora ancora nei primi decenni, poi sempre meno"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

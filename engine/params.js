@@ -148,9 +148,8 @@
       ubiInequality: 12,              // 貧富差距目標下降
       ubiSupport: 8,                  // 民眾支持目標上升
       ubiSavings: 0.9,                // 儲蓄率倍數（基本收入多用在消費）
-      postworkParticipation: 0.1,     // 人們不需要工作：仍然自願工作的比例
-      postworkHungerReturn: 3,        // 糧食供應每短缺 1%，就有 3% 的人回去工作（直到全部回去）
-      postworkInequality: 15,
+      postworkParticipation: 0.1,     // 人們不需要工作：機器接手全部工作後，仍然自願工作的比例
+      postworkInequality: 15,         // 以下三項依實際空閒下來的人口比例打折
       postworkSupport: 5,
       postworkLearning: 1.3,          // 空閒時間：教育推廣與知識累積倍數
       // 機器能補上多少空出來的工作（各科技普及 100% 時的貢獻，加總上限 1）

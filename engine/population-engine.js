@@ -85,7 +85,6 @@
     if (R.religion === 'none') m *= r.noReligionEdu;
     if (R.religion === 'theocracy') m *= r.theocracyEdu;
     if (R.gender === true) m *= r.genderEdu;
-    if (R.work === 'postwork') m *= r.postworkLearning;
     return m;
   };
 
@@ -102,7 +101,7 @@
     const rf = Population.ruleFert(w);
     const life = w.rules.lifespan === 'long' ? w.params.rules.longMortality : w.rules.lifespan === 'ageless' ? w.params.rules.agelessMortality : null;
     const lifeWhy = w.rules.lifespan === 'long' ? '長壽' : '人類不會變老';
-    const eduRule = Population.ruleEdu(w);
+    const eduRuleW = Population.ruleEdu(w);
     for (const id of ids) {
       const c = w.countries[id];
       const d = c.demo;
@@ -150,6 +149,7 @@
       // 教育：取決於教育支出
       const gdp = Math.max(1e-6, c.econ.gdp);
       const eduShare = (c.fiscal.amounts.education || 0) / gdp;
+      const eduRule = eduRuleW * WS.Economy.postworkLearning(c, w);
       const gEdu = p.eduGainPerGdpShare * eduShare * (1 - d.edu / 100) * eduRule;
       const gUrban = p.eduUrban * d.urban * (1 - d.edu / 100) * eduRule;
       const lEdu = p.eduDecay * d.edu / 50;

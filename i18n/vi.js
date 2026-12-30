@@ -3185,10 +3185,10 @@
     "工作的人略減（勞動參與 ×0.95），儲蓄率略降": "Số người làm việc giảm nhẹ (tham gia ×0,95), tỷ lệ tiết kiệm giảm nhẹ",
     "貧富差距目標下降、民眾支持上升": "Mục tiêu bất bình đẳng giảm, sự ủng hộ của dân tăng",
     "變化逐年發生，不是一夕之間": "Thay đổi diễn ra qua từng năm, không phải trong một đêm",
-    "人們不再需要工作：大部分人離開工作崗位（勞動參與逐年降到約一成）": "Con người không còn cần làm việc: phần lớn rời bỏ công việc (tỷ lệ tham gia giảm dần còn khoảng 10%)",
-    "空出來的工作只能由機器補上：補得了多少取決於農業機械、自動化、電腦、AI 普及程度": "Chỉ máy móc mới lấp được chỗ trống: lấp được bao nhiêu tùy mức phổ biến của máy nông nghiệp, tự động hóa, máy tính và AI",
-    "機器不夠時產出會下降；糧食不足時，人們會被迫回到田裡": "Thiếu máy móc thì sản lượng giảm; thiếu lương thực thì người ta buộc phải quay lại đồng ruộng",
-    "空閒時間讓教育與知識累積加快，貧富差距縮小": "Thời gian rảnh giúp giáo dục và tri thức tiến nhanh hơn, bất bình đẳng thu hẹp",
+    "機器接手多少工作，就有多少人可以不用工作（全部自動化後，仍有約一成的人自願工作）": "Máy móc đảm nhận bao nhiêu việc thì bấy nhiêu người có thể không cần làm (dù tự động hóa hoàn toàn, khoảng 10% vẫn tự nguyện làm việc)",
+    "機器能接手多少，取決於農業機械、自動化、電腦、AI 在每個國家的普及程度": "Máy móc đảm nhận được bao nhiêu tùy vào mức phổ biến của máy nông nghiệp, tự động hóa, máy tính và AI ở mỗi nước",
+    "人離開的工作由機器補上，所以產出不會因此崩潰": "Máy móc lấp vào những việc con người rời bỏ, nên sản lượng không sụp đổ",
+    "空閒的人越多，教育與知識累積越快、貧富差距越小": "Càng nhiều người có thời gian rảnh, giáo dục và tri thức càng tăng nhanh, bất bình đẳng càng giảm",
     "石油與煤": "Dầu mỏ và than đá",
     "地底有石油與煤": "Dưới lòng đất có dầu mỏ và than đá",
     "地球沒有石油與煤": "Trái Đất không có dầu mỏ và than đá",
@@ -4095,11 +4095,13 @@
     "這裡靠狩獵採集，人口已接近野生食物能養活的上限，所以幾千年都幾乎不成長。": "Người dân ở đây sống bằng săn bắt hái lượm, dân số đã gần mức tối đa mà thức ăn hoang dã nuôi được, nên hàng nghìn năm hầu như không tăng.",
     "每一年的人口、產出與穩定度是那一年年底結算的數字；括號裡是和前一年年底（第一年是和世界起點）相比。": "Dân số, sản lượng và độ ổn định mỗi năm là số liệu cuối năm; trong ngoặc là so với cuối năm trước (năm đầu so với lúc thế giới bắt đầu).",
     "仍想工作但沒有分配到工作的人 {0}%": "Người vẫn muốn làm việc nhưng chưa được phân công: {0}%",
-    "這個世界的人不需要工作：上面的比例只算仍然參與工作的人，不是全部人口。": "Trong thế giới này con người không cần làm việc: tỷ lệ trên chỉ tính những người vẫn tham gia làm việc, không phải toàn bộ dân số.",
+    "失業比例只算仍然參與工作的人，不是全部人口。": "Tỷ lệ thất nghiệp chỉ tính những người vẫn tham gia làm việc, không phải toàn bộ dân số.",
     "結盟的條件：雙方關係超過 15，本國有關係低於 −30 的敵國，而且對方和那個敵國的關係也低於 0。": "Điều kiện liên minh: quan hệ giữa hai nước trên 15, nước này có kẻ thù với quan hệ dưới −30, và quan hệ của nước kia với kẻ thù đó cũng dưới 0.",
     "同盟的關係降到 0 以下就瓦解。": "Liên minh tan rã khi quan hệ xuống dưới 0.",
     "新世界": "Thế giới mới",
     "{0}・自訂世界": "{0} · Thế giới tùy chỉnh",
-    "起始年代越早，能代替人力的機器越少：從 1911 年開始，前幾十年可能有很多國家缺糧、政局動盪，之後才慢慢恢復": "Bắt đầu càng sớm thì càng ít máy móc thay được con người: từ năm 1911, nhiều nước có thể thiếu lương thực và bất ổn trong vài thập kỷ đầu rồi mới dần hồi phục"
+    "機器接手多少工作，就有多少人可以不用工作。": "Máy móc đảm nhận bao nhiêu việc thì bấy nhiêu người có thể không cần làm.",
+    "目前這個國家的機器能接手約 {0}% 的工作，其餘仍由人來做。": "Máy móc ở nước này hiện có thể đảm nhận khoảng {0}% công việc; phần còn lại vẫn do con người làm.",
+    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Bắt đầu càng sớm, máy móc càng ít: từ năm 1911, đa số người vẫn phải làm việc trong những thập kỷ đầu, rồi giảm dần"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -24,12 +24,9 @@
     const why = [];
     if (w.rules.work === 'ubi') { t *= r.ubiParticipation; why.push('全民基本收入'); }
     if (w.rules.work === 'postwork') {
-      // 糧食不夠時，人們被迫回到工作（機器越能代替農業，越不需要回去）
-      const fe = c.res.foodEff ?? 1;
-      const back = WS.util.clamp((1 - fe) * r.postworkHungerReturn, 0, 1) * (1 - Econ.machineLevel(c, w, 'agri'));
-      t *= r.postworkParticipation + (1 - r.postworkParticipation) * back;
+      // 機器接手多少工作，才有多少人離開工作崗位（小黑 2026-12-30 選定）；全部自動化後仍有人自願工作
+      t *= 1 - (1 - r.postworkParticipation) * Econ.machineShare(c, w);
       why.push('人們不需要工作');
-      if (back > 0.01) why.push('糧食不足時部分人回去工作');
     }
     if (w.rules.gender === true) { t *= r.genderParticipation; why.push('女性與男性平等工作'); }
     return { t, why: why.join('、') };
@@ -42,6 +39,20 @@
     for (const t in m) v += WS.util.adopt(c, t) * m[t];
     return Math.min(1, v);
   };
+
+  // 整個經濟裡機器能接手的工作比例（0–1）：各部門的機器程度依就業比例加權
+  Econ.machineShare = function (c, w) {
+    let v = 0;
+    for (const s of SECTORS) v += c.econ.lab[s] * Econ.machineLevel(c, w, s);
+    return Math.min(1, v);
+  };
+
+  // 「人們不需要工作」實際讓多少人有空閒時間（0–1；其他規則為 0）
+  Econ.freed = function (c, w) {
+    if (w.rules.work !== 'postwork') return 0;
+    return WS.util.clamp((1 - (c.econ.workMult ?? 1)) / (1 - w.params.rules.postworkParticipation), 0, 1);
+  };
+  Econ.postworkLearning = (c, w) => 1 + (w.params.rules.postworkLearning - 1) * Econ.freed(c, w);
 
   Econ.techMult = function (c, s) {
     let m = 1;
@@ -104,12 +115,13 @@
   Econ.computeSectors = function (c, w) {
     const e = w.params.economy;
     const workers = Econ.workforce(c, w) * (1 - c.demo.unemployment);
-    // 人們不需要工作：空出來的工作由機器補上（補得了多少取決於科技）
+    // 人們不需要工作：空出來的工作由機器補上（機器能接手的比例不夠時，只補得了那麼多）
     const gap = w.rules.work === 'postwork' ? Math.max(0, 1 - (c.econ.workMult ?? 1)) * Econ.workforceBase(c, w) * (1 - c.demo.unemployment) : 0;
+    const fill = gap ? Math.min(1, Econ.machineShare(c, w) / Math.max(1e-6, 1 - c.econ.workMult)) : 0;
     const out = {};
     for (const s of SECTORS) {
       const sec = c.econ.sec[s], sp = e.sectors[s];
-      const M = gap ? gap * c.econ.lab[s] * Econ.machineLevel(c, w, s) : 0;
+      const M = gap ? gap * c.econ.lab[s] * fill : 0;
       const L = Math.max(1e-6, workers * c.econ.lab[s] + M);
       const T = Econ.techMult(c, s), R = Econ.resMult(c, w, s), I = Econ.instMult(c, w, s);
       const Y = sec.A * Math.pow(L, sp.alpha) * Math.pow(Math.max(1e-6, sec.K), sp.beta) * T * R * I;
@@ -193,7 +205,7 @@
     for (const id of U.ids(w)) lead = Math.max(lead, w.countries[id].econ.gdppc || 0);
     const edu = c.demo.edu / 100, stab = c.pol.stability / 100;
     const rShare = (c.fiscal.amounts.research || 0) / Math.max(1e-6, c.econ.gdp);
-    const know = e.tfpKnowledge * edu * (0.5 + 0.5 * stab) * (1 + rShare / e.tfpResearchRef) * (w.rules.work === 'postwork' ? w.params.rules.postworkLearning : 1);
+    const know = e.tfpKnowledge * edu * (0.5 + 0.5 * stab) * (1 + rShare / e.tfpResearchRef) * Econ.postworkLearning(c, w);
     const gap = lead > 0 && c.econ.gdppc > 0 ? Math.min(e.catchUpMaxGap, Math.max(0, Math.log(lead / c.econ.gdppc))) : 0;
     const ctch = e.catchUpRate * gap * Econ.absorb(c, w);
     return { know, catch: ctch };
@@ -323,7 +335,7 @@
       if (planned) ineqT -= 15;
       if (w.rules.currency === false) ineqT -= 10;
       if (w.rules.work === 'ubi') ineqT -= w.params.rules.ubiInequality;
-      if (w.rules.work === 'postwork') ineqT -= w.params.rules.postworkInequality;
+      ineqT -= w.params.rules.postworkInequality * Econ.freed(c, w);
       ineqT = U.clamp(ineqT, 15, 85);
       const dI = (ineqT - c.pol.inequality) * w.params.politics.inequalityAdjust * dt;
       c.pol.inequality += dI;
