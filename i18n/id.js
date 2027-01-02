@@ -4111,6 +4111,27 @@
     "下一個里程碑：第一個國家達到 {0}%。": "Tonggak berikutnya: negara pertama yang mencapai {0}%.",
     "能接手工作的發明（打 ✓ 的已經出現）：": "Penemuan yang bisa mengambil alih pekerjaan (✓ = sudah ada):",
     "機器接手多少工作，就有多少人可以不用工作。": "Sebanyak pekerjaan yang diambil alih mesin, sebanyak itu orang boleh tidak bekerja.",
-    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Makin awal dimulai, makin sedikit mesin: sejak 1911, kebanyakan orang masih bekerja pada dekade-dekade awal, lalu perlahan berkurang"
+    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Makin awal dimulai, makin sedikit mesin: sejak 1911, kebanyakan orang masih bekerja pada dekade-dekade awal, lalu perlahan berkurang",
+    "更早的歷史": "Sejarah sebelumnya",
+    "近代的紀錄從 {0} 年開始；之前一萬多年的大事在這裡。": "Catatan modern dimulai pada {0}; peristiwa besar selama lebih dari sepuluh ribu tahun sebelumnya ada di sini.",
+    "回看遠古大事": "Lihat kembali peristiwa kuno",
+    "挑一個文明跟著看": "Pilih peradaban untuk diikuti",
+    "遠古大事年表": "Linimasa kuno",
+    "這條世界線從西元前 10,000 年到 {0} 年的重大事件，新的在上面。": "Peristiwa besar garis waktu ini dari 10.000 SM sampai {0}, yang terbaru di atas.",
+    "遠古的政體都已經不在了": "Tidak ada lagi negara kuno yang tersisa",
+    "進入近代了，先跟著誰看？": "Era modern dimulai. Siapa yang akan kamu ikuti?",
+    "世界現在有 {0} 個國家，不用全部認得。": "Dunia kini punya {0} negara; tidak perlu mengenal semuanya.",
+    "{0}建立・{1}": "Didirikan: {0} · {1}",
+    "跟著它看": "Ikuti",
+    "下面是從遠古一路走來的文明。": "Peradaban ini bertahan sejak zaman kuno.",
+    "挑一個，畫面會以它為主；之後隨時可以從頂部選單換。": "Pilih satu dan tampilan akan berpusat padanya; kamu bisa menggantinya kapan saja dari menu atas.",
+    "先看整個世界": "Lihat seluruh dunia dulu",
+    "剛進入近代，各國會接連開戰。": "Era modern baru dimulai dan perang pecah beruntun.",
+    "這幾年不會每場都停下來問你，其他戰爭收進年度摘要。": "Pada tahun-tahun ini permainan tidak berhenti di setiap perang; perang lainnya masuk ringkasan tahunan.",
+    "還很久（研究投入會隨經濟與教育改變，現在估不準年數）": "masih jauh (riset berubah mengikuti ekonomi dan pendidikan, jumlah tahunnya belum bisa diperkirakan)",
+    "推進中…": "Sedang maju…",
+    "國家多的世界，百年要算十幾秒。": "Dengan banyak negara, satu abad bisa memakan lebih dari sepuluh detik.",
+    "遇到重大危機會提早停下來。": "Berhenti lebih awal jika terjadi krisis besar.",
+    "停在現在": "Berhenti di sini"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

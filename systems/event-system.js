@@ -47,7 +47,23 @@
       return war || revo || (ev.type === 'conditional' && ['coup', 'secession'].includes(ev.defId));
     }
     if (!war && !revo) return false;
-    return Events.share(w, ev) >= PACE(w).criticalMinShare;
+    if (Events.share(w, ev) < PACE(w).criticalMinShare) return false;
+    return !(war && Events.settling(w) && Events.recentWarPause(w, ev));
+  };
+  // 剛從遠古接到近代的頭幾年（params.pacing.settleYears）
+  Events.settling = function (w) {
+    const y = PACE(w).settleYears;
+    return !!(y && w.origin && w.origin.fromAncient && w.year < w.origin.year + y);
+  };
+  // 不久前已經為一場戰爭停過（同一個月同時爆發的戰爭一起顯示，不算）：只看事件紀錄推算，不另外存狀態
+  Events.recentWarPause = function (w, ev) {
+    const gap = PACE(w).settleWarGapMonths, min = PACE(w).criticalMinShare, at = (e) => e.y * 12 + e.m;
+    let last = -Infinity;
+    for (const e of w.events) {
+      if (e.type !== 'war' || !e.warPair || at(e) >= at(ev)) continue;
+      if (at(e) - last >= gap && Events.share(w, e) >= min) last = at(e);
+    }
+    return at(ev) - last < gap;
   };
   Events.isNotable = function (w, ev) {
     if (w.mode === 'country') return !!ev.major && ev.countries.includes(w.focus);

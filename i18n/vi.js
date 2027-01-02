@@ -4111,6 +4111,27 @@
     "下一個里程碑：第一個國家達到 {0}%。": "Cột mốc tiếp theo: nước đầu tiên đạt {0}%.",
     "能接手工作的發明（打 ✓ 的已經出現）：": "Phát minh có thể đảm nhận công việc (✓ = đã xuất hiện):",
     "機器接手多少工作，就有多少人可以不用工作。": "Máy móc đảm nhận bao nhiêu việc thì bấy nhiêu người có thể không cần làm.",
-    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Bắt đầu càng sớm, máy móc càng ít: từ năm 1911, đa số người vẫn phải làm việc trong những thập kỷ đầu, rồi giảm dần"
+    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Bắt đầu càng sớm, máy móc càng ít: từ năm 1911, đa số người vẫn phải làm việc trong những thập kỷ đầu, rồi giảm dần",
+    "更早的歷史": "Lịch sử trước đó",
+    "近代的紀錄從 {0} 年開始；之前一萬多年的大事在這裡。": "Ghi chép cận đại bắt đầu từ {0}; các sự kiện lớn của hơn mười nghìn năm trước đó nằm ở đây.",
+    "回看遠古大事": "Xem lại các sự kiện cổ đại",
+    "挑一個文明跟著看": "Chọn một nền văn minh để theo dõi",
+    "遠古大事年表": "Niên biểu cổ đại",
+    "這條世界線從西元前 10,000 年到 {0} 年的重大事件，新的在上面。": "Các sự kiện lớn của dòng thời gian này từ 10.000 TCN đến {0}, mới nhất ở trên.",
+    "遠古的政體都已經不在了": "Không còn quốc gia cổ đại nào tồn tại",
+    "進入近代了，先跟著誰看？": "Thời cận đại bắt đầu. Bạn sẽ theo dõi ai?",
+    "世界現在有 {0} 個國家，不用全部認得。": "Thế giới hiện có {0} quốc gia; bạn không cần biết hết.",
+    "{0}建立・{1}": "Thành lập: {0} · {1}",
+    "跟著它看": "Theo dõi",
+    "下面是從遠古一路走來的文明。": "Đây là những nền văn minh tồn tại từ thời cổ đại.",
+    "挑一個，畫面會以它為主；之後隨時可以從頂部選單換。": "Chọn một nền văn minh, màn hình sẽ tập trung vào đó; bạn có thể đổi bất cứ lúc nào ở menu phía trên.",
+    "先看整個世界": "Xem toàn thế giới trước",
+    "剛進入近代，各國會接連開戰。": "Thời cận đại vừa bắt đầu và chiến tranh nổ ra liên tiếp.",
+    "這幾年不會每場都停下來問你，其他戰爭收進年度摘要。": "Trong những năm này trò chơi sẽ không dừng ở mọi cuộc chiến; các cuộc chiến khác nằm trong tóm tắt hằng năm.",
+    "還很久（研究投入會隨經濟與教育改變，現在估不準年數）": "còn xa (nghiên cứu thay đổi theo kinh tế và giáo dục, chưa thể ước tính số năm)",
+    "推進中…": "Đang tiến tới…",
+    "國家多的世界，百年要算十幾秒。": "Với nhiều quốc gia, một thế kỷ có thể mất hơn mười giây.",
+    "遇到重大危機會提早停下來。": "Sẽ dừng sớm nếu có khủng hoảng lớn.",
+    "停在現在": "Dừng tại đây"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

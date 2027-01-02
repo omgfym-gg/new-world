@@ -4111,6 +4111,27 @@
     "下一個里程碑：第一個國家達到 {0}%。": "Nächster Meilenstein: das erste Land erreicht {0}%.",
     "能接手工作的發明（打 ✓ 的已經出現）：": "Erfindungen, die Arbeit übernehmen können (✓ = gibt es schon):",
     "機器接手多少工作，就有多少人可以不用工作。": "So viele Menschen können aufhören zu arbeiten, wie Maschinen ersetzen.",
-    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Je früher der Start, desto weniger Maschinen: Ab 1911 müssen die meisten in den ersten Jahrzehnten noch arbeiten, danach immer weniger"
+    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Je früher der Start, desto weniger Maschinen: Ab 1911 müssen die meisten in den ersten Jahrzehnten noch arbeiten, danach immer weniger",
+    "更早的歷史": "Frühere Geschichte",
+    "近代的紀錄從 {0} 年開始；之前一萬多年的大事在這裡。": "Die modernen Aufzeichnungen beginnen {0}; die wichtigen Ereignisse der über zehntausend Jahre davor stehen hier.",
+    "回看遠古大事": "Auf die Frühzeit zurückblicken",
+    "挑一個文明跟著看": "Eine Zivilisation zum Verfolgen wählen",
+    "遠古大事年表": "Zeittafel der Frühzeit",
+    "這條世界線從西元前 10,000 年到 {0} 年的重大事件，新的在上面。": "Wichtige Ereignisse dieser Zeitlinie von 10.000 v. Chr. bis {0}, neueste zuerst.",
+    "遠古的政體都已經不在了": "Kein Staat der Frühzeit besteht noch",
+    "進入近代了，先跟著誰看？": "Die Moderne beginnt. Wem willst du folgen?",
+    "世界現在有 {0} 個國家，不用全部認得。": "Die Welt hat jetzt {0} Länder; du musst nicht alle kennen.",
+    "{0}建立・{1}": "Gegründet: {0} · {1}",
+    "跟著它看": "Folgen",
+    "下面是從遠古一路走來的文明。": "Diese Zivilisationen bestehen seit der Frühzeit.",
+    "挑一個，畫面會以它為主；之後隨時可以從頂部選單換。": "Wähle eine, dann stellt die Ansicht sie in den Mittelpunkt; im oberen Menü kannst du jederzeit wechseln.",
+    "先看整個世界": "Zuerst die ganze Welt ansehen",
+    "剛進入近代，各國會接連開戰。": "Die Moderne hat gerade begonnen und ein Krieg folgt auf den anderen.",
+    "這幾年不會每場都停下來問你，其他戰爭收進年度摘要。": "In diesen Jahren hält das Spiel nicht bei jedem an; die übrigen Kriege stehen in der Jahresübersicht.",
+    "還很久（研究投入會隨經濟與教育改變，現在估不準年數）": "noch weit entfernt (die Forschung ändert sich mit Wirtschaft und Bildung, die Jahre lassen sich noch nicht schätzen)",
+    "推進中…": "Läuft weiter…",
+    "國家多的世界，百年要算十幾秒。": "Bei vielen Ländern kann ein Jahrhundert über zehn Sekunden dauern.",
+    "遇到重大危機會提早停下來。": "Bei einer schweren Krise wird früher angehalten.",
+    "停在現在": "Hier anhalten"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

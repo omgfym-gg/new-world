@@ -1070,6 +1070,22 @@ test('遠古接到近代：1800 年以後把政體轉成近代國家，人口沿
   for (const id of WS.util.ids(e.world)) assert.strictEqual(e.world.countries[id].econ.gdp, b.world.countries[id].econ.gdp, id);
 });
 
+test('遠古接到近代的頭幾年：戰爭不會連跳視窗，遠古大事與建立年份帶過來', () => {
+  const e = makeA('a1'); e.advanceYears(1801 - e.world.year); e.toModern();
+  const w = e.world, O = w.origin;
+  assert.ok(O.timeline.length > 10 && O.timeline.every((x) => x.title && x.y <= O.year), '遠古大事年表');
+  assert.ok(O.countries.some((c) => c.founded != null && c.founded < 1800), '延續下來的政體有建立年份');
+  const at = [], end = w.tick + 120;
+  while (w.tick < end) { const r = e.advance(end - w.tick); if (r.stopped && r.events.every((x) => x.type === 'war')) at.push(w.year * 12 + w.month); }
+  const gap = w.params.pacing.settleWarGapMonths;
+  for (let i = 1; i < at.length; i++) assert.ok(at[i] - at[i - 1] >= gap, '戰爭暫停間隔 ' + at);
+  // 只影響暫停：不暫停的世界結果相同
+  const b = makeA('a1'); b.advanceYears(1801 - b.world.year); b.toModern(); b.advance(120, { stopOnMajor: false });
+  assert.strictEqual(b.world.events.filter((x) => x.type === 'war').length, w.events.filter((x) => x.type === 'war').length);
+  // 一般的近代世界不受影響
+  assert.strictEqual(WS.Events.settling(make().world), false);
+});
+
 // ---------- 未來時代與世界結局 ----------
 const makeG = (seed, sc) => { const e = new WS.WorldEngine(); e.create({ mode: 'global', focus: 'CHN', seed, scenario: sc || '1911' }); return e; };
 const runTo = (e, y) => { while (e.world.year < y) if (e.step().ended) break; return e; };

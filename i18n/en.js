@@ -4150,6 +4150,27 @@
     "下一個里程碑：第一個國家達到 {0}%。": "Next milestone: the first country to reach {0}%.",
     "能接手工作的發明（打 ✓ 的已經出現）：": "Inventions that can take over work (✓ = already exists):",
     "機器接手多少工作，就有多少人可以不用工作。": "As many people can stop working as machines can replace.",
-    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "The earlier the start, the fewer the machines: from 1911, most people still have to work for the first decades, then fewer and fewer"
+    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "The earlier the start, the fewer the machines: from 1911, most people still have to work for the first decades, then fewer and fewer",
+    "更早的歷史": "Earlier history",
+    "近代的紀錄從 {0} 年開始；之前一萬多年的大事在這裡。": "Modern records start in {0}; the major events of the ten thousand-plus years before are here.",
+    "回看遠古大事": "Look back at ancient events",
+    "挑一個文明跟著看": "Pick a civilization to follow",
+    "遠古大事年表": "Timeline of ancient events",
+    "這條世界線從西元前 10,000 年到 {0} 年的重大事件，新的在上面。": "Major events of this timeline from 10,000 BCE to {0}, newest first.",
+    "遠古的政體都已經不在了": "None of the ancient states survive",
+    "進入近代了，先跟著誰看？": "The modern era begins. Who will you follow?",
+    "世界現在有 {0} 個國家，不用全部認得。": "The world now has {0} countries; you don't need to know them all.",
+    "{0}建立・{1}": "Founded {0} · {1}",
+    "跟著它看": "Follow",
+    "下面是從遠古一路走來的文明。": "These civilizations have come all the way from ancient times.",
+    "挑一個，畫面會以它為主；之後隨時可以從頂部選單換。": "Pick one and the view will center on it; you can switch any time from the top menu.",
+    "先看整個世界": "Watch the whole world first",
+    "剛進入近代，各國會接連開戰。": "The modern era has just begun and wars break out one after another.",
+    "這幾年不會每場都停下來問你，其他戰爭收進年度摘要。": "For these first years the game won't stop for every one; the other wars go into the yearly summary.",
+    "還很久（研究投入會隨經濟與教育改變，現在估不準年數）": "still far off (research changes with the economy and education, so the years can't be estimated yet)",
+    "推進中…": "Advancing…",
+    "國家多的世界，百年要算十幾秒。": "With many countries, a century can take ten seconds or more.",
+    "遇到重大危機會提早停下來。": "It stops early if a major crisis breaks out.",
+    "停在現在": "Stop here"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);
