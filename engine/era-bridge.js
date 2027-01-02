@@ -134,7 +134,9 @@
     const origin = {
       fromAncient: true, ancientSeed: w.seed, ancientWorldId: w.world_id, ancientBranch: w.branch.name, year,
       firsts: Object.entries(w.ancient.firsts).filter(([, f]) => f.region).map(([k, f]) => ({ key: k, region: w.ancient.regions[f.region].name, year: f.year })),
-      countries: made.map((m) => ({ id: m.def.id, name: m.def.name, from: m.info.regions.map((r) => w.ancient.regions[r].name), pop: m.info.pop, gdppc: Math.round(m.info.gdppc), type: m.info.typeName }))
+      // 遠古大事年表：接到近代後在「承接遠古」卡與歷史頁回看用（只顯示，引擎不讀）
+      timeline: w.events.filter((e) => e.level >= 3 && !['system', 'whatif', 'branch'].includes(e.type)).slice(-120).map((e) => ({ y: e.y, title: e.title })),
+      countries: made.map((m) => ({ founded: m.g.polity ? m.g.polity.founded : null, id: m.def.id, name: m.def.name, from: m.info.regions.map((r) => w.ancient.regions[r].name), pop: m.info.pop, gdppc: Math.round(m.info.gdppc), type: m.info.typeName }))
     };
     const setup = {
       mode: 'global', difficulty: w.difficulty || 'simple', focus: biggest ? biggest.def.id : null, scenario: 'from-ancient', scenarioData: sc,

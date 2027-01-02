@@ -4111,6 +4111,27 @@
     "下一個里程碑：第一個國家達到 {0}%。": "Prossimo traguardo: il primo paese a raggiungere il {0}%.",
     "能接手工作的發明（打 ✓ 的已經出現）：": "Invenzioni che possono svolgere lavoro (✓ = esiste già):",
     "機器接手多少工作，就有多少人可以不用工作。": "Può smettere di lavorare tanta gente quanta ne sostituiscono le macchine.",
-    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Prima si comincia, meno macchine ci sono: dal 1911 la maggior parte lavora ancora nei primi decenni, poi sempre meno"
+    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Prima si comincia, meno macchine ci sono: dal 1911 la maggior parte lavora ancora nei primi decenni, poi sempre meno",
+    "更早的歷史": "Storia precedente",
+    "近代的紀錄從 {0} 年開始；之前一萬多年的大事在這裡。": "I registri moderni iniziano nel {0}; i grandi eventi degli oltre diecimila anni precedenti sono qui.",
+    "回看遠古大事": "Rivedi gli eventi antichi",
+    "挑一個文明跟著看": "Scegli una civiltà da seguire",
+    "遠古大事年表": "Cronologia antica",
+    "這條世界線從西元前 10,000 年到 {0} 年的重大事件，新的在上面。": "Grandi eventi di questa linea temporale dal 10.000 a.C. al {0}, i più recenti per primi.",
+    "遠古的政體都已經不在了": "Nessuno Stato antico esiste più",
+    "進入近代了，先跟著誰看？": "Inizia l’era moderna. Chi vuoi seguire?",
+    "世界現在有 {0} 個國家，不用全部認得。": "Il mondo ha ora {0} paesi; non serve conoscerli tutti.",
+    "{0}建立・{1}": "Fondazione: {0} · {1}",
+    "跟著它看": "Segui",
+    "下面是從遠古一路走來的文明。": "Queste civiltà arrivano fin dall’antichità.",
+    "挑一個，畫面會以它為主；之後隨時可以從頂部選單換。": "Scegline una e la vista si concentrerà su di essa; puoi cambiare in ogni momento dal menu in alto.",
+    "先看整個世界": "Guarda prima il mondo intero",
+    "剛進入近代，各國會接連開戰。": "L’era moderna è appena iniziata e le guerre si susseguono.",
+    "這幾年不會每場都停下來問你，其他戰爭收進年度摘要。": "In questi anni il gioco non si ferma a ognuna; le altre guerre vanno nel riepilogo annuale.",
+    "還很久（研究投入會隨經濟與教育改變，現在估不準年數）": "ancora lontano (la ricerca cambia con economia e istruzione; non si possono ancora stimare gli anni)",
+    "推進中…": "Avanzamento…",
+    "國家多的世界，百年要算十幾秒。": "Con molti paesi, un secolo può richiedere più di dieci secondi.",
+    "遇到重大危機會提早停下來。": "Si ferma prima in caso di crisi grave.",
+    "停在現在": "Fermati qui"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

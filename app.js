@@ -1041,7 +1041,7 @@
       const wars = w.wars.filter((x) => !x.ended).length;
       const orgs = Object.values(w.organizations).filter((o) => o.active).length;
       const sw = w.series.world, n = sw.pop.length;
-      head = (w.origin && w.origin.fromAncient ? `<div class="card"><h3>承接遠古</h3><p class="dim">這個世界從西元前 10,000 年的遠古世界線（種子「${esc(w.origin.ancientSeed)}」）演進而來，${w.origin.year} 年轉入近代引擎。當時的 ${w.origin.countries.length} 個政治實體成為近代國家，最大的是${w.origin.countries.slice().sort((a, b) => b.pop - a.pop).slice(0, 5).map((c) => esc(c.name)).join('、')}。</p></div>` : '') + `<div class="card"><h3>全球文明狀態</h3><div class="kpis">
+      head = (w.origin && w.origin.fromAncient ? `<div class="card"><h3>承接遠古</h3><p class="dim">這個世界從西元前 10,000 年的遠古世界線（種子「${esc(w.origin.ancientSeed)}」）演進而來，${w.origin.year} 年轉入近代引擎。當時的 ${w.origin.countries.length} 個政治實體成為近代國家，最大的是${w.origin.countries.slice().sort((a, b) => b.pop - a.pop).slice(0, 5).map((c) => esc(c.name)).join('、')}。</p>${ancientBackBtns(w)}</div>` : '') + `<div class="card"><h3>全球文明狀態</h3><div class="kpis">
         ${kpi('世界人口（模擬範圍）', fPop(pop), n > 1 ? sg(((sw.pop[n - 1] - sw.pop[n - 2]) / sw.pop[n - 2]) * 100) + '%／年' : null)}
         ${kpi(noMoney(w) ? '世界產出（替代估值）' : '世界 GDP', fGdp(gdp), (() => { const g12 = ids.reduce((s2, id) => s2 + (w.countries[id].econ.gdpHist[0] ?? w.countries[id].econ.gdp), 0); return n > 1 && g12 > 0 ? sg((gdp / g12 - 1) * 100) + '%／年' : null; })())}
         ${kpi('政治實體', ids.length + ' 個', null)}
@@ -1316,6 +1316,7 @@
         ${chart(w.series.labels, series, { label: metricLabel(w, metric), unit: METRIC_UNIT[metric] })}
         ${S.compare ? `<p class="dim">虛線＝比較世界線「${esc(S.compare.name)}」<button class="link" data-act="compare-clear">取消比較</button></p>` : ''}
       </div>
+      ${w.origin && w.origin.fromAncient && w.origin.timeline ? `<div class="card"><h3>更早的歷史</h3><p class="dim">近代的紀錄從 ${w.origin.year} 年開始；之前一萬多年的大事在這裡。</p>${ancientBackBtns(w)}</div>` : ''}
       <div class="card"><h3>平行世界</h3>
         <p class="dim">目前世界線：<b style="color:var(--text)">${esc(w.branch.name)}</b>${w.branch.parent ? `（${w.branch.divergeYear} 年分自「${esc(w.branch.parentName || w.branch.parent)}」，原因：${esc(w.branch.reason)}）` : ''}</p>
         <div class="row"><button class="btn small" data-act="branch-now">從現在建立分支</button>${S.whatif ? `<button class="btn small gold" data-act="whatif-show">上一次的「如果」：${esc(S.whatif.res.report.label)}</button>` : ''}</div>
@@ -1612,6 +1613,26 @@
         return `<button class="btn small" data-act="divine-open" data-v="${k}" data-c="${cid}" ${D.energy < cost ? 'disabled' : ''}><b>${d.icon}</b> ${esc(d.name)}<small class="num">${cost}</small></button>`;
       }).join('')}</div>${tip}`;
   }
+  // ---------- 從遠古接到近代：回看遠古大事、挑一個看著長大的文明 ----------
+  function ancientBackBtns(w) {
+    return w.origin.timeline ? `<div class="row"><button class="btn small" data-act="ancient-log">回看遠古大事</button><button class="btn small" data-act="heirs">挑一個文明跟著看</button></div>` : '';
+  }
+  function ancientLogModal() {
+    const T = W().origin.timeline;
+    openModal(`<h2>遠古大事年表</h2><p class="dim">這條世界線從西元前 10,000 年到 ${W().origin.year} 年的重大事件，新的在上面。</p>
+      <ul class="events">${T.slice().reverse().map((e) => `<li><div class="when">${esc(yl(e.y))}</div>${esc(e.title)}</li>`).join('')}</ul>
+      <div class="row" style="margin-top:12px"><button class="btn primary" data-act="close-modal">關閉</button></div>`);
+  }
+  // 遠古的政體延續下來的國家：最大的 5 個（人口是接上那一刻的）
+  function heirsModal(first) {
+    const w = W(), O = w.origin;
+    const L = O.countries.filter((c) => c.founded != null && w.countries[c.id] && w.countries[c.id].alive).sort((a, b) => b.pop - a.pop).slice(0, 5);
+    if (!L.length) { if (first) closeModal(); else toast('遠古的政體都已經不在了'); return; }
+    openModal(`<h2>${first ? '進入近代了，先跟著誰看？' : '挑一個文明跟著看'}</h2>
+      <p class="dim">${first ? `<span>世界現在有 ${O.countries.length} 個國家，不用全部認得。</span> ` : ''}<span>下面是從遠古一路走來的文明。挑一個，畫面會以它為主；之後隨時可以從頂部選單換。</span></p>
+      ${L.map((c) => `<div class="policy"><div>${esc(w.countries[c.id].name)}<small>${esc(yl(c.founded))}建立・${c.from.map(esc).join('、')}</small><small>人口 ${U.fmtPop(U.popTotal(w.countries[c.id]))}</small></div><button class="btn small gold" data-act="heir-pick" data-id="${c.id}">跟著它看</button></div>`).join('')}
+      <div class="row" style="margin-top:12px"><button class="btn" data-act="close-modal">先看整個世界</button></div>`);
+  }
   function decisionModal(evs, manual) {
     const w = W();
     const focus = w.mode === 'country' ? w.countries[w.focus] : null;
@@ -1622,6 +1643,7 @@
       ${S.resumeAuto ? '<p class="dim" style="margin:0 0 8px">自動播放已暫停。選好後關掉這個視窗，世界會自動繼續運轉。</p>' : ''}
       ${manual && manual.n > 1 ? `<p class="gold" style="margin:0 0 6px">已經繼續推進，又遇到新的危機（這次推進的第 ${manual.n} 個）。</p>` : ''}
       ${manual ? `<p class="dim" style="margin:0 0 8px">推進時遇到重大危機，世界先停在 ${w.year} 年 ${w.month} 月，讓你決定要不要介入。關掉這個視窗後，會自動把剩下的 ${manual.left} 個月推進完。不想被打斷，可以在下方改成「全部交由系統」。</p>` : ''}
+      ${WS.Events.settling(w) && evs.some((e) => e.type === 'war') ? '<p class="dim" style="margin:0 0 8px">剛進入近代，各國會接連開戰。這幾年不會每場都停下來問你，其他戰爭收進年度摘要。</p>' : ''}
       ${pic ? mediaHtml(pic) : ''}
       <ul class="events">${evs.map(eventItem).join('')}</ul>
       ${ev ? `<h3 style="color:var(--blue);font-size:14px;margin:12px 0 6px">${esc(focus.name)}可採取的政策（系統評分）</h3>
@@ -1847,7 +1869,7 @@
       if (i > G.cur + 1 && !done) return '';
       return `<li class="${done ? 'done' : cur ? 'cur' : ''}"><span>${done ? '✓' : cur ? '●' : '○'}</span><div><b>${esc(st.name)}</b> <span class="num dim">${st.done}／${st.total}</span>${done && st.year ? ` <span class="dim">（${st.year} 年完成）</span>` : ''}<br><small class="dim">${esc(st.goal)}</small></div></li>`;
     }).join('');
-    const nxt = G.next.slice(0, 3).map((n) => `<li>${esc(n.name)}${n.future ? ' <span class="tag violet">未來科技</span>' : ''}：${esc(n.byName)}最接近（進度 ${(n.prog * 100).toFixed(0)}%）・${n.years == null ? '目前沒有國家在研究' : n.years > 300 ? '照目前速度要超過 300 年' : `照目前速度約 ${n.years} 年`}</li>`).join('');
+    const nxt = G.next.slice(0, 3).map((n) => `<li>${esc(n.name)}${n.future ? ' <span class="tag violet">未來科技</span>' : ''}：${esc(n.byName)}最接近（進度 ${(n.prog * 100).toFixed(0)}%）・${n.years == null ? '目前沒有國家在研究' : n.years > 60 ? '還很久（研究投入會隨經濟與教育改變，現在估不準年數）' : `照目前速度約 ${n.years} 年`}</li>`).join('');
     const far = G.next.length && (G.next[0].years == null || G.next[0].years > 60);
     let help = '';
     if (G.stalled || far) {
@@ -2564,6 +2586,7 @@
     autosave();
     closeModal(); render(); window.scrollTo(0, 0);
     toast('現在進入近代（遠古世界存檔中…）'); void saving;
+    heirsModal(true);
   }
   function renderAncientGame() {
     const w = W();
@@ -2613,7 +2636,33 @@
     // 四測：危機很多的世界（例如人們不需要工作的饑荒）按「繼續」後下個月又遇到危機，視窗看起來沒關，像按鈕沒反應 → 寫出這是第幾個
     S.chainN = chained ? (S.chainN || 1) + 1 : 1;
     if (ended()) { endingModal(); return { stopped: true, ended: true }; }
-    const res = engine.advance(months);
+    if (months > 120) { advanceLong(months); return { stopped: false }; }
+    return afterAdvance(months, engine.advance(months));
+  }
+  // 推進很多年要算好幾秒：分段計算，畫面上顯示算到哪一年（結果和一次算完相同）
+  function advanceLong(months) {
+    const w = W();
+    let done = 0;
+    openModal(`<h2>推進中…</h2><p class="num" id="adv-year" role="status">${w.year} 年</p><div class="bar"><i id="adv-bar" style="width:0%"></i></div><p class="dim">國家多的世界，百年要算十幾秒。遇到重大危機會提早停下來。</p><div class="row"><button class="btn" data-act="close-modal">停在現在</button></div>`);
+    const mine = document.getElementById('adv-year');
+    const tick = () => {
+      if (W() !== w) return;
+      // 視窗被關掉＝玩家要停下來
+      if (modal.hidden || !document.contains(mine)) { autosave(); render(); return; }
+      const t0 = Date.now();
+      let res = null;
+      while (done < months && Date.now() - t0 < 120) {
+        res = engine.advance(Math.min(6, months - done)); done += res.advanced;
+        if (res.stopped) break;
+      }
+      if (done >= months || (res && res.stopped)) { closeModal(); afterAdvance(months, { advanced: done, stopped: !!res.stopped, ended: res.ended, events: res.events }); return; }
+      mine.textContent = `${w.year} 年`;
+      document.getElementById('adv-bar').style.width = (done / months * 100).toFixed(0) + '%';
+      setTimeout(tick, 0);
+    };
+    setTimeout(tick, 30);
+  }
+  function afterAdvance(months, res) {
     autosave();
     render();
     if (res.ended) { stopAuto(); endingModal(); return res; }
@@ -2802,6 +2851,9 @@
       case 'auto': toggleAuto(); break;
       case 'auto-speed': { const ks = Object.keys(AUTO_SPEEDS); setAutoSpeed(ks[(ks.indexOf(S.autoSpeed) + 1) % ks.length]); render(); toast(`自動播放速度：${AUTO_SPEEDS[S.autoSpeed].name}`); break; }
       case 'to-modern': toModern(); break;
+      case 'ancient-log': ancientLogModal(); break;
+      case 'heirs': heirsModal(false); break;
+      case 'heir-pick': closeModal(); if (W().mode !== 'country') engine.setMode('country'); changeFocus(t.dataset.id); window.scrollTo(0, 0); break;
       case 'ancient': startAncient('遠古-' + Date.now().toString(36)); toast('《人類的黎明》：每條世界線都不一樣（種子已記錄在「系統」頁的開發者資訊）'); break;
       case 'a-advance': {
         S.aSpeed = v;

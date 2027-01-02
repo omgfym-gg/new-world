@@ -4111,6 +4111,27 @@
     "下一個里程碑：第一個國家達到 {0}%。": "Sonraki dönüm noktası: %{0} düzeyine ulaşan ilk ülke.",
     "能接手工作的發明（打 ✓ 的已經出現）：": "İş devralabilen buluşlar (✓ = artık var):",
     "機器接手多少工作，就有多少人可以不用工作。": "Makineler ne kadar iş devralırsa o kadar insan çalışmayabilir.",
-    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Başlangıç ne kadar erkense makine o kadar az: 1911'den başlayınca ilk on yıllarda çoğu insan hâlâ çalışır, sonra giderek azalır"
+    "起始年代越早，機器越少：從 1911 年開始，前幾十年大多數人仍要工作，之後才慢慢減少": "Başlangıç ne kadar erkense makine o kadar az: 1911'den başlayınca ilk on yıllarda çoğu insan hâlâ çalışır, sonra giderek azalır",
+    "更早的歷史": "Daha eski tarih",
+    "近代的紀錄從 {0} 年開始；之前一萬多年的大事在這裡。": "Modern kayıtlar {0} yılında başlar; önceki on bin yılı aşkın dönemin büyük olayları burada.",
+    "回看遠古大事": "Antik olaylara dön",
+    "挑一個文明跟著看": "İzlenecek bir uygarlık seç",
+    "遠古大事年表": "Antik zaman çizelgesi",
+    "這條世界線從西元前 10,000 年到 {0} 年的重大事件，新的在上面。": "Bu zaman çizgisinin MÖ 10.000’den {0} yılına kadarki büyük olayları, en yeniler üstte.",
+    "遠古的政體都已經不在了": "Antik devletlerin hiçbiri kalmadı",
+    "進入近代了，先跟著誰看？": "Modern çağ başladı. Kimi izleyeceksin?",
+    "世界現在有 {0} 個國家，不用全部認得。": "Dünyada şimdi {0} ülke var; hepsini tanıman gerekmez.",
+    "{0}建立・{1}": "Kuruluş: {0} · {1}",
+    "跟著它看": "İzle",
+    "下面是從遠古一路走來的文明。": "Bu uygarlıklar antik çağdan bugüne geldi.",
+    "挑一個，畫面會以它為主；之後隨時可以從頂部選單換。": "Birini seç, görünüm ona odaklansın; üst menüden istediğin zaman değiştirebilirsin.",
+    "先看整個世界": "Önce tüm dünyaya bak",
+    "剛進入近代，各國會接連開戰。": "Modern çağ yeni başladı ve savaşlar art arda çıkıyor.",
+    "這幾年不會每場都停下來問你，其他戰爭收進年度摘要。": "Bu yıllarda oyun her savaşta durmaz; diğer savaşlar yıllık özete eklenir.",
+    "還很久（研究投入會隨經濟與教育改變，現在估不準年數）": "henüz uzak (araştırma ekonomi ve eğitimle değişir, yıl sayısı şimdilik tahmin edilemez)",
+    "推進中…": "İlerliyor…",
+    "國家多的世界，百年要算十幾秒。": "Çok ülkeli bir dünyada yüzyıl on saniyeden uzun sürebilir.",
+    "遇到重大危機會提早停下來。": "Büyük bir kriz çıkarsa erken durur.",
+    "停在現在": "Burada dur"
   } };
 })(typeof window !== 'undefined' ? window : globalThis);
